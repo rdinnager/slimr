@@ -11,3 +11,10 @@ data-raw/SLiM_Recipes
 /doc/
 /Meta/
 claude_notes
+# AI-assistant and hub files never belong in this public repo
+CLAUDE.md
+.claude/
+TODO.md
+_meta/
+.Renviron
+.env

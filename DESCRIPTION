@@ -1,6 +1,6 @@
 Package: slimr
 Title: Create, Run and Post-Process 'SLiM' Population Genetics Forward Simulations
-Version: 0.4.1.9000
+Version: 0.5.0
 Authors@R: 
     c(person(given = "Russell",
              family = "Dinnage",
@@ -34,6 +34,7 @@ URL: https://rdinnager.github.io/slimr, https://rdinnager.github.io/slimr/index.
 BugReports: https://github.com/rdinnager/slimr/issues
 RoxygenNote: 7.3.3
 Language: en-GB
+SystemRequirements: SLiM (>= 5.0, < 6.0), <https://messerlab.org/slim/>
 Depends: 
     R (>= 3.5)
 Imports:

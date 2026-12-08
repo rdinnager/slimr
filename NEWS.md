@@ -29,6 +29,8 @@ slimr 0.4.x with SLiM 4.x. There is no compatibility layer between them.
   written females first, as SLiM numbers them. `snps` values other than 0, 1
   and 2, and `ind_sex` values other than all `"H"` or all `"M"`/`"F"`, are now
   errors.
+* SLiM 6 tree sequences (`.trees` files) need pyslim 1.2.0b1 or later and
+  tskit 1.0.3 or later to read in Python.
 * `slim_setup()` installs SLiM 6.0 by default and accepts only SLiM 6.x
   versions. slimr refuses to run with SLiM older than 6.0, and warns when
   SLiM is newer than 6.x.

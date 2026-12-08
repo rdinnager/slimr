@@ -13,6 +13,8 @@ name: R-CMD-check
 jobs:
   R-CMD-check:
     runs-on: ${{ matrix.config.os }}
+    # R-devel's macOS toolchain breaks often for reasons outside slimr; report but don't fail
+    continue-on-error: ${{ matrix.config.r == 'devel' }}
 
     name: ${{ matrix.config.os }}-${{ matrix.config.r }}-slim-${{ matrix.config.slim }}-conda-${{ matrix.config.conda }}
 
@@ -94,6 +96,10 @@ jobs:
         run: |
           cd /d/a
           unzip -o SLiM.zip
+          # SLiM 5.2 does not link with GCC >= 16 (MesserLab/SLiM#627, fixed after 5.2):
+          # compile core/main.cpp in the gnulib namespace, as upstream commit 724b1ca3 does
+          sed -i 's|set(GNULIB_NAMESPACE_SOURCES |set(GNULIB_NAMESPACE_SOURCES "${PROJECT_SOURCE_DIR}/core/main.cpp" |' SLiM/CMakeLists.txt
+          grep -q 'core/main.cpp" "' SLiM/CMakeLists.txt
           cd SLiM/windows_compat/gnulib
           touch --date="`date`" aclocal.m4 Makefile.am configure configure.ac config.h.in Makefile.in
           cd ../../..

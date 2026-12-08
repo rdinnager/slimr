@@ -385,12 +385,12 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
 
                 metadat = dplyr::tibble(metadata = dat),
 
-                populations = suppressWarnings(readr::read_table2(dat,
+                populations = suppressWarnings(readr::read_table(dat,
                                                                 col_types = "cicd",
                                                                 col_names = c("subpop", "n_ind",
                                                                               "sex_type", "sex_ratio"))),
 
-              mutations = suppressWarnings(readr::read_table2(dat,
+              mutations = suppressWarnings(readr::read_table(dat,
                                                               col_types = "iiciddciic",
                                                               col_names = c("mut_id", "unique_mut_id",
                                                                             "mut_type", "chrome_pos",
@@ -399,7 +399,7 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
                                                                             "prevalence",
                                                                             "nucleotide"))),
 
-              individuals = suppressWarnings(readr::read_table2(dat,
+              individuals = suppressWarnings(readr::read_table(dat,
                                                                 col_types = "ccccc",
                                                                 col_names = c("unique_ind_id", "sex",
                                                                               "gen_id_1", "gen_id_2",
@@ -410,7 +410,7 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
                                     names_to = "genome_num",
                                     values_to = "gen_id"),
 
-              coordinates = suppressWarnings(readr::read_table2(dat,
+              coordinates = suppressWarnings(readr::read_table(dat,
                                                                 col_types = "ccccddd",
                                                                 col_names = c("unique_ind_id", "sex",
                                                                               "gen_id_1", "gen_id_2",
@@ -582,7 +582,7 @@ slim_extract_genome_one <- function(string, type, expand_mutations, generation) 
 
                   metadat = dplyr::tibble(metadata = dat),
 
-                  mutations = suppressWarnings(readr::read_table2(dat,
+                  mutations = suppressWarnings(readr::read_table(dat,
                                                                   col_types = "iiciddcii",
                                                                   col_names = c("mut_id", "unique_mut_id",
                                                                                 "mut_type", "chrome_pos",

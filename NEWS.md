@@ -42,6 +42,8 @@ compatibility layer between them.
   when a haplosome carried no mutations.
 * Fixed the `print()` method for `slimr_script` objects with several code
   blocks.
+* Output parsing uses `readr::read_table()` in place of `readr::read_table2()`,
+  which readr 2.2.0 removed; slimr now requires readr 2.0.0 or later.
 * Much larger test suite.
 * The GitHub Actions checks build SLiM 5.2.
 

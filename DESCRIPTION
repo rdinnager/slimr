@@ -40,7 +40,7 @@ Depends:
 Imports:
     stringr,
     processx,
-    readr,
+    readr (>= 2.0.0),
     glue,
     magrittr,
     progress,

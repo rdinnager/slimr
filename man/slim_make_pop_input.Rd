@@ -17,7 +17,8 @@ slim_make_pop_input(
   mut_pop = NULL,
   mut_gen = NULL,
   mut_nuc = NULL,
-  version = 4
+  version = 8,
+  chromosome_end = NULL
 )
 }
 \arguments{
@@ -56,7 +57,12 @@ for the mutation at each loci.}
 \item{mut_nuc}{An optional character vector with length equal to \code{nrow(snps)} with the nucleotide of the
 mutation. Should be "A", "C", "G", or "T".}
 
-\item{version}{SLiM output version number to use.}
+\item{version}{SLiM population file format version. SLiM 5 reads only version 8 or later,
+so only 8 is supported.}
+
+\item{chromosome_end}{The last base position of the chromosome in the simulation that will
+read the file. It must match the model's chromosome (for an implicitly defined chromosome,
+the end of its last genomic element). Defaults to the largest mutation position.}
 }
 \value{
 Returns the file name where the population data was saved
@@ -64,6 +70,10 @@ Returns the file name where the population data was saved
 \description{
 Make a SLiM file in the style of \code{outputFull()} which can be read by SLiM. This is useful to
 start a simulation with a particular population state that you define in R
+}
+\details{
+The file is written in SLiM 5's text population format (version 8), for a model
+with a single autosome (the implicitly defined chromosome, with id 1 and symbol "A").
 }
 \examples{
 pop_file <- slim_make_pop_input(matrix(rbinom(1000, 2, 0.25), nrow = 100, ncol = 100))

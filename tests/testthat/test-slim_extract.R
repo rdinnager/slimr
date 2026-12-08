@@ -145,7 +145,12 @@ test_that("slim_extract_genome works as expected", {
   expect_s3_class(dat2, "tbl_df")
   expect_s3_class(dat3, "tbl_df")
 
-  expect_identical(nrow(dat), 64L)  # SLiM 5.x produces different random results than 4.x
+  # one row per line of SLiM's own "Mutations:" sections
+  n_mut_lines <- sum(purrr::map_int(test_sim$output_data$data, function(x) {
+    m <- stringr::str_match(x, stringr::regex("Mutations:\n(.*?)\nHaplosomes:", dotall = TRUE))[ , 2]
+    length(strsplit(m, "\n", fixed = TRUE)[[1]])
+  }))
+  expect_identical(nrow(dat), n_mut_lines)
   #expect_identical(nrow(dat2), 100L)
   #expect_identical(nrow(dat3), 105L)
 

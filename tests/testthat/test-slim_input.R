@@ -20,7 +20,7 @@ test_that("slim_make_pop_input works with genlight object", {
 
   # Create a genlight object
   snps_matrix <- matrix(rbinom(500, 2, 0.3), nrow = 50, ncol = 10)
-  gl <- adegenet::new("genlight", snps_matrix)
+  gl <- methods::new("genlight", snps_matrix)
 
   withr::local_file("pop_genlight.txt")
   pop_file <- slim_make_pop_input(gl, file_name = "pop_genlight.txt")
@@ -28,7 +28,7 @@ test_that("slim_make_pop_input works with genlight object", {
   expect_true(file.exists(pop_file))
   content <- readLines(pop_file)
   expect_true(length(content) > 0)
-  expect_match(content[1], "#OUT .* A")
+  expect_match(content[1], "#OUT: .* A")
 })
 
 # ----------------------------------------------------------------------------
@@ -103,11 +103,10 @@ test_that("slim_make_pop_input handles mut_pos length mismatch", {
 
   # mut_pos too short - will be subset by real_snps
   withr::local_file("pop_mut_pos.txt")
-  pop_file <- slim_make_pop_input(snps,
-                                  file_name = "pop_mut_pos.txt",
-                                  mut_pos = 1:5)  # Only 5 positions
-
-  expect_true(file.exists(pop_file))
+  expect_error(slim_make_pop_input(snps,
+                                   file_name = "pop_mut_pos.txt",
+                                   mut_pos = 1:5),  # Only 5 positions
+               "one value per locus")
 })
 
 test_that("slim_make_pop_input handles mut_type length mismatch", {
@@ -115,11 +114,10 @@ test_that("slim_make_pop_input handles mut_type length mismatch", {
   snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
 
   withr::local_file("pop_mut_type.txt")
-  pop_file <- slim_make_pop_input(snps,
-                                  file_name = "pop_mut_type.txt",
-                                  mut_type = c("m1", "m2", "m3"))  # Only 3 types
-
-  expect_true(file.exists(pop_file))
+  expect_error(slim_make_pop_input(snps,
+                                   file_name = "pop_mut_type.txt",
+                                   mut_type = c("m1", "m2", "m3")),
+               "one value per locus")
 })
 
 test_that("slim_make_pop_input handles mut_nuc length mismatch", {
@@ -127,11 +125,10 @@ test_that("slim_make_pop_input handles mut_nuc length mismatch", {
   snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
 
   withr::local_file("pop_mut_nuc.txt")
-  pop_file <- slim_make_pop_input(snps,
-                                  file_name = "pop_mut_nuc.txt",
-                                  mut_nuc = c("A", "T", "G"))  # Only 3 nucleotides
-
-  expect_true(file.exists(pop_file))
+  expect_error(slim_make_pop_input(snps,
+                                   file_name = "pop_mut_nuc.txt",
+                                   mut_nuc = c("A", "T", "G")),
+               "one value per locus")
 })
 
 test_that("slim_make_pop_input handles ind_pops length mismatch", {
@@ -335,21 +332,20 @@ test_that("slim_make_pop_input respects version parameter", {
   set.seed(1616)
   snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
 
-  # Version 3
+  # SLiM 5 reads only version 8 population files
   withr::local_file("pop_v3.txt")
-  pop_file_v3 <- slim_make_pop_input(snps,
-                                     file_name = "pop_v3.txt",
-                                     version = 3)
-  content_v3 <- readLines(pop_file_v3)
-  expect_match(content_v3[2], "Version: 3")
+  expect_error(slim_make_pop_input(snps, file_name = "pop_v3.txt", version = 3),
+               "version 8")
+  expect_error(slim_make_pop_input(snps, file_name = "pop_v3.txt", version = 4),
+               "version 8")
 
-  # Version 4 (default)
-  withr::local_file("pop_v4.txt")
-  pop_file_v4 <- slim_make_pop_input(snps,
-                                     file_name = "pop_v4.txt",
-                                     version = 4)
-  content_v4 <- readLines(pop_file_v4)
-  expect_match(content_v4[2], "Version: 4")
+  # Version 8 (default)
+  withr::local_file("pop_v8.txt")
+  pop_file_v8 <- slim_make_pop_input(snps,
+                                     file_name = "pop_v8.txt",
+                                     version = 8)
+  content_v8 <- readLines(pop_file_v8)
+  expect_match(content_v8[2], "Version: 8")
 })
 
 # ----------------------------------------------------------------------------
@@ -390,7 +386,7 @@ test_that("slim_make_pop_input handles custom simulation generation", {
                                   sim_gen = 5000)
 
   content <- readLines(pop_file)
-  expect_match(content[1], "#OUT 5000 A")
+  expect_match(content[1], "#OUT: 5000 5000 A")
 })
 
 test_that("slim_make_pop_input output file format is valid", {
@@ -408,5 +404,6 @@ test_that("slim_make_pop_input output file format is valid", {
   expect_true(any(grepl("Populations:", content)))
   expect_true(any(grepl("Mutations:", content)))
   expect_true(any(grepl("Individuals:", content)))
-  expect_true(any(grepl("Genomes:", content)))
+  expect_true(any(grepl("^Chromosome: ", content)))
+  expect_true(any(grepl("Haplosomes:", content)))
 })

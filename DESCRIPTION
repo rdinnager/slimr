@@ -36,7 +36,7 @@ RoxygenNote: 7.3.3
 Language: en-GB
 SystemRequirements: SLiM (>= 5.0, < 6.0), <https://messerlab.org/slim/>
 Depends: 
-    R (>= 3.5)
+    R (>= 4.1.0)
 Imports:
     stringr,
     processx,
@@ -77,6 +77,7 @@ Suggests:
     raster,
     withr,
     paletteer,
+    tibble,
     reticulate
 VignetteBuilder: knitr
 Config/testthat/edition: 3

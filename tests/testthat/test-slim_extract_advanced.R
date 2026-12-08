@@ -441,7 +441,7 @@ test_that("slim_extract_genlight converts outputFull to genlight", {
     test_sim <- slim_script(
       slim_block_init_minimal(seed = 456, mutation_rate = 1e-6),
       slim_block_add_subpops(1, 50),
-      slim_block(1, 50, late(), {
+      slim_block(50, late(), {
         slimr_output(sim$outputFull(), "output")
       })
     ) %>%

@@ -1,4 +1,65 @@
-# slimr (development version)
+# slimr 0.5.0
+
+**slimr 0.5.x supports only SLiM 5.x.** Each slimr 0.N.x release supports one
+major version of SLiM: use slimr 0.4.x with SLiM 4.x. There is no
+compatibility layer between them.
+
+## Breaking changes
+
+* Updated to the SLiM 5 API. The SLiM class, method and property tables
+  (used for autocomplete, `slim_load_globals()` and the help pages) were
+  regenerated from the SLiM 5 manual. The `Genome` class is now `Haplosome`,
+  `genomes` properties are now `haplosomes`, and SLiM 5's new `Plot` class and
+  about 60 new methods and properties are included. SLiM 4 methods removed
+  in SLiM 5 (for example `outputMS()`, `outputVCF()`, `readFromMS()`,
+  `readFromVCF()` on genomes) are gone from the documentation.
+* slimr now requires R 4.1.0 or later (the code uses the native pipe `|>`).
+* slimr now refuses to run with SLiM older than 5.0, and warns when SLiM is
+  newer than 5.x.
+* `slim_setup()` installs SLiM 5.2 by default (`slim_version = "stable"`) and
+  accepts only SLiM 5.x versions.
+* `slim_make_pop_input()` writes SLiM 5's population file format (version 8),
+  because SLiM 5 cannot read older versions. Its new `chromosome_end`
+  argument must match the last position of the model's chromosome (by
+  default, the largest mutation position). `version` accepts only 8.
+  A user-supplied `mut_pop` was previously ignored; it is now used.
+  Per-locus arguments (`mut_pos`, `mut_type`, ...) of the wrong length, and
+  empty `snps` matrices, are now errors; previously they were recycled and
+  wrote an invalid file.
+* `slim_setup(method = "binary")` no longer downloads the SLiM 4.1 Windows
+  executable. It stops with advice to use `method = "conda"`, which now works
+  on Windows, macOS and Linux.
+
+## Other changes
+
+* Output parsing reads SLiM 5's `outputFull()` and `outputHaplosomes()`
+  formats (haplosomes in place of genomes, individuals without genome ids,
+  one block per chromosome). `slim_extract_full()`, `slim_extract_genome()`
+  and `slim_extract_genlight()` work with SLiM 5 output.
+* `slim_extract_genlight()` accepts output from `outputHaplosomes()`.
+* Fixed `slim_extract_genlight()` attaching locus names and positions in a
+  different order from the genotype columns, and adding a spurious `NA` locus
+  when a haplosome carried no mutations.
+* Fixed the `print()` method for `slimr_script` objects with several code
+  blocks.
+* Output parsing uses `readr::read_table()` in place of `readr::read_table2()`,
+  which readr 2.2.0 removed; slimr now requires readr 2.0.0 or later.
+* Much larger test suite.
+* The GitHub Actions checks build SLiM 5.2.
+
+## Known issues
+
+* For models with more than one chromosome, the extraction functions read
+  only the first chromosome, with a warning.
+
+These were found by the new tests and will be fixed in slimr 0.6.0:
+
+* `r_inline()` cannot see variables defined inside a function that calls
+  `slim_block()` or `slim_script()`, such as a `test_that()` block.
+* `r_template()` can crash R when used with `unquote_strings = TRUE`, or with
+  integer default values.
+* `slim_extract_full()` with `expand_mutations` gives wrongly sized results
+  when some haplosomes carry no mutations or mutation data contain `NA`s.
 
 # slimr 0.4.1
 

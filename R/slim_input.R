@@ -26,7 +26,14 @@
 #' for the mutation at each loci.
 #' @param mut_nuc An optional character vector with length equal to \code{nrow(snps)} with the nucleotide of the
 #' mutation. Should be "A", "C", "G", or "T".
-#' @param version SLiM output version number to use.
+#' @param version SLiM population file format version. SLiM 5 reads only version 8 or later,
+#' so only 8 is supported.
+#' @param chromosome_end The last base position of the chromosome in the simulation that will
+#' read the file. It must match the model's chromosome (for an implicitly defined chromosome,
+#' the end of its last genomic element). Defaults to the largest mutation position.
+#'
+#' @details The file is written in SLiM 5's text population format (version 8), for a model
+#' with a single autosome (the implicitly defined chromosome, with id 1 and symbol "A").
 #'
 #' @return Returns the file name where the population data was saved
 #' @export
@@ -37,10 +44,29 @@
 slim_make_pop_input <- function(snps, file_name = tempfile(), sim_gen = 10000, ind_pops = NULL,
                                 ind_sex = NULL, mut_pos = NULL, mut_type = NULL, mut_sel = NULL,
                                 mut_dom = NULL, mut_pop = NULL, mut_gen = NULL, mut_nuc = NULL,
-                                version = 4) {
+                                version = 8, chromosome_end = NULL) {
+
+  if(!identical(as.integer(version), 8L)) {
+    rlang::abort(c("Only population file version 8 is supported.",
+                   "i" = "SLiM 5 cannot read population files older than version 8."))
+  }
 
   if(inherits(snps, "genlight")) {
     snps <- as.matrix(snps)
+  }
+
+  if(nrow(snps) == 0 || ncol(snps) == 0) {
+    rlang::abort("`snps` must have at least one individual (row) and one locus (column).")
+  }
+
+  per_locus <- list(mut_pos = mut_pos, mut_type = mut_type, mut_sel = mut_sel,
+                    mut_dom = mut_dom, mut_pop = mut_pop, mut_gen = mut_gen,
+                    mut_nuc = mut_nuc)
+  for(arg in names(per_locus)) {
+    if(!is.null(per_locus[[arg]]) && length(per_locus[[arg]]) != ncol(snps)) {
+      rlang::abort(paste0("`", arg, "` must have one value per locus (ncol(snps) = ",
+                          ncol(snps), "), not ", length(per_locus[[arg]]), "."))
+    }
   }
 
   if(inherits(snps, "matrix")) {
@@ -66,12 +92,7 @@ slim_make_pop_input <- function(snps, file_name = tempfile(), sim_gen = 10000, i
     rlang::abort("no snps left after removing positions with missing value")
   }
 
-  first_line <- glue::glue("#OUT {sim_gen} A")
-  # line_2 <- if(is.null(ind_age)) {
-  #   "Version: 3"
-  # } else {
-  #   "Version: 4"
-  # }
+  first_line <- glue::glue("#OUT: {sim_gen} {sim_gen} A")
 
   line_2 <- paste0("Version: ", version)
 
@@ -123,7 +144,7 @@ slim_make_pop_input <- function(snps, file_name = tempfile(), sim_gen = 10000, i
   if(is.null(mut_pop)) {
     mut_pop <- rep("p1", n_mut)
   } else {
-    mut_pop <- mut_type[real_snps]
+    mut_pop <- mut_pop[real_snps]
   }
   if(is.null(mut_gen)) {
     mut_gen <- rep(1, n_mut)
@@ -154,80 +175,59 @@ slim_make_pop_input <- function(snps, file_name = tempfile(), sim_gen = 10000, i
   muts_txt <- readr::read_lines(tmp) %>%
     paste(collapse = "\n")
 
-  suppressMessages(
-    all_gens <- paste(rep(pops$pop, times = pops$size * 2),
-                      sequence(pops$size * 2) - 1L,
-                      sep = ":") %>%
-      matrix(nrow = n_inds, byrow = TRUE) %>%
-      dplyr::as_tibble(.name_repair = "universal") %>%
-      dplyr::mutate("pop" := rep(pops$pop, times = pops$size))
-  )
-
+  # SLiM 5 (version 8) individuals: "<pop>:i<n> <sex>", no genome ids
   inds <- dplyr::tibble(pop = ind_pops,
                         sex = ind_sex) %>%
     dplyr::group_by(.data$pop) %>%
-    dplyr::mutate("ind_num" := 0:(dplyr::n() - 1L),
-                  "ind" := paste0("i", .data$ind_num),
-                  "gen_1" := (.data$ind_num) * 2,
-                  "gen_2" = (.data$ind_num) * 2 + 1L) %>%
+    dplyr::mutate("ind_num" := 0:(dplyr::n() - 1L)) %>%
     dplyr::ungroup() %>%
-    dplyr::mutate("pop_ind" := paste(.data$pop, .data$ind, sep = ":"),
-                  "genome_1" := paste(.data$pop, .data$gen_1, sep = ":"),
-                  "genome_2" := paste(.data$pop, .data$gen_2, sep = ":")) %>%
-    dplyr::select(dplyr::all_of(c("pop_ind", "sex", "genome_1", "genome_2")))
-  # if(!is.null(ind_coord)) {
-  #   inds <- inds %>%
-  #     dplyr::mutate("coords" := ind_coord)
-  # }
-  #
-  # if(!is.null(ind_age)) {
-  #   inds <- inds %>%
-  #     dplyr::mutate("age" := ind_age)
-  # }
+    dplyr::mutate("pop_ind" := paste0(.data$pop, ":i", .data$ind_num))
 
-  tmp <- tempfile()
-  readr::write_delim(inds, tmp, " ", col_names = FALSE)
-  inds_txt <- readr::read_lines(tmp) %>%
-    paste(collapse = "\n")
+  inds_txt <- paste(inds$pop_ind, inds$sex, collapse = "\n")
 
   one_genome <- purrr::map(purrr::array_branch(snps, 1),
                            ~which(.x == 1) - 1L)
   two_genome <- purrr::map(purrr::array_branch(snps, 1),
                            ~which(.x == 2) - 1L)
 
-  make_gen <- function(ind, gen_type, one, two) {
-    one_muts <- sample(one, stats::rbinom(1, length(one), 0.5))
+  # Two haplosome lines per individual, "<pop>:i<n> [mutation ids]": a
+  # heterozygous site goes to one haplosome at random, a homozygous site to both
+  make_haplosomes <- function(ind, one, two) {
+    one_muts <- one[stats::rbinom(length(one), 1, 0.5) == 1]
     two_muts <- setdiff(one, one_muts)
-    one_muts <- c(one_muts, two)
-    two_muts <- c(two_muts, two)
-    paste(paste(ind[1], gen_type[1], paste(unname(one_muts[order(one_muts)]), collapse = " ")),
-          paste(ind[2], gen_type[1], paste(unname(two_muts[order(two_muts)]), collapse = " ")),
+    one_muts <- sort(c(one_muts, two))
+    two_muts <- sort(c(two_muts, two))
+    paste(trimws(paste(ind, paste(unname(one_muts), collapse = " "))),
+          trimws(paste(ind, paste(unname(two_muts), collapse = " "))),
           sep = "\n")
   }
 
-  #if(is.null(gen_type)) {
-  gen_type <- matrix(rep("A", n_gen), nrow = n_inds, byrow = TRUE)
-  #}
-  gens_txt <- purrr::pmap_chr(list(purrr::array_branch(inds %>%
-                                                     dplyr::select(-dplyr::any_of(c("pop_ind", "sex"))) %>%
-                                                     as.matrix(), 1),
-                               purrr::array_branch(gen_type, 1),
-                               one_genome,
-                               two_genome),
-                          ~make_gen(..1, ..2, ..3, ..4)) %>%
+  haps_txt <- purrr::pmap_chr(list(inds$pop_ind, one_genome, two_genome),
+                              ~make_haplosomes(..1, ..2, ..3)) %>%
     paste(collapse = "\n")
+
+  if(is.null(chromosome_end)) {
+    chromosome_end <- max(muts$mut_pos)
+  }
+  if(chromosome_end < max(muts$mut_pos)) {
+    rlang::abort("chromosome_end must be at least the largest mutation position.")
+  }
+  # "Chromosome: <index> <type> <id> <last position> <symbol>"
+  chrom_line <- paste0("Chromosome: 0 A 1 ", as.integer(chromosome_end), ' "A"')
 
   full_text <- glue::glue(
   "{first_line}
 {line_2}
+Flags:
 Populations:
 {pops_txt}
-Mutations:
-{muts_txt}
 Individuals:
 {inds_txt}
-Genomes:
-{gens_txt}")
+{chrom_line}
+Mutations:
+{muts_txt}
+Haplosomes:
+{haps_txt}")
 
   readr::write_lines(full_text, file_name)
 

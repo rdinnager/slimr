@@ -321,6 +321,8 @@ slim_extract_full <- function(output_full, type = c("mutations", "individuals",
 
 slim_extract_full_one <- function(string, type, expand_mutations, generation) {
 
+  string <- normalise_slim5_output(string)
+
   if(stringr::str_detect(string, "Ancestral sequence:")) {
     ancs <- TRUE
   } else {
@@ -344,20 +346,20 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
                                                                 dotall = TRUE))[ , 2],
 
                 mutations = stringr::str_match(string,
-                                              stringr::regex("Mutations:\n(?:(.*?))\nIndividuals:",
+                                              stringr::regex("Mutations:\n(?:(.*?))\n(?:Genomes|Haplosomes):",
                                                              dotall = TRUE))[ , 2],
 
                 individuals = stringr::str_match(string,
-                                stringr::regex("Individuals:\n(?:(.*?))\nGenomes:",
+                                stringr::regex("Individuals:\n(?:(.*?))\nChromosome:",
                                                dotall = TRUE))[ , 2],
 
                 genomes = if(ancs) {
                   stringr::str_match(string,
-                                     stringr::regex("Genomes:\n(?:(.*?))\nAncestral sequence:",
+                                     stringr::regex("(?:Genomes|Haplosomes):\n(?:(.*?))\nAncestral sequence:",
                                                     dotall = TRUE))[ , 2]
                 } else {
                   stringr::str_match(string,
-                                     stringr::regex("Genomes:\n(?:(.*?))$",
+                                     stringr::regex("(?:Genomes|Haplosomes):\n(?:(.*?))$",
                                                     dotall = TRUE))[ , 2] #%>%
                     # stringr::str_replace_all(stringr::regex("(^p[:digit:]+\\:[:digit:]+[:blank:]+[:upper:])([:blank:]+)(.*?)$",
                     #                                         multiline = TRUE),
@@ -368,6 +370,13 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
 
   )
 
+  # Check if extraction failed (dat is NA)
+  if(is.na(dat)) {
+    stop("Failed to extract '", type, "' data from SLiM output. ",
+         "This may indicate an unexpected output format or a parsing error. ",
+         "Output string length: ", nchar(string))
+  }
+
   if(stringr::str_detect(dat, "\n", negate = TRUE)) {
     dat <- paste(dat, "\n")
   }
@@ -376,46 +385,46 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
 
                 metadat = dplyr::tibble(metadata = dat),
 
-                populations = suppressWarnings(readr::read_table2(dat,
-                                                                  col_types = "cicd",
-                                                                  col_names = c("subpop", "n_ind",
-                                                                                "sex_type", "sex_ratio"))),
+                populations = suppressWarnings(readr::read_table(dat,
+                                                                col_types = "cicd",
+                                                                col_names = c("subpop", "n_ind",
+                                                                              "sex_type", "sex_ratio"))),
 
-                mutations = suppressWarnings(readr::read_table2(dat,
-                                                                col_types = "iiciddciic",
-                                                                col_names = c("mut_id", "unique_mut_id",
-                                                                              "mut_type", "chrome_pos",
-                                                                              "selection", "dominance",
-                                                                              "subpop", "first_gen",
-                                                                              "prevalence",
-                                                                              "nucleotide"))),
+              mutations = suppressWarnings(readr::read_table(dat,
+                                                              col_types = "iiciddciic",
+                                                              col_names = c("mut_id", "unique_mut_id",
+                                                                            "mut_type", "chrome_pos",
+                                                                            "selection", "dominance",
+                                                                            "subpop", "first_gen",
+                                                                            "prevalence",
+                                                                            "nucleotide"))),
 
-                individuals = suppressWarnings(readr::read_table2(dat,
-                                                                  col_types = "ccccc",
-                                                                  col_names = c("unique_ind_id", "sex",
-                                                                                "gen_id_1", "gen_id_2",
-                                                                                "extra"))) %>%
-                  tidyr::separate("unique_ind_id", c("pop_id", "ind_id"), sep = ":", remove = FALSE) %>%
-                  tidyr::pivot_longer(c("gen_id_1", "gen_id_2"),
-                                      names_prefix = "gen_id_",
-                                      names_to = "genome_num",
-                                      values_to = "gen_id"),
+              individuals = suppressWarnings(readr::read_table(dat,
+                                                                col_types = "ccccc",
+                                                                col_names = c("unique_ind_id", "sex",
+                                                                              "gen_id_1", "gen_id_2",
+                                                                              "extra"))) %>%
+                tidyr::separate("unique_ind_id", c("pop_id", "ind_id"), sep = ":", remove = FALSE) %>%
+                tidyr::pivot_longer(c("gen_id_1", "gen_id_2"),
+                                    names_prefix = "gen_id_",
+                                    names_to = "genome_num",
+                                    values_to = "gen_id"),
 
-                coordinates = suppressWarnings(readr::read_table2(dat,
-                                                                  col_types = "ccccddd",
-                                                                  col_names = c("unique_ind_id", "sex",
-                                                                                "gen_id_1", "gen_id_2",
-                                                                                "x", "y", "z"))) %>%
-                  tidyr::separate("unique_ind_id", c("pop_id", "ind_id"), sep = ":", remove = FALSE),
+              coordinates = suppressWarnings(readr::read_table(dat,
+                                                                col_types = "ccccddd",
+                                                                col_names = c("unique_ind_id", "sex",
+                                                                              "gen_id_1", "gen_id_2",
+                                                                              "x", "y", "z"))) %>%
+                tidyr::separate("unique_ind_id", c("pop_id", "ind_id"), sep = ":", remove = FALSE),
 
-                genomes = suppressWarnings(read_with_excess(dat,
-                                                            col_types = "ccc",
-                                                            col_names = c("gen_id", "gen_type",
-                                                                          "mut_list"))) %>%
-                  dplyr::mutate("mut_list" := stringr::str_split(.data$mut_list, " ")),
+              genomes = suppressWarnings(read_with_excess(dat,
+                                                          col_types = "ccc",
+                                                          col_names = c("gen_id", "gen_type",
+                                                                        "mut_list"))) %>%
+                dplyr::mutate("mut_list" := stringr::str_split(.data$mut_list, " ")),
 
-                NULL
-  )
+              NULL
+)
 
   if(expand_mutations) {
     if(type == "genomes") {
@@ -459,7 +468,7 @@ slim_extract_full_one <- function(string, type, expand_mutations, generation) {
 #'     slim_block_init_minimal(mutation_rate = 1e-6),
 #'     slim_block_add_subpops(1, 100),
 #'     slim_block(1, 20, late(), {
-#'       r_output(p1.genomes.output(), "out", do_every = 10)
+#'       r_output(sim.outputFull(), "out", do_every = 10)
 #'     })
 #'   ) %>%
 #'     slim_run()
@@ -499,9 +508,16 @@ slim_extract_genome <- function(output, type = c("mutations",
                     ~get_one(.x, output$data, output$generation))
 
   if("metadat" %in% type) {
-    GS <- as.integer(stringr::str_match(dat[[1]]$metadata[1],
-                             stringr::regex("GS ([:digit:]+)"))[ , 2])
-    genomes <- dplyr::tibble(gen_id = paste0("p*:", rep(1:GS)))
+    # Extract haplosome/genome count from metadata
+    # SLiM 5.x uses "HS" (Haplosome), SLiM 4.x used "GS" (Genome)
+    HS <- as.integer(stringr::str_match(dat[[1]]$metadata[1],
+                             stringr::regex("(?:HS|GS) ([:digit:]+)"))[ , 2])
+    if(is.na(HS)) {
+      stop("Failed to extract haplosome/genome count from metadata. ",
+           "Expected format like '#OUT: 20 20 HS 200' or 'GS 200'. ",
+           "Got: ", dat[[1]]$metadata[1])
+    }
+    genomes <- dplyr::tibble(gen_id = paste0("p*:", seq_len(HS) - 1L))
     dat <- dat[-1]
     dat[[1]] <- dplyr::left_join(genomes, dat[[1]], by = "gen_id")
   }
@@ -529,6 +545,8 @@ slim_extract_genome <- function(output, type = c("mutations",
 
 slim_extract_genome_one <- function(string, type, expand_mutations, generation) {
 
+  string <- normalise_slim5_output(string)
+
   dat <- switch(type,
 
                 metadat = stringr::str_match(string,
@@ -536,21 +554,26 @@ slim_extract_genome_one <- function(string, type, expand_mutations, generation) 
                                                             dotall = TRUE))[ , 2],
 
                 mutations = stringr::str_match(string,
-                                               stringr::regex("Mutations:\n(?:(.*?))\nGenomes:",
+                                               stringr::regex("Mutations:\n(?:(.*?))\n(?:Genomes|Haplosomes):",
                                                               dotall = TRUE))[ , 2],
 
                 genomes = stringr::str_match(string,
-                                     stringr::regex("Genomes:\n(?:(.*?))$",
-                                                    dotall = TRUE))[ , 2] %>%
-                    stringr::str_replace_all(stringr::regex("(^p[:digit:]+\\:[:digit:]+[:blank:]+[:upper:])([:blank:]+)(.*?)$",
-                                                            multiline = TRUE),
-                                             '\\1\\2"\\3"'),
+                                     stringr::regex("(?:Genomes|Haplosomes):\n(?:(.*?))$",
+                                                    dotall = TRUE))[ , 2],
 
                 NULL
 
   )
 
   if(!is.na(dat)){
+    # Apply string replacement for genomes type
+    if(type == "genomes") {
+      dat <- stringr::str_replace_all(dat,
+                                      stringr::regex("(^p[:digit:]+\\:[:digit:]+[:blank:]+[:upper:])([:blank:]+)(.*?)$",
+                                                     multiline = TRUE),
+                                      '\\1\\2"\\3"')
+    }
+
     if(stringr::str_detect(dat, "\n", negate = TRUE)) {
       dat <- paste(dat, "\n")
     }
@@ -559,7 +582,7 @@ slim_extract_genome_one <- function(string, type, expand_mutations, generation) 
 
                   metadat = dplyr::tibble(metadata = dat),
 
-                  mutations = suppressWarnings(readr::read_table2(dat,
+                  mutations = suppressWarnings(readr::read_table(dat,
                                                                   col_types = "iiciddcii",
                                                                   col_names = c("mut_id", "unique_mut_id",
                                                                                 "mut_type", "chrome_pos",
@@ -592,11 +615,9 @@ slim_extract_genome_one <- function(string, type, expand_mutations, generation) 
                                             "prevalence" = NA,
                                             "nucleotide" = NA),
 
-                  genomes = suppressWarnings(read_with_excess(dat,
-                                                              col_types = "ccc",
-                                                              col_names = c("gen_id", "gen_type",
-                                                                            "mut_list"))) %>%
-                    dplyr::mutate("mut_list" := stringr::str_split(.data$mut_list, " ")),
+                  genomes = dplyr::tibble("gen_id" = NA,
+                                          "gen_type" = NA,
+                                          "mut_list" = NA),
 
                   NULL
     )
@@ -797,10 +818,10 @@ slim_extract_genlight.slimr_output_data <- function(x, ...) {
     dplyr::filter(stringr::str_detect(expression, "outputVCF"))
 
   output_GS <- x %>%
-    dplyr::filter(stringr::str_detect(expression, "\\.output\\("))
+    dplyr::filter(stringr::str_detect(expression, "outputHaplosomes\\(|\\.output\\("))
 
   if(nrow(output_full) == 0 && nrow(output_VCF) == 0 && nrow(output_GS) == 0) {
-    rlang::abort("You must have output generated by outputFull(), outputVCF(), or output() to extract a genlight object.")
+    rlang::abort("You must have output generated by outputFull(), outputVCF(), or outputHaplosomes() to extract a genlight object.")
   }
 
   if(nrow(output_full) > 0) {
@@ -928,7 +949,8 @@ slim_extract_genlight_tibble_full <- function(output_full) {
                       .data$chrome_pos,
                       .data$mut_type) %>%
       dplyr::summarise("prevalence" := mean(.data$prevalence),
-                       .groups = "drop")
+                       .groups = "drop") %>%
+      dplyr::filter(!is.na(.data$unique_mut_id))
 
   )
   alleles <- alleles %>%
@@ -936,6 +958,12 @@ slim_extract_genlight_tibble_full <- function(output_full) {
                        names_from = "unique_mut_id",
                        values_from = "count",
                        values_fill = 0)
+
+  # One column per mutation, in the same order as mut_dat, so that loc.names
+  # and positions line up with the genotype columns. Haplosomes carrying no
+  # mutations produce an "NA" column, which is dropped.
+  alleles <- alleles[ , c("generation", "pop_id", "ind_id",
+                          as.character(mut_dat$unique_mut_id))]
 
   list(alleles = alleles, mut_dat = mut_dat)
 
@@ -980,17 +1008,92 @@ slim_extract_genlight_tibble_GS <- function(output_GS) {
                                                        "prevalence"))))
   )
   mut_dat <- mut_dat %>%
-    dplyr::filter(!is.na(.data$unique_mut_id))
+    dplyr::filter(!is.na(.data$unique_mut_id)) %>%
+    dplyr::distinct(.data$unique_mut_id, .keep_all = TRUE)
   alleles <- alleles %>%
-    #dplyr::filter(!is.na(unique_mut_id)) %>%
     tidyr::pivot_wider(id_cols = c("ind_id"),
                        names_from = "unique_mut_id",
                        values_from = "count",
-                       values_fill = 0) %>%
-    dplyr::select(-"NA")
+                       values_fill = 0)
+  # Align genotype columns with mut_dat (see slim_extract_genlight_tibble_full)
+  alleles <- alleles[ , c("ind_id", as.character(mut_dat$unique_mut_id))]
 
   list(alleles = alleles, mut_dat = mut_dat)
 
+}
+
+# SLiM 5 changed the text written by outputFull() and outputHaplosomes():
+#   * "Individuals:" lines no longer list genome ids ("p1:i0 H [x y z]"
+#     instead of "p1:i0 H p1:0 p1:1 [x y z]");
+#   * genomes became haplosomes, written under "Haplosomes:" as one line per
+#     haplosome, two per individual, in individual order: "p1:i0 [muts]" or
+#     "p1:i0 <null>" (SLiM 4: "p1:0 A [muts]");
+#   * each chromosome gets its own "Chromosome:", "Mutations:" and
+#     "Haplosomes:" block, with mutation ids restarting in each block.
+# This rewrites SLiM 5 text into the SLiM 4 layout the parsers below expect.
+# Haplosomes get synthetic ids: "<pop>:<2k>" and "<pop>:<2k+1>" for individual
+# "<pop>:i<k>" in outputFull(), or "p*:<n>" (n = 0, 1, ...) in
+# outputHaplosomes(), as SLiM 4 did for output(). Only the first chromosome is
+# kept when there are several.
+normalise_slim5_output <- function(string) {
+  if (is.na(string) || !stringr::str_detect(string, stringr::fixed("Haplosomes:"))) {
+    return(string)
+  }
+  lines <- strsplit(string, "\n", fixed = TRUE)[[1]]
+
+  chrom_idx <- grep("^Chromosome: ", lines)
+  if (length(chrom_idx) > 1) {
+    rlang::warn(c(
+      "This SLiM output has more than one chromosome; slimr 0.5 extracts only the first.",
+      "i" = "Multi-chromosome extraction is planned for a later version of slimr."
+    ), .frequency = "once", .frequency_id = "slimr_multi_chromosome")
+    lines <- lines[seq_len(chrom_idx[2] - 1L)]
+  }
+  chrom_type <- if (length(chrom_idx) > 0) {
+    strsplit(lines[chrom_idx[1]], " ", fixed = TRUE)[[1]][3]
+  } else {
+    "A"
+  }
+
+  ind_line <- function(x) grepl("^p[0-9]+:i[0-9]+( |$)", x)
+  first_token <- function(x) sub(" .*$", "", x)
+  after_first <- function(x) ifelse(grepl(" ", x, fixed = TRUE), sub("^[^ ]+ ", "", x), "")
+  ind_number <- function(id) as.integer(sub("^.*:i", "", id))
+  pop_of <- function(id) sub(":.*$", "", id)
+
+  ind_start <- match("Individuals:", lines)
+  has_individuals <- !is.na(ind_start)
+  if (has_individuals) {
+    j <- seq.int(ind_start + 1L, length.out = length(lines) - ind_start)
+    j <- j[cumprod(ind_line(lines[j])) == 1]
+    if (length(j) > 0) {
+      id <- first_token(lines[j])
+      k <- ind_number(id)
+      rest <- after_first(lines[j])
+      sex <- first_token(rest)
+      extra <- after_first(rest)
+      lines[j] <- trimws(paste(id, sex,
+                               paste0(pop_of(id), ":", 2L * k),
+                               paste0(pop_of(id), ":", 2L * k + 1L),
+                               extra))
+    }
+  }
+
+  hap_start <- match("Haplosomes:", lines)
+  j <- seq.int(hap_start + 1L, length.out = length(lines) - hap_start)
+  j <- j[cumprod(ind_line(lines[j])) == 1]
+  if (length(j) > 0) {
+    id <- first_token(lines[j])
+    nth <- stats::ave(seq_along(id), id, FUN = seq_along) - 1L
+    new_id <- if (has_individuals) {
+      paste0(pop_of(id), ":", 2L * ind_number(id) + nth)
+    } else {
+      paste0("p*:", seq_along(id) - 1L)
+    }
+    lines[j] <- trimws(paste(new_id, chrom_type, after_first(lines[j])))
+  }
+
+  paste(lines, collapse = "\n")
 }
 
 read_with_excess <- function(string, col_names, col_types) {

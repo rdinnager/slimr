@@ -59,13 +59,15 @@ installation requires the package
 [`reticulate`](https://rstudio.github.io/reticulate/), so make sure you
 install that first of you want the smoothest possible installation.
 `slimr` takes advantage of `reticulate`‘s interface to ’conda’ to
-install SLiM, which should work on all platforms. Alternatively, if you
-are a Windows user, `slim_setup(method = 'binary')` will attempt to
-download a precompiled binary that we have provided via github. If this
-does not work, or you’d prefer to install SLiM yourself (perhaps to
-optimize performance by compiling with your own system’s efficient
-libraries), please follow the excellent documentation on how to install
-SLiM in the SLiM manual, available on the SLiM website.
+install SLiM, which should work on all platforms. If this does not work,
+or you’d prefer to install SLiM yourself (perhaps to optimize
+performance by compiling with your own system’s efficient libraries),
+please follow the excellent documentation on how to install SLiM in the
+SLiM manual, available on the SLiM website.
+
+**Each `slimr` release supports one major version of SLiM**: `slimr`
+0.4.x works with SLiM 4.x, and `slimr` 0.5.x works with SLiM 5.x.
+`slim_setup()` installs SLiM 5.2 by default.
 
 - [Windows](http://benhaller.com/slim/SLiM_Manual.pdf#page=64)
 - [Linux](http://benhaller.com/slim/SLiM_Manual.pdf#page=59)

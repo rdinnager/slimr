@@ -22,6 +22,8 @@ This class has the following properties:
 \item{cycle}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The current cycle count for this species. This counter begins at 1, and increments at the end of every tick in which the species is active. In models with non-overlapping generations, particularly WF models, this can be thought of as a generation counter.}
 \item{description}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A human-readable string description for the species. By default, this is the empty string, ""; however, it may be set to whatever you wish.}
 \item{dimensionality}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The spatial dimensionality of the simulation for this species, as specified in initializeSLiMOptions(). This will be "" (the empty string) for non-spatial simulations (the default), or "x", "xy", or "xyz", for simulations using those spatial dimensions respectively.}
+\item{fitnessEffectPalette}{A property of type Palette object. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The Palette object used in SLiMgui to color mutations when "fitness" is selected as the display trait. The homozygous effect of a mutation (1+s or 2a) is looked up in this palette to determine the color of the mutation. Note that the color property of MutationType takes priority for mutation display; if it is set for a given mutation type, it determines the color of mutations of that type regardless of the chosen display trait. The initial value of this property is a default palette provided by SLiMgui (available through the defaultPalette() method of the SLiMgui class). See also the fitnessPalette property of Species, and the individualPhenotypePalette and mutationEffectPalette properties of Trait.}
+\item{fitnessPalette}{A property of type Palette object. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The Palette object used in SLiMgui to color individuals when "fitness" is selected as the display trait. The fitness value of an individual, not including any subpopulation fitnessScaling value, is looked up in this palette to determine the color of the individual. Note that the color property of Individual takes priority over this for individual display; if it is set for a given individual, it determines the color of that individual regardless of the chosen display trait. The initial value of this property is a default palette provided by SLiMgui (available through the defaultPalette() method of the SLiMgui class). See also the fitnessEffectPalette property of Species, and the individualPhenotypePalette and mutationEffectPalette properties of Trait.}
 \item{genomicElementTypes}{A property of type GenomicElementType object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The GenomicElementType objects being used in the species. These are guaranteed to be in sorted order, by their id property.}
 \item{id}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The identifier for this species. Species identifiers are determined by their declaration order in the script; the first declared species is given an id of 0, the second is given an id of 1, and so forth.}
 \item{mutationTypes}{A property of type MutationType object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The MutationType objects being used in the species. These are guaranteed to be in sorted order, by their id property.}
@@ -35,6 +37,7 @@ This class has the following properties:
 \item{subpopulations}{A property of type Subpopulation object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The Subpopulation instances currently defined in the species. These are guaranteed to be in sorted order, by their id property.}
 \item{substitutions}{A property of type Substitution object.  This property is a constant, so it is not modifiable. \strong{Property Description:} A vector of Substitution objects, representing all mutations that have been fixed in this species.}
 \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use. See also the getValue() and setValue() methods (provided by the Dictionary class; see the Eidos manual), for another way of attaching state to the simulation.}
+\item{traits}{A property of type Trait object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The Trait objects defined in the species. These are guaranteed to be in sorted order by their index (i.e., by the order in which they were defined). The traitsWithIndices() and traitsWithNames() methods and the <trait-name> property are also useful for obtaining particular Trait objects from the species.}
 }
 }
 \seealso{
@@ -49,6 +52,7 @@ Other Species:
 \code{\link{chromosomesWithIDs}()},
 \code{\link{chromosomesWithSymbols}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotype}()},
 \code{\link{individualsWithPedigreeIDs}()},
 \code{\link{killIndividuals}()},
 \code{\link{mutationCounts}()},
@@ -71,6 +75,8 @@ Other Species:
 \code{\link{skipTick}()},
 \code{\link{subsetMutations}()},
 \code{\link{substitutionsOfType}()},
+\code{\link{traitsWithIndices}()},
+\code{\link{traitsWithNames}()},
 \code{\link{treeSeqCoalesced}()},
 \code{\link{treeSeqOutput}()},
 \code{\link{treeSeqRememberIndividuals}()},

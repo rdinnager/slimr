@@ -32,7 +32,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM function.
 
-\strong{Eidos function:} Generate colors in a "rainbow" color palette. The number of colors desired is passed in n, and the returned vector will contain n color strings. Parameters s and v control the saturation and value of the rainbow colors generated. The color sequence begins with the hue start, and ramps to the hue end, in a counter-clockwise direction around the standard HSV color wheel if ccw is T (the default, following R), otherwise in a clockwise direction. If end is NULL (the default), a value of (n-1)/n is used, producing a complete rainbow around the color wheel when start is also the default value of 0.0. See colors() for other color palettes.
+\strong{Eidos function:} Generate colors in a "rainbow" color palette. The number of colors desired is passed in n, and the returned vector will contain n color strings. Parameters s and v control the saturation and value of the rainbow colors generated. The color sequence begins with the hue start, and ramps to the hue end, in a counter-clockwise direction around the standard HSV color wheel if ccw is T (the default, following R), otherwise in a clockwise direction. If end is NULL (the default), a value of (n-1)/n is used, producing a complete rainbow around the color wheel when start is also the default value of 0.0. See colors() for other color palettes, and the Palette class for the ability to define your own palettes.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -40,7 +40,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -50,6 +50,7 @@ Other Eidos:
 \code{\link{eidos_abs}()},
 \code{\link{eidos_acos}()},
 \code{\link{eidos_all}()},
+\code{\link{eidos_allClose}()},
 \code{\link{eidos_any}()},
 \code{\link{eidos_apply}()},
 \code{\link{eidos_array}()},
@@ -120,6 +121,7 @@ Other Eidos:
 \code{\link{eidos_integerDiv}()},
 \code{\link{eidos_integerMod}()},
 \code{\link{eidos_inverse}()},
+\code{\link{eidos_isClose}()},
 \code{\link{eidos_isFinite}()},
 \code{\link{eidos_isFloat}()},
 \code{\link{eidos_isInfinite}()},
@@ -170,9 +172,12 @@ Other Eidos:
 \code{\link{eidos_rbind}()},
 \code{\link{eidos_rbinom}()},
 \code{\link{eidos_rcauchy}()},
+\code{\link{eidos_rdirichlet}()},
 \code{\link{eidos_rdunif}()},
+\code{\link{eidos_rdunif64}()},
 \code{\link{eidos_readCSV}()},
 \code{\link{eidos_readFile}()},
+\code{\link{eidos_readLine}()},
 \code{\link{eidos_rep}()},
 \code{\link{eidos_repEach}()},
 \code{\link{eidos_rev}()},
@@ -182,8 +187,10 @@ Other Eidos:
 \code{\link{eidos_rgb2color}()},
 \code{\link{eidos_rgb2hsv}()},
 \code{\link{eidos_rgeom}()},
+\code{\link{eidos_rlaplace}()},
 \code{\link{eidos_rlnorm}()},
 \code{\link{eidos_rm}()},
+\code{\link{eidos_rmultinom}()},
 \code{\link{eidos_rmvnorm}()},
 \code{\link{eidos_rnbinom}()},
 \code{\link{eidos_rnorm}()},

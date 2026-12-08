@@ -6,12 +6,14 @@
 \alias{SB$calcInbreedingLoad}
 \title{SLiM method calcInbreedingLoad}
 \usage{
-calcInbreedingLoad(haplosomes, mutType = NULL)
+calcInbreedingLoad(haplosomes, mutType = NULL, trait = NULL)
 }
 \arguments{
 \item{haplosomes}{An object of type Haplosome object.}
 
 \item{mutType}{An object of type null or integer or MutationType object (singleton).}
+
+\item{trait}{An object of type null or integer or string or Trait object (singleton).}
 }
 \value{
 \strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
@@ -25,7 +27,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{SLiMBuiltin method:} Calculates inbreeding load (the haploid number of lethal equivalents, or B) for a vector of haplosomes (containing at least one element) passed in haplosomes. The calculation can be limited to a focal mutation type passed in mutType (which may be either an integer representing the ID of the desired mutation type, or a MutationType object specified directly); if mutType is NULL (the default), all of the mutations for the focal species will be considered. In any case, only deleterious mutations (those with a negative selection coefficient) will be included in the final calculation. The inbreeding load is a measure of the quantity of recessive deleterious variation that is heterozygous in a population and can contribute to fitness declines under inbreeding. This function implements the following equation from Morton et al. (1956), which assumes no epistasis and random mating: B = sum(qs)  sum(q2s)  2sum(q(1q)sh) where q is the frequency of a given deleterious allele, s is the absolute value of the selection coefficient, and h is its dominance coefficient. Note that the implementation, viewable with functionSource(), sets a maximum |s| of 1.0 (i.e., a lethal allele); |s| can sometimes be greater than 1.0 when s is drawn from a distribution, but in practice an allele with s < -1.0 has the same lethal effect as when s = -1.0. Also note that this implementation will not work when the model changes the dominance coefficients of mutations using mutationEffect() callbacks, since it relies on the dominanceCoeff property of MutationType. Finally, note that, to estimate the diploid number of lethal equivalents (2B), the result from this function can simply be multiplied by two. This function was contributed by Chris Kyriazis; thanks, Chris!
+\strong{SLiMBuiltin method:} Calculates inbreeding load (the haploid number of lethal equivalents, or B) for a vector of haplosomes (containing at least one element) passed in haplosomes. The calculation can be limited to a focal mutation type passed in mutType (which may be either an integer representing the ID of the desired mutation type, or a MutationType object specified directly); if mutType is NULL (the default), all of the mutations for the focal species will be considered. In any case, only deleterious mutations (those with a negative selection coefficient) will be included in the final calculation. Additionally, the calculation can be limited to a focal multiplicative trait passed in trait (which may be either an integer trait index, a string trait name, or a Trait object specified directly); if trait is NULL (the default), all of the multiplicative traits for the focal species will be considered. Only multiplicative traits may be included, because the calculation of inbreeding load involves selection coefficients. The inbreeding load is a measure of the quantity of recessive deleterious variation that is heterozygous in a population and can contribute to fitness declines under inbreeding. This function implements the following equation from Morton et al. (1956), which assumes no epistasis and random mating: B = sum(qs)  sum(q2s)  2sum(q(1q)sh) where q is the frequency of a given deleterious allele, s is the absolute value of the selection coefficient, and h is its dominance coefficient. Note that the implementation, viewable with functionSource(), sets a maximum |s| of 1.0 (i.e., a lethal allele); |s| can sometimes be greater than 1.0 when s is drawn from a distribution, but in practice an allele with s < -1.0 has the same lethal effect as when s = -1.0. Also note that this implementation will not work when the model changes the effect of mutations using mutationEffect() callbacks, since it relies on the effect size and dominance of the mutations themselves. Finally, note that, to estimate the diploid number of lethal equivalents (2B), the result from this function can simply be multiplied by two. This function was contributed by Chris Kyriazis; thanks, Chris!
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -33,7 +35,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -55,6 +57,9 @@ Other SLiMBuiltin:
 \code{\link{calcSFS}()},
 \code{\link{calcTajimasD}()},
 \code{\link{calcVA}()},
+\code{\link{calcVD}()},
+\code{\link{calcVG}()},
+\code{\link{calcVP}()},
 \code{\link{calcWattersonsTheta}()},
 \code{\link{codonsToAminoAcids}()},
 \code{\link{codonsToNucleotides}()},

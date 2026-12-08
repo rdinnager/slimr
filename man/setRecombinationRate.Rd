@@ -35,7 +35,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -43,6 +43,7 @@ on the official website: \url{https://messerlab.org/slim/}
 Other Chromosome: 
 \code{\link{Ch}},
 \code{\link{ancestralNucleotides}()},
+\code{\link{createMutation}()},
 \code{\link{drawBreakpoints}()},
 \code{\link{genomicElementForPosition}()},
 \code{\link{hasGenomicElementForPosition}()},

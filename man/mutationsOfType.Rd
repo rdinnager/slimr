@@ -34,7 +34,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Haplosome method:} Returns an object vector of all the mutations that are of the type specified by mutType, out of all of the mutations in the haplosome. If you just need a count of the matching Mutation objects, rather than a vector of the matches, use -countOfMutationsOfType(); if you need just the positions of matching Mutation objects, use -positionsOfMutationsOfType(); and if you are aiming for a sum of the selection coefficients of matching Mutation objects, use -sumOfMutationsOfType(). This method is provided for speed; it is much faster than the corresponding Eidos code. See also substitutionsOfType().
+\strong{Haplosome method:} Returns an object vector of all the mutations that are of the type specified by mutType, out of all of the mutations in the haplosome. If you just need a count of the matching Mutation objects, rather than a vector of the matches, use -countOfMutationsOfType(); if you need just the positions of matching Mutation objects, use -positionsOfMutationsOfType(). This method is provided for speed; it is much faster than the corresponding Eidos code. See also substitutionsOfType().
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 
@@ -48,13 +48,13 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -91,6 +91,7 @@ Other Species:
 \code{\link{chromosomesWithIDs}()},
 \code{\link{chromosomesWithSymbols}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotype}()},
 \code{\link{individualsWithPedigreeIDs}()},
 \code{\link{killIndividuals}()},
 \code{\link{mutationCounts}()},
@@ -112,6 +113,8 @@ Other Species:
 \code{\link{skipTick}()},
 \code{\link{subsetMutations}()},
 \code{\link{substitutionsOfType}()},
+\code{\link{traitsWithIndices}()},
+\code{\link{traitsWithNames}()},
 \code{\link{treeSeqCoalesced}()},
 \code{\link{treeSeqOutput}()},
 \code{\link{treeSeqRememberIndividuals}()},

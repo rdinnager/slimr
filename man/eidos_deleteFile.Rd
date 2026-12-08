@@ -8,10 +8,10 @@
 eidos_deleteFile(filePath)
 }
 \arguments{
-\item{filePath}{An object of type string (singleton).}
+\item{filePath}{An object of type string.}
 }
 \value{
-\strong{Eidos function:} An object of type logical. Return will be of length 1 (a singleton)
+\strong{Eidos function:} An object of type logical.
 }
 \description{
 \strong{Eidos function:} Documentation for SLiM function \code{deleteFile}.
@@ -22,7 +22,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM function.
 
-\strong{Eidos function:} Deletes the file specified by filePath and returns a logical value indicating if the deletion succeeded (T) or failed (F). This function might also be able to delete a directory at filePath, but only if it is empty (apart from the . and .. directory entries that exist on Un*x filesystems). If other files (including invisible files) exist in the directory, deleteFile() will probably fail as a safety measure, in which case the contained files must be deleted individually first. This is vague because the actual policy regarding deletion of directories will depend upon the operating system, since Eidos achieves the deletion by calling an operating-system function.
+\strong{Eidos function:} Deletes the file specified by filePath and returns a logical value indicating if the deletion succeeded (T) or failed (F). If filePath contains more than one file path, deletion is attempted for each path, and a vector of corresponding flags indicating the success or failure of each operation is returned. This function might also be able to delete a directory at filePath, but only if it is empty (apart from the . and .. directory entries that exist on Un*x filesystems). If other files (including invisible files) exist in the directory, deleteFile() will probably fail as a safety measure, in which case the contained files must be deleted individually first. This is vague because the actual policy regarding deletion of directories will depend upon the operating system, since Eidos achieves the deletion by calling an operating-system function.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -30,7 +30,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -40,6 +40,7 @@ Other Eidos:
 \code{\link{eidos_abs}()},
 \code{\link{eidos_acos}()},
 \code{\link{eidos_all}()},
+\code{\link{eidos_allClose}()},
 \code{\link{eidos_any}()},
 \code{\link{eidos_apply}()},
 \code{\link{eidos_array}()},
@@ -109,6 +110,7 @@ Other Eidos:
 \code{\link{eidos_integerDiv}()},
 \code{\link{eidos_integerMod}()},
 \code{\link{eidos_inverse}()},
+\code{\link{eidos_isClose}()},
 \code{\link{eidos_isFinite}()},
 \code{\link{eidos_isFloat}()},
 \code{\link{eidos_isInfinite}()},
@@ -160,9 +162,12 @@ Other Eidos:
 \code{\link{eidos_rbind}()},
 \code{\link{eidos_rbinom}()},
 \code{\link{eidos_rcauchy}()},
+\code{\link{eidos_rdirichlet}()},
 \code{\link{eidos_rdunif}()},
+\code{\link{eidos_rdunif64}()},
 \code{\link{eidos_readCSV}()},
 \code{\link{eidos_readFile}()},
+\code{\link{eidos_readLine}()},
 \code{\link{eidos_rep}()},
 \code{\link{eidos_repEach}()},
 \code{\link{eidos_rev}()},
@@ -172,8 +177,10 @@ Other Eidos:
 \code{\link{eidos_rgb2color}()},
 \code{\link{eidos_rgb2hsv}()},
 \code{\link{eidos_rgeom}()},
+\code{\link{eidos_rlaplace}()},
 \code{\link{eidos_rlnorm}()},
 \code{\link{eidos_rm}()},
+\code{\link{eidos_rmultinom}()},
 \code{\link{eidos_rmvnorm}()},
 \code{\link{eidos_rnbinom}()},
 \code{\link{eidos_rnorm}()},

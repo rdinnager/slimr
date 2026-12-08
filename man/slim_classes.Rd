@@ -5,7 +5,7 @@
 \alias{slim_classes}
 \title{SLiM Classes}
 \format{
-A data frame with 15 rows and 2 variables:
+A data frame with 21 rows and 3 variables:
 \describe{
   \item{class_name}{The name of SLiM class}
   \item{class_internal}{The name used internally by `slimr` for the class.

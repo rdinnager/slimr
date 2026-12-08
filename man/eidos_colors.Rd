@@ -24,7 +24,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM function.
 
-\strong{Eidos function:} Generate colors in a standard color palette. If x is a singleton integer, the returned vector will contain x color strings representing x colors equidistant along the named palette, spanning its full extent. Alternatively, if x is a float vector of values in [0,1], the returned vector will contain one color string for each value in x, representing the color at the corresponding fraction along the named palette (values outside [0,1] will be clamped to that range). (Note that the function signature states the type of x as numeric, but in this function the integer and float cases have completely different semantic meanings.) The color palette specified by name may be any of the following color palettes based upon color palettes in R: "cm", "heat", and "terrain". It may also be one of the following color palettes based on color palettes in MATLAB (and the Turbo palette from Anton Mikhailov of the Google AI group, based upon the Jet palette provided by MATLAB): "parula", "hot", "jet", "turbo", and "gray". Finally, it may be one of the following color palettes based upon color palettes in Matplotlib, also available in the viridis R package: "magma", "inferno", "plasma", "viridis", and "cividis". These color palettes are designed to be perceptually uniform, changing continuously and linearly. They are also designed to perform well even for users with red-green colorblindness; the "cividis" palette, in particular, is designed to look nearly identical to those with and without red-green colorblindness, to be perceptually uniform in both hue and brightness, and to increase linearly in brightness. This function replaces the deprecated cmColors(), heatColors(), and terrainColors() functions, and adds several several additional color palettes to Eidos. See rainbow() for another color palette function.
+\strong{Eidos function:} Generate colors in a standard color palette. If x is a singleton integer, the returned vector will contain x color strings representing x colors equidistant along the named palette, spanning its full extent. Alternatively, if x is a float vector of values in [0,1], the returned vector will contain one color string for each value in x, representing the color at the corresponding fraction along the named palette (values outside [0,1] will be clamped to that range). (Note that the function signature states the type of x as numeric, but in this function the integer and float cases have completely different semantic meanings.) The color palette specified by name may be any of the following color palettes based upon color palettes in R: "cm", "heat", and "terrain". It may also be one of the following color palettes based on color palettes in MATLAB (and the Turbo palette from Anton Mikhailov of the Google AI group, based upon the Jet palette provided by MATLAB): "parula", "hot", "jet", "turbo", and "gray". Finally, it may be one of the following color palettes based upon color palettes in Matplotlib, also available in the viridis R package: "magma", "inferno", "plasma", "viridis", and "cividis". These color palettes are designed to be perceptually uniform, changing continuously and linearly. They are also designed to perform well even for users with red-green colorblindness; the "cividis" palette, in particular, is designed to look nearly identical to those with and without red-green colorblindness, to be perceptually uniform in both hue and brightness, and to increase linearly in brightness. This function replaces the deprecated cmColors(), heatColors(), and terrainColors() functions, and adds several several additional color palettes to Eidos. See rainbow() for another color palette function. The Palette class provides the ability to define your own color palettes, in addition to those offered by this function.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -32,7 +32,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -42,6 +42,7 @@ Other Eidos:
 \code{\link{eidos_abs}()},
 \code{\link{eidos_acos}()},
 \code{\link{eidos_all}()},
+\code{\link{eidos_allClose}()},
 \code{\link{eidos_any}()},
 \code{\link{eidos_apply}()},
 \code{\link{eidos_array}()},
@@ -111,6 +112,7 @@ Other Eidos:
 \code{\link{eidos_integerDiv}()},
 \code{\link{eidos_integerMod}()},
 \code{\link{eidos_inverse}()},
+\code{\link{eidos_isClose}()},
 \code{\link{eidos_isFinite}()},
 \code{\link{eidos_isFloat}()},
 \code{\link{eidos_isInfinite}()},
@@ -162,9 +164,12 @@ Other Eidos:
 \code{\link{eidos_rbind}()},
 \code{\link{eidos_rbinom}()},
 \code{\link{eidos_rcauchy}()},
+\code{\link{eidos_rdirichlet}()},
 \code{\link{eidos_rdunif}()},
+\code{\link{eidos_rdunif64}()},
 \code{\link{eidos_readCSV}()},
 \code{\link{eidos_readFile}()},
+\code{\link{eidos_readLine}()},
 \code{\link{eidos_rep}()},
 \code{\link{eidos_repEach}()},
 \code{\link{eidos_rev}()},
@@ -174,8 +179,10 @@ Other Eidos:
 \code{\link{eidos_rgb2color}()},
 \code{\link{eidos_rgb2hsv}()},
 \code{\link{eidos_rgeom}()},
+\code{\link{eidos_rlaplace}()},
 \code{\link{eidos_rlnorm}()},
 \code{\link{eidos_rm}()},
+\code{\link{eidos_rmultinom}()},
 \code{\link{eidos_rmvnorm}()},
 \code{\link{eidos_rnbinom}()},
 \code{\link{eidos_rnorm}()},

@@ -12,7 +12,7 @@ setMutationType(mutType)
 \item{mutType}{An object of type integer or MutationType object (singleton).}
 }
 \value{
-\strong{Mutation method:} An object of type void or void.
+\strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void.
 }
 \description{
 \strong{Mutation method:} Documentation for SLiM function \code{setMutationType}, which is a method of the SLiM class \code{\link{Mutation}}.
@@ -23,7 +23,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Mutation method:} Set the mutation type of the mutation to mutType (which may be specified as either an integer identifier or a MutationType object). This implicitly changes the dominance coefficient of the mutation to that of the new mutation type, since the dominance coefficient is a property of the mutation type. On the other hand, the selection coefficient of the mutation is not changed, since it is a property of the mutation object itself; it can be changed explicitly using the setSelectionCoeff() method if so desired. The mutation type of a mutation is normally a constant in simulations, so be sure you know what you are doing. Changing this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. In nucleotide-based models, a restriction applies: nucleotide-based mutations may not be changed to a non-nucleotide-based mutation type, and non-nucleotide-based mutations may not be changed to a nucleotide-based mutation type.
+\strong{Mutation method:} Set the mutation type of the mutation to mutType (which may be specified as either an integer identifier or a MutationType object). The effect sizes and dominance coefficients of existing mutations are not changed, since those are properties of the mutation objects themselves; they can be changed explicitly using the setEffectSizeForTrait() and setDominanceForTrait() methods of Mutation if so desired. In nucleotide-based models, a restriction applies: nucleotide-based mutations may not be changed to a non-nucleotide-based mutation type, and non-nucleotide-based mutations may not be changed to a nucleotide-based mutation type. Calling this method changes trait values to NAN for the specified trait(s) in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -31,14 +31,20 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
 \seealso{
 Other Mutation: 
 \code{\link{M}},
-\code{\link{setSelectionCoeff}()}
+\code{\link{dominanceForTrait}()},
+\code{\link{effectSizeForTrait}()},
+\code{\link{hemizygousDominanceForTrait}()},
+\code{\link{isIndependentDominanceForTrait}()},
+\code{\link{setDominanceForTrait}()},
+\code{\link{setEffectSizeForTrait}()},
+\code{\link{setHemizygousDominanceForTrait}()}
 }
 \author{
 Benjamin C Haller (\email{bhaller@benhaller.com}) and Philipp W Messer (\email{messer@cornell.edu})

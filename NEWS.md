@@ -1,4 +1,62 @@
+# slimr (development version)
+
+**slimr 0.6.x supports only SLiM 6.x.** Use slimr 0.5.x with SLiM 5.x and
+slimr 0.4.x with SLiM 4.x. There is no compatibility layer between them.
+
+## Breaking changes
+
+* Updated to the SLiM 6 API. The class, method and property tables (used for
+  autocomplete, `slim_load_globals()` and the help pages) were regenerated
+  from the SLiM 6.0 manual. They add the `Trait` class (abbreviation `Tr`),
+  `initializeTrait()`, per-trait `Mutation` and `MutationType` methods such
+  as `effectSizeForTrait()` and `setEffectSizeDistributionForTrait()`,
+  `calcVD()`, `calcVG()` and `calcVP()`, and drop the members SLiM 6
+  removed, such as `MutationType`'s `dominanceCoeff`, `distributionType` and
+  `distributionParams` and `Mutation`'s `setSelectionCoeff()`.
+* Output parsing reads SLiM 6's text format (version 9), with its trait
+  values. Extracted mutation tables have `effect_size`, `dominance` and
+  `hemizygous_dominance` columns, following SLiM 6's names, where slimr 0.5
+  had `selection` and `dominance`; in a model with several traits each gets a
+  suffix (`effect_size_height`, ...). Individual tables have the trait offset
+  (`offset`, or `offset_<trait>`). Output from SLiM 4 or SLiM 5 now gives an
+  error that names the slimr version to use.
+* `slim_make_pop_input()` writes SLiM 6's population file format (version 9),
+  the only one SLiM 6 reads. New arguments `traits`, `trait_type`,
+  `trait_baseline`, `ind_offset`, `mut_effect` and `mut_hemi_dom` describe
+  the model's traits; `mut_sel` is deprecated in favour of `mut_effect`.
+  `mut_pos` is now used as given (SLiM positions start at 0); before, every
+  position was shifted by one. Within each subpopulation, individuals are
+  written females first, as SLiM numbers them. `snps` values other than 0, 1
+  and 2, and `ind_sex` values other than all `"H"` or all `"M"`/`"F"`, are now
+  errors.
+* `slim_setup()` installs SLiM 6.0 by default and accepts only SLiM 6.x
+  versions. slimr refuses to run with SLiM older than 6.0, and warns when
+  SLiM is newer than 6.x.
+* `slim_extract_full()` and `slim_extract_genome()` name the haplosome table
+  `genomes` (or `haplosomes`) with columns `unique_ind_id`, `haplosome`
+  (1 or 2), `is_null` and `mut_list`, replacing the SLiM 4 era `gen_id` and
+  `gen_type`.
+
+## New features
+
+* `mutationEffect()` takes an optional `trait`, SLiM 6's trait specifier:
+  `slim_block(mutationEffect(m1, trait = "height"), ...)`.
+* The extraction functions read every chromosome of a multi-chromosome model
+  (0.5.0 read only the first), adding `chromosome` and `chromosome_type`
+  columns, and `slim_extract_genlight()` sets the genlight's chromosomes.
+* `slim_extract_full()` can extract `"traits"` and `"chromosomes"`.
+
+## Bug fixes
+
+* `slim_extract_full()` and `slim_extract_genome()` with `expand_mutations`
+  keep haplosomes that carry no mutations (as a row with `mut_id` `NA`).
+* `slim_extract_genlight()` orders individuals the same way on every run.
+* `slim_results_to_data()` accepts a vector of generations.
+* `slim_make_pop_input()` drops loci with missing values without misaligning
+  the remaining loci, and works with one individual or one locus.
+
 # slimr 0.5.0
+
 
 **slimr 0.5.x supports only SLiM 5.x.** Each slimr 0.N.x release supports one
 major version of SLiM: use slimr 0.4.x with SLiM 4.x. There is no

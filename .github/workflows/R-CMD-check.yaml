@@ -22,8 +22,8 @@ jobs:
         config:
           - {os: windows-latest, r: 'release', slim: 'yes', conda: 'no'}
           - {os: windows-latest, r: 'release', slim: 'no', conda: 'no'}
-          - {os: macos-14, r: 'release', slim: 'yes', conda: 'no'}
-          - {os: macos-14, r: 'devel', slim: 'yes', conda: 'no'}
+          - {os: macos-15, r: 'release', slim: 'yes', conda: 'no'}
+          - {os: macos-15, r: 'devel', slim: 'yes', conda: 'no'}
           - {os: macOS-latest, r: 'release', slim: 'no', conda: 'yes'}
           - {os: ubuntu-latest, r: 'release', slim: 'yes', conda: 'no'}
           - {os: ubuntu-latest, r: 'release', slim: 'no', conda: 'yes'}

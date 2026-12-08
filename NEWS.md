@@ -48,6 +48,17 @@ slimr 0.4.x with SLiM 4.x. There is no compatibility layer between them.
 
 ## Bug fixes
 
+* `r_inline()` finds objects in the environment `slim_block()` is called from,
+  such as inside a function; before, it saw only global objects. Delayed
+  inlining (`delay = TRUE`) is evaluated where `slim_script_render()` is called,
+  and a script whose only unrendered parts are delayed inlines is now rendered.
+* `r_inline()` shows single-element matrices and arrays correctly when a script
+  is printed.
+* `slim_script_render()` returns a script with nothing to render unchanged
+  instead of saying it has already been rendered, and `template = list()` gives
+  the missing-template error rather than a subscript error.
+* Integer template values stay integers and are written without scientific
+  notation (`100000`, not `1e+05`).
 * `slim_extract_full()` and `slim_extract_genome()` with `expand_mutations`
   keep haplosomes that carry no mutations (as a row with `mut_id` `NA`).
 * `slim_extract_genlight()` orders individuals the same way on every run.

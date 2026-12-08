@@ -45,6 +45,8 @@ slim_script <- function(...) {
 
   .call <- sys.call()
 
+  inline_envs <- block_envs(script_list, rlang::caller_env())
+
   n_row <- length(script_list)
 
   script <- script_list %>%
@@ -82,7 +84,8 @@ slim_script <- function(...) {
                                                  slimr_inline_attr =
                                                    dplyr::tibble(block_name = block_names,
                                                                  code_for_slim = NA,
-                                                                 code_for_display = NA))
+                                                                 code_for_display = NA),
+                                                 envs = inline_envs)
 
   code <- new_slimr_code(code)
 
@@ -129,7 +132,7 @@ slim_script <- function(...) {
                              script_info = list(end_gen = as.numeric(end_gen),
                                                 rendered = FALSE))
 
-  if(!any(stringr::str_detect(as.character(code), "slimr_inline")) &
+  if(!has_delayed_inline(code) &
      !any(!is.na(slimr_template_attr$var_names))) {
     attr(script, "script_info")$rendered <- TRUE
   }
@@ -374,6 +377,8 @@ slim_block <- function(...) {
   }
 
   attr(block_row, "species") <- spec
+  ## where r_inline() looks up the objects it inlines
+  attr(block_row, "env") <- rlang::caller_env()
 
   class(block_row) <- "slimr_block"
 
@@ -577,7 +582,23 @@ slim_script_render <- function(slimr_script, template = NULL, replace_NAs = TRUE
     assert_package("furrr")
   }
 
-  if(attr(slimr_script, "script_info")$rendered) {
+  ## where delayed r_inline() calls look up their objects
+  render_env <- rlang::caller_env()
+
+  if(length(template) == 0) {
+    template <- NULL
+  }
+
+  script_info <- attr(slimr_script, "script_info")
+  if(script_info$rendered && !isTRUE(script_info$render_done) && is.null(template)) {
+    ## nothing to render (no templating, no delayed inlining)
+    if(reps > 1) {
+      return(new_slimr_script_coll(replicate(reps, slimr_script, simplify = FALSE)))
+    }
+    return(slimr_script)
+  }
+
+  if(script_info$rendered) {
     if(reps > 1) {
       new_scripts <- replicate(reps, slimr_script, simplify = FALSE) %>%
         new_slimr_script_coll()
@@ -599,7 +620,7 @@ slim_script_render <- function(slimr_script, template = NULL, replace_NAs = TRUE
     if(is.null(template)) {
       not_all_defaults <- any(is.na(unlist(slimr_template_attr$defaults)[!is.na(slimr_template_attr$var_names)]))
       if(not_all_defaults) {
-        rlang::abort("This slimr_script has templating, but not all templated variables have defaults.. You must provide a template argument, which can be a list, a data.frame, or an environment")
+        rlang::abort("This slimr_script has templated variables without defaults, so you must provide a template argument (a list or a data.frame).")
       }
     } else {
       if(inherits(template, "data.frame")) {
@@ -642,12 +663,12 @@ slim_script_render <- function(slimr_script, template = NULL, replace_NAs = TRUE
 
     if(parallel) {
       new_scripts <- furrr::future_map(new_scripts,
-                                       ~reprocess_script(.x),
+                                       ~reprocess_script(.x, env = render_env),
                                        .options = furrr::furrr_options(globals = FALSE,
                                                                        seed = TRUE))
     } else {
       new_scripts <- purrr::map(new_scripts,
-                                ~reprocess_script(.x))
+                                ~reprocess_script(.x, env = render_env))
     }
 
     if(list_length_1) {
@@ -656,7 +677,9 @@ slim_script_render <- function(slimr_script, template = NULL, replace_NAs = TRUE
 
   } else {
 
-    new_scripts <- slimr_script
+    ## no templating: only delayed r_inline() calls are left to evaluate
+    new_scripts <- reprocess_script(slimr_script, env = render_env)
+    list_length_1 <- TRUE
 
   }
 
@@ -675,9 +698,15 @@ slim_script_render <- function(slimr_script, template = NULL, replace_NAs = TRUE
   }
 
   attr(new_scripts, "script_info")$rendered <- TRUE
+  attr(new_scripts, "script_info")$render_done <- TRUE
 
   new_scripts
 
+}
+
+## does the code still hold r_inline() calls made with delay = TRUE?
+has_delayed_inline <- function(code) {
+  any(stringr::str_detect(as.character(code), "(?<![A-Za-z0-9_.])(slimr_)?r_inline\\("))
 }
 
 #' Version of `slim_script_render()` that takes dots (named arguments) instead of a
@@ -722,7 +751,7 @@ slimr_replace_file_names <- function(template, file_name) {
                               .na = NA_character_))
 }
 
-reprocess_script <- function(script) {
+reprocess_script <- function(script, env = rlang::global_env()) {
 
   slimr_inline_attr <- NULL
 
@@ -733,7 +762,8 @@ reprocess_script <- function(script) {
   ## process inlining
   c(code, slimr_inline_attr) %<-% process_inline(code, block_names,
                                                  slimr_inline_attr =
-                                                   attr(script, "slimr_inline"))
+                                                   attr(script, "slimr_inline"),
+                                                 envs = env)
 
   code <- new_slimr_code(code)
 
@@ -782,4 +812,19 @@ reprocess_script <- function(script) {
 print.slimr_block <- function(x, ...) {
   cat("A slimr_block:\n")
   print(suppressWarnings(slim_script(x)))
+}
+
+## The environment each block's r_inline() calls are evaluated in: the one
+## slim_block() was called from, unless that was a slimr helper (such as
+## slim_block_init_minimal()), in which case the caller of slim_script().
+block_envs <- function(script_list, default_env) {
+  purrr::map(script_list, function(block) {
+    env <- attr(block, "env")
+    if(!is.environment(env) ||
+       identical(topenv(env), topenv(environment(block_envs)))) {
+      default_env
+    } else {
+      env
+    }
+  })
 }

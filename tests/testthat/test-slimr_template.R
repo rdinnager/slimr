@@ -129,7 +129,7 @@ test_that("template with all NA values and no defaults fails appropriately", {
   # Should abort when template variable has no default and no value provided
   expect_error(
     slim_script_render(script_temp, template = NULL),
-    "not all templated variables have defaults"
+    "templated variables without defaults"
   )
 })
 
@@ -161,38 +161,35 @@ test_that("unquote_strings = FALSE adds quotes to character values", {
   expect_true(any(stringr::str_detect(code_text, '"p2"')))
 })
 
-# REMOVED: Causes segfault during rendering
-# Test triggers a segmentation fault in slim_script_render() or related code
-# Reveals an implementation bug with variable assignment and r_template()
-# test_that("unquote_strings = TRUE removes quotes for SLiM object names", {
-#   script_temp <- slim_script(
-#     slim_block(initialize(), {
-#       initializeMutationRate(1e-7);
-#       initializeMutationType("m1", 0.5, "f", 0.0);
-#       initializeGenomicElementType("g1", m1, 1.0);
-#       initializeGenomicElement(g1, 0, 99999);
-#       initializeRecombinationRate(1e-8);
-#     }),
-#     slim_block(1, {
-#       sim.addSubpop("p1", 500);
-#       sim.addSubpop("p2", 500);
-#     }),
-#     slim_block(10, {
-#       target_pop <- r_template("target_pop", "p1", unquote_strings = TRUE);
-#       target_pop$setMigrationRates(p1, 0.1);
-#     }),
-#     slim_block(100, {
-#       sim.simulationFinished();
-#     })
-#   )
-#
-#   rendered <- slim_script_render(script_temp, template = list(target_pop = "p2"))
-#
-#   code_text <- as.character(rendered)
-#   # Should NOT have quotes around p2 (so p2.setMigrationRates not "p2".setMigrationRates)
-#   expect_true(any(stringr::str_detect(code_text, "p2\\.setMigrationRates")))
-#   expect_false(any(stringr::str_detect(code_text, '"p2"\\.setMigrationRates')))
-# })
+test_that("unquote_strings = TRUE removes quotes for SLiM object names", {
+  script_temp <- slim_script(
+    slim_block(initialize(), {
+      initializeMutationRate(1e-7);
+      initializeMutationType("m1", 0.5, "f", 0.0);
+      initializeGenomicElementType("g1", m1, 1.0);
+      initializeGenomicElement(g1, 0, 99999);
+      initializeRecombinationRate(1e-8);
+    }),
+    slim_block(1, {
+      sim.addSubpop("p1", 500);
+      sim.addSubpop("p2", 500);
+    }),
+    slim_block(10, {
+      target_pop <- r_template("target_pop", "p1", unquote_strings = TRUE);
+      target_pop$setMigrationRates(p1, 0.1);
+    }),
+    slim_block(100, {
+      sim.simulationFinished();
+    })
+  )
+
+  rendered <- slim_script_render(script_temp, template = list(target_pop = "p2"))
+
+  code_text <- as.character(rendered)
+  # The value is a SLiM object name, so it is NOT quoted
+  expect_true(any(stringr::str_detect(code_text, "target_pop = p2;")))
+  expect_false(any(stringr::str_detect(code_text, 'target_pop = "p2"')))
+})
 
 # REMOVED: Cannot call methods on r_template() result
 # r_template() returns a symbol placeholder, not an object you can call methods on
@@ -447,37 +444,35 @@ test_that("invalid template argument type fails", {
 # ADVANCED SCENARIOS TESTS
 # ============================================================================
 
-# REMOVED: r_inline() scoping issue - cannot access 'my_vector' from test environment
-# See test-slimr_inline_REMOVED.md for details
-# test_that("template and inline interaction works correctly", {
-#   my_vector <- c(1, 2, 3, 4, 5)
-#
-#   script_temp <- slim_script(
-#     slim_block(initialize(), {
-#       initializeMutationRate(r_template("mut_rate", 1e-7));
-#       initializeMutationType("m1", 0.5, "f", 0.0);
-#       initializeGenomicElementType("g1", m1, 1.0);
-#       initializeGenomicElement(g1, 0, 99999);
-#       initializeRecombinationRate(1e-8);
-#       defineConstant("my_vec", r_inline(my_vector));
-#     }),
-#     slim_block(1, {
-#       sim.addSubpop("p1", r_template("pop_size", 500));
-#     }),
-#     slim_block(100, {
-#       sim.simulationFinished();
-#     })
-#   )
-#
-#   rendered <- slim_script_render(script_temp, template = list(mut_rate = 1e-6, pop_size = 1000))
-#
-#   expect_s3_class(rendered, "slimr_script")
-#   code_text <- as.character(rendered)
-#   # Should have both template and inline substitutions
-#   expect_true(any(stringr::str_detect(code_text, "1e-06")))
-#   expect_true(any(stringr::str_detect(code_text, "1000")))
-#   expect_true(any(stringr::str_detect(code_text, "c\\(1, 2, 3, 4, 5\\)")))
-# })
+test_that("template and inline interaction works correctly", {
+  my_vector <- c(1, 2, 3, 4, 5)
+
+  script_temp <- slim_script(
+    slim_block(initialize(), {
+      initializeMutationRate(r_template("mut_rate", 1e-7));
+      initializeMutationType("m1", 0.5, "f", 0.0);
+      initializeGenomicElementType("g1", m1, 1.0);
+      initializeGenomicElement(g1, 0, 99999);
+      initializeRecombinationRate(1e-8);
+      defineConstant("my_vec", r_inline(my_vector));
+    }),
+    slim_block(1, {
+      sim.addSubpop("p1", r_template("pop_size", 500));
+    }),
+    slim_block(100, {
+      sim.simulationFinished();
+    })
+  )
+
+  rendered <- slim_script_render(script_temp, template = list(mut_rate = 1e-6, pop_size = 1000))
+
+  expect_s3_class(rendered, "slimr_script")
+  code_text <- as.character(rendered)
+  # Should have both template and inline substitutions
+  expect_true(any(stringr::str_detect(code_text, "1e-06")))
+  expect_true(any(stringr::str_detect(code_text, "1000")))
+  expect_true(any(stringr::str_detect(code_text, "c\\(1, 2, 3, 4, 5\\)")))
+})
 
 test_that("template in different block types works correctly", {
   script_temp <- slim_script(
@@ -653,35 +648,32 @@ test_that("r_template_constant creates defineConstant with templating", {
   expect_true(any(stringr::str_detect(code_text, "defineConstant\\(\"pop2_size\", 750\\)")))
 })
 
-# REMOVED: Causes segfault when rendering
-# This test triggers a segmentation fault in slim_script_render() or related code
-# Reveals an implementation bug that needs to be fixed before the test can be re-enabled
-# test_that("template with integer and numeric values work correctly", {
-#   script_temp <- slim_script(
-#     slim_block(initialize(), {
-#       initializeMutationRate(1e-7);
-#       initializeMutationType("m1", 0.5, "f", 0.0);
-#       initializeGenomicElementType("g1", m1, 1.0);
-#       initializeGenomicElement(g1, 0, r_template("genome_size", 99999));
-#       initializeRecombinationRate(1e-8);
-#     }),
-#     slim_block(1, {
-#       sim.addSubpop("p1", r_template("pop_size", 500));
-#     }),
-#     slim_block(100, {
-#       sim.simulationFinished();
-#     })
-#   )
-#
-#   rendered <- slim_script_render(script_temp,
-#                                  template = list(genome_size = 100000L,
-#                                                 pop_size = 1000L))
-#
-#   expect_s3_class(rendered, "slimr_script")
-#   code_text <- as.character(rendered)
-#   expect_true(any(stringr::str_detect(code_text, "100000")))
-#   expect_true(any(stringr::str_detect(code_text, "1000")))
-# })
+test_that("template with integer and numeric values work correctly", {
+  script_temp <- slim_script(
+    slim_block(initialize(), {
+      initializeMutationRate(1e-7);
+      initializeMutationType("m1", 0.5, "f", 0.0);
+      initializeGenomicElementType("g1", m1, 1.0);
+      initializeGenomicElement(g1, 0, r_template("genome_size", 99999));
+      initializeRecombinationRate(1e-8);
+    }),
+    slim_block(1, {
+      sim.addSubpop("p1", r_template("pop_size", 500));
+    }),
+    slim_block(100, {
+      sim.simulationFinished();
+    })
+  )
+
+  rendered <- slim_script_render(script_temp,
+                                 template = list(genome_size = 100000L,
+                                                pop_size = 1000L))
+
+  expect_s3_class(rendered, "slimr_script")
+  code_text <- as.character(rendered)
+  expect_true(any(stringr::str_detect(code_text, "100000")))
+  expect_true(any(stringr::str_detect(code_text, "1000")))
+})
 
 test_that("template rendering with NULL template and all defaults works", {
   script_temp <- slim_script(

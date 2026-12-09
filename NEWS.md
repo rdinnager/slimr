@@ -1,4 +1,4 @@
-# slimr (development version)
+# slimr 0.6.0
 
 **slimr 0.6.x supports only SLiM 6.x.** Use slimr 0.5.x with SLiM 5.x and
 slimr 0.4.x with SLiM 4.x. There is no compatibility layer between them.
@@ -97,6 +97,15 @@ slimr 0.4.x with SLiM 4.x. There is no compatibility layer between them.
 * `slim_results_to_data()` accepts a vector of generations.
 * `slim_make_pop_input()` drops loci with missing values without misaligning
   the remaining loci, and works with one individual or one locus.
+
+## Known issues
+
+* In SLiM 6.0, recipes 13.9 IV, 13.10, 15.8 and 15.9 (all with quantitative
+  traits) give different output from run to run with the same seed, even when
+  run directly in SLiM. The recipe tests check only that their converted
+  versions run without error.
+* Printing a script that inlines a string shows it as `{. = "..."}`. The SLiM
+  code written for it is correct.
 
 # slimr 0.5.0
 

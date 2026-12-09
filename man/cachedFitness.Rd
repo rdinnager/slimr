@@ -6,10 +6,10 @@
 \alias{P$cachedFitness}
 \title{SLiM method cachedFitness}
 \usage{
-cachedFitness(indices)
+cachedFitness(individuals = NULL)
 }
 \arguments{
-\item{indices}{An object of type null or integer.}
+\item{individuals}{An object of type null or integer or Individual object.}
 }
 \value{
 \strong{Subpopulation method:} An object of type float.
@@ -23,7 +23,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Subpopulation method:} The fitness values calculated for the individuals at the indices given are returned. If NULL is passed, fitness values for all individuals in the subpopulation are returned. The fitness values returned are cached values; mutationEffect() and fitnessEffect() callbacks are therefore not called as a side effect of this method. It is always an error to call cachedFitness() from inside a mutationEffect() or fitnessEffect() callback, since fitness values are in the middle of being set up. In WF models, it is also an error to call cachedFitness() from a late() event, because fitness values for the new offspring generation have not yet been calculated and are undefined. In nonWF models, the population may be a mixture of new and old individuals, so instead, NAN will be returned as the fitness of any new individuals whose fitness has not yet been calculated. When new subpopulations are first created with addSubpop() or addSubpopSplit(), the fitness of all of the newly created individuals is considered to be 1.0 until fitness values are recalculated.
+\strong{Subpopulation method:} The fitness values calculated for the individuals specified by individuals are returned. The individuals parameter may be an object vector of class Individual (all elements of which must belong to the target subpopulation), an integer vector of indices of individuals within the target subpopulation, or NULL (the default) to specify all individuals in the target subpopulation. The fitness values returned are cached values; mutationEffect() and fitnessEffect() callbacks are therefore not called as a side effect of this method. It is always an error to call cachedFitness() from inside a mutationEffect() or fitnessEffect() callback, since fitness values are in the middle of being set up. In WF models, it is also an error to call cachedFitness() from a late() event, because fitness values for the new offspring generation have not yet been calculated and are undefined. In nonWF models, the population may be a mixture of new and old individuals, so instead, NAN will be returned as the fitness of any new offspring whose fitness has not yet been calculated. When new subpopulations are first created with addSubpop() or addSubpopSplit(), the fitness of all of the newly created individuals is considered to be 1.0 until fitness values are recalculated. See the cachedFitness property of class Individual for another way to access the cached fitness values for individuals.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -31,7 +31,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 

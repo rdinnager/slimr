@@ -27,7 +27,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{SLiMBuiltin method:} Calculates the linkage disequilibrium (LD) coefficient D between a focal mutation mut1 and one or more mutations in mut2, evaluated across a set of haplosomes given by haplosomes. The result is a float vector that matches the size and order of mut2. The implementation of this function, viewable with functionSource(), calculates D as defined by Hill and Robertson (1968, p. 226). The coefficient D is within [p(1p), p(1p)], where p is the frequency of the more common mutation (that is, p = max(f1, f2) where f1 and f2 are the frequencies of the two mutations for which D is being calculated); for the normalized LD metric r2, which is within [0, 1], see calcLD_Rsquared(). Departures of D from zero indicate LD; more specifically, D > 0 indicates that the mutations occur together more often than expected by chance (positive linkage), whereas D < 0 indicates they occur together less often than expected by chance (negative linkage). All mutations in mut2 must be associated with the same chromosome as mut1; this function does not currently calculate LD between mutations associated with different chromosomes. If mut2 is NULL (the default), all such mutations in the population (including mut1 itself) will be used. Similarly, all haplosomes must be associated with the same chromosome as mut1. If the haplosomes parameter is NULL (the default), all such haplosomes in the population will be used. This function was written by Vitor Sudbrack (currently affiliated with University of Lausanne).
+\strong{SLiMBuiltin method:} Calculates the linkage disequilibrium (LD) coefficient D between a focal mutation mut1 and one or more mutations in mut2, evaluated across a set of haplosomes given by haplosomes. The result is a float vector that matches the size and order of mut2. The implementation of this function, viewable with functionSource(), calculates D as defined by Hill and Robertson (1968, p. 226). The coefficient D is within [p(1p), p(1p)], where p is the frequency of the more common mutation (that is, p = max(f1, f2) where f1 and f2 are the frequencies of the two mutations for which D is being calculated); for the normalized LD metric r2, which is within [0, 1], see calcLD_Rsquared(). Departures of D from zero indicate LD; more specifically, D > 0 indicates that the mutations occur together more often than expected by chance (positive linkage), whereas D < 0 indicates they occur together less often than expected by chance (negative linkage). All mutations in mut2 must be associated with the same chromosome as mut1; this function does not currently calculate LD between mutations associated with different chromosomes. If mut2 is NULL (the default), all such mutations in the population (including mut1 itself) will be used. Similarly, all haplosomes must be associated with the same chromosome as mut1. If the haplosomes parameter is NULL (the default), all such haplosomes in the population will be used. This function was written by Vitor Sudbrack (then affiliated with the University of Lausanne).
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -35,7 +35,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -57,6 +57,9 @@ Other SLiMBuiltin:
 \code{\link{calcSFS}()},
 \code{\link{calcTajimasD}()},
 \code{\link{calcVA}()},
+\code{\link{calcVD}()},
+\code{\link{calcVG}()},
+\code{\link{calcVP}()},
 \code{\link{calcWattersonsTheta}()},
 \code{\link{codonsToAminoAcids}()},
 \code{\link{codonsToNucleotides}()},

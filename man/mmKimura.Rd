@@ -25,7 +25,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{SLiMBuiltin method:} Returns a mutation matrix representing a Kimura (1980) model with transition rate alpha and transversion rate beta. This 2x2 matrix is suitable for use with initializeGenomicElementType(). Note that the actual mutation rate produced by this model is alpha+2*beta.
+\strong{SLiMBuiltin method:} Returns a mutation matrix representing a Kimura (1980) model with transition rate alpha and transversion rate beta. This 4x4 matrix is suitable for use with initializeGenomicElementType(). Note that the actual mutation rate produced by this model is alpha+2*beta.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -33,7 +33,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -56,6 +56,9 @@ Other SLiMBuiltin:
 \code{\link{calcSFS}()},
 \code{\link{calcTajimasD}()},
 \code{\link{calcVA}()},
+\code{\link{calcVD}()},
+\code{\link{calcVG}()},
+\code{\link{calcVP}()},
 \code{\link{calcWattersonsTheta}()},
 \code{\link{codonsToAminoAcids}()},
 \code{\link{codonsToNucleotides}()},

@@ -24,7 +24,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM function.
 
-\strong{Eidos function:} Returns a vector of n random draws from a geometric distribution with parameter p. The p parameter may either be a singleton, specifying a single value to be used for all of the draws, or it may be a vector of length n, specifying a value for each draw. Eidos follows R in using the geometric distribution with support on the set (0, 1, 2, &), where the drawn value indicates the number of failures prior to success. There is an alternative definition, based upon the number of trial required to get one success, so beware.
+\strong{Eidos function:} Returns a vector of n random draws from a geometric distribution with parameter p. The p parameter may either be a singleton, specifying a single value to be used for all of the draws, or it may be a vector of length n, specifying a value for each draw. Eidos follows R in using the geometric distribution with support on the set (0, 1, 2, &), where the drawn value indicates the number of failures prior to success. There is an alternative definition, based upon the number of trials required to get one success, so beware.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -32,7 +32,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -42,6 +42,7 @@ Other Eidos:
 \code{\link{eidos_abs}()},
 \code{\link{eidos_acos}()},
 \code{\link{eidos_all}()},
+\code{\link{eidos_allClose}()},
 \code{\link{eidos_any}()},
 \code{\link{eidos_apply}()},
 \code{\link{eidos_array}()},
@@ -112,6 +113,7 @@ Other Eidos:
 \code{\link{eidos_integerDiv}()},
 \code{\link{eidos_integerMod}()},
 \code{\link{eidos_inverse}()},
+\code{\link{eidos_isClose}()},
 \code{\link{eidos_isFinite}()},
 \code{\link{eidos_isFloat}()},
 \code{\link{eidos_isInfinite}()},
@@ -163,9 +165,12 @@ Other Eidos:
 \code{\link{eidos_rbind}()},
 \code{\link{eidos_rbinom}()},
 \code{\link{eidos_rcauchy}()},
+\code{\link{eidos_rdirichlet}()},
 \code{\link{eidos_rdunif}()},
+\code{\link{eidos_rdunif64}()},
 \code{\link{eidos_readCSV}()},
 \code{\link{eidos_readFile}()},
+\code{\link{eidos_readLine}()},
 \code{\link{eidos_rep}()},
 \code{\link{eidos_repEach}()},
 \code{\link{eidos_rev}()},
@@ -174,8 +179,10 @@ Other Eidos:
 \code{\link{eidos_rgamma}()},
 \code{\link{eidos_rgb2color}()},
 \code{\link{eidos_rgb2hsv}()},
+\code{\link{eidos_rlaplace}()},
 \code{\link{eidos_rlnorm}()},
 \code{\link{eidos_rm}()},
+\code{\link{eidos_rmultinom}()},
 \code{\link{eidos_rmvnorm}()},
 \code{\link{eidos_rnbinom}()},
 \code{\link{eidos_rnorm}()},

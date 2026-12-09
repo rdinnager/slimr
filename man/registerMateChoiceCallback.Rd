@@ -39,7 +39,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -56,6 +56,7 @@ Other Species:
 \code{\link{chromosomesWithIDs}()},
 \code{\link{chromosomesWithSymbols}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotype}()},
 \code{\link{individualsWithPedigreeIDs}()},
 \code{\link{killIndividuals}()},
 \code{\link{mutationCounts}()},
@@ -77,6 +78,8 @@ Other Species:
 \code{\link{skipTick}()},
 \code{\link{subsetMutations}()},
 \code{\link{substitutionsOfType}()},
+\code{\link{traitsWithIndices}()},
+\code{\link{traitsWithNames}()},
 \code{\link{treeSeqCoalesced}()},
 \code{\link{treeSeqOutput}()},
 \code{\link{treeSeqRememberIndividuals}()},

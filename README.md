@@ -66,8 +66,10 @@ please follow the excellent documentation on how to install SLiM in the
 SLiM manual, available on the SLiM website.
 
 **Each `slimr` release supports one major version of SLiM**: `slimr`
-0.4.x works with SLiM 4.x, and `slimr` 0.5.x works with SLiM 5.x.
-`slim_setup()` installs SLiM 5.2 by default.
+0.4.x works with SLiM 4.x, `slimr` 0.5.x works with SLiM 5.x, and
+`slimr` 0.6.x works with SLiM 6.x. `slim_setup()` installs SLiM 6.0 by
+default. If you read SLiM 6 tree sequences (`.trees` files) in Python,
+you need pyslim 1.2.0b1 or later and tskit 1.0.3 or later.
 
 - [Windows](http://benhaller.com/slim/SLiM_Manual.pdf#page=64)
 - [Linux](http://benhaller.com/slim/SLiM_Manual.pdf#page=59)

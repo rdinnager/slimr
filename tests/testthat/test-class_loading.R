@@ -1,5 +1,5 @@
-test_that("All SLiM 5.x class objects are loaded", {
-  # Expected class objects for SLiM 5.x
+test_that("All SLiM 6.x class objects are loaded", {
+  # Expected class objects for SLiM 6.x
   expected_classes <- c(
     "Initialize", "Chromosome", "Community", "Eidos",
     "Haplosome",  # New in v5 (replaces Genome)
@@ -9,7 +9,8 @@ test_that("All SLiM 5.x class objects are loaded", {
     "Plot",  # New in v5
     "SLiMBuiltin", "SLiMEidosBlock",
     "SLiMgui", "SpatialMap", "Species",
-    "Subpopulation", "Substitution"
+    "Subpopulation", "Substitution",
+    "Trait"  # New in v6
   )
 
   # Check that all class objects exist in namespace
@@ -32,7 +33,8 @@ test_that("Class abbreviations are loaded", {
     "Pl",  # New in v5
     "SB", "SEB",
     "SG", "SM", "Sp",
-    "P", "S"
+    "P", "S",
+    "Tr"  # New in v6
   )
 
   # Check that all abbreviations exist
@@ -46,7 +48,7 @@ test_that("Class abbreviations are loaded", {
 
 test_that("Class objects with properties have them loaded", {
   # Classes that should have properties
-  # Note: Eidos has no properties in SLiM 5.x, so it won't be in this list
+  # Note: Eidos has no properties in SLiM 6.x, so it won't be in this list
 
   # Individual should have properties
   expect_true(
@@ -115,7 +117,7 @@ test_that("Eidos functions are available", {
   }
 })
 
-test_that("SLiM 5.x specific classes exist", {
+test_that("SLiM 5.x and 6.x specific classes exist", {
   # Haplosome replaces Genome in v5
   expect_true(
     exists("Haplosome", envir = asNamespace("slimr")),
@@ -126,6 +128,12 @@ test_that("SLiM 5.x specific classes exist", {
   expect_true(
     exists("Plot", envir = asNamespace("slimr")),
     info = "Plot class should exist (new in SLiM 5.x)"
+  )
+
+  # Trait is new in v6
+  expect_true(
+    exists("Trait", envir = asNamespace("slimr")),
+    info = "Trait class should exist (new in SLiM 6.x)"
   )
 
   # Genome should NOT exist in v5 (was removed/renamed to Haplosome)
@@ -151,10 +159,10 @@ test_that("slim_classes data is loaded", {
     info = "slim_classes should have class_name and class_abbr columns"
   )
 
-  # Should have the expected number of classes (20 in v5)
+  # Should have the expected number of classes (21 in v6)
   expect_equal(
     nrow(slim_classes),
-    20,
-    info = "slim_classes should have 20 classes for SLiM 5.x"
+    21,
+    info = "slim_classes should have 21 classes for SLiM 6.x"
   )
 })

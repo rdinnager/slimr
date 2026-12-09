@@ -35,47 +35,44 @@ test_that("slim_make_pop_input works with genlight object", {
 # 2. Matrix validation tests
 # ----------------------------------------------------------------------------
 
-test_that("slim_make_pop_input handles values > 2 gracefully", {
+test_that("slim_make_pop_input rejects values other than 0, 1 and 2", {
   set.seed(789)
   snps <- matrix(sample(0:3, 100, replace = TRUE), nrow = 10, ncol = 10)
+  snps[1, 1] <- 3
 
   withr::local_file("pop_over2.txt")
-  # Should still work - function doesn't explicitly validate max value
-  pop_file <- slim_make_pop_input(snps, file_name = "pop_over2.txt")
-  expect_true(file.exists(pop_file))
+  expect_error(slim_make_pop_input(snps, file_name = "pop_over2.txt"), "only 0, 1 or 2")
 })
 
-# REMOVED TEST - Tests edge case with all NAs that triggers bug in slim_make_pop_input()
-# See claude_notes/test_failure_analysis.md for details
-# test_that("slim_make_pop_input aborts when all NAs", {
-#   snps <- matrix(NA_real_, nrow = 10, ncol = 10)
-# 
-#   expect_error(
-#     slim_make_pop_input(snps),
-#     "no snps left after removing positions with missing value"
-#   )
-# })
+test_that("slim_make_pop_input aborts when all values are missing", {
+  snps <- matrix(NA_real_, nrow = 10, ncol = 10)
+  expect_error(
+    suppressWarnings(slim_make_pop_input(snps)),
+    "no snps left after removing positions with missing value"
+  )
+})
 
-# REMOVED TEST - Tests partial NA handling that triggers bug in slim_make_pop_input()
-# See claude_notes/test_failure_analysis.md for details
-# test_that("slim_make_pop_input warns and removes columns with partial NAs", {
-#   set.seed(101)
-#   snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
-#   snps[, 5] <- NA  # Make one column all NA
-#   snps[3, 7] <- NA  # Make one value NA
-# 
-#   withr::local_file("pop_partial_na.txt")
-#   expect_warning(
-#     pop_file <- slim_make_pop_input(snps, file_name = "pop_partial_na.txt"),
-#     "snp matrix has missing values"
-#   )
-# 
-#   expect_true(file.exists(pop_file))
-#   content <- readLines(pop_file)
-#   # Should have fewer mutations than original 10 columns
-#   mutation_lines <- grep("^[0-9]+ [0-9]+ m[0-9]", content)
-#   expect_lt(length(mutation_lines), 10)
-# })
+test_that("slim_make_pop_input warns and removes loci with missing values", {
+  set.seed(101)
+  snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
+  snps[, 1:10] <- pmax(snps, 1)  # every locus carried
+  snps[, 5] <- NA
+  snps[3, 7] <- NA
+
+  withr::local_file("pop_partial_na.txt")
+  expect_warning(
+    pop_file <- slim_make_pop_input(snps, file_name = "pop_partial_na.txt",
+                                    mut_pos = (1:10) * 10L),
+    "snp matrix has missing values"
+  )
+
+  content <- readLines(pop_file)
+  mut_lines <- content[(which(content == "Mutations:") + 1):(which(content == "Haplosomes:") - 1)]
+  expect_length(mut_lines, 8)
+  # the remaining loci keep their own positions
+  expect_identical(as.integer(sapply(strsplit(mut_lines, " "), `[`, 4)),
+                   c(10L, 20L, 30L, 40L, 60L, 80L, 90L, 100L))
+})
 
 test_that("slim_make_pop_input handles empty matrix gracefully", {
   # 0 rows
@@ -161,37 +158,28 @@ test_that("slim_make_pop_input handles ind_sex length mismatch", {
 # 4. Edge cases
 # ----------------------------------------------------------------------------
 
-# REMOVED TEST - Tests single individual edge case that triggers apply() bug with 1D data
-# See claude_notes/test_failure_analysis.md for details
-# test_that("slim_make_pop_input handles single individual", {
-#   set.seed(707)
-#   snps <- matrix(rbinom(10, 2, 0.3), nrow = 1, ncol = 10)
-# 
-#   withr::local_file("pop_single_ind.txt")
-#   pop_file <- slim_make_pop_input(snps, file_name = "pop_single_ind.txt")
-# 
-#   expect_true(file.exists(pop_file))
-#   content <- readLines(pop_file)
-#   # Check that population size is 1
-#   pop_line <- grep("^p1 ", content, value = TRUE)
-#   expect_match(pop_line[1], "p1 1 ")
-# })
+test_that("slim_make_pop_input handles a single individual", {
+  snps <- matrix(c(0, 1, 2, 1, 0, 2, 1, 1, 0, 2), nrow = 1)
 
-# REMOVED TEST - Tests single SNP edge case that triggers apply() bug with 1D data
-# See claude_notes/test_failure_analysis.md for details
-# test_that("slim_make_pop_input handles single SNP", {
-#   set.seed(808)
-#   snps <- matrix(rbinom(10, 2, 0.5), nrow = 10, ncol = 1)
-# 
-#   withr::local_file("pop_single_snp.txt")
-#   pop_file <- slim_make_pop_input(snps, file_name = "pop_single_snp.txt")
-# 
-#   expect_true(file.exists(pop_file))
-#   content <- readLines(pop_file)
-#   # Should have at most 1 mutation line
-#   mutation_lines <- grep("^0 0 m[0-9]", content)
-#   expect_lte(length(mutation_lines), 1)
-# })
+  withr::local_file("pop_single_ind.txt")
+  pop_file <- slim_make_pop_input(snps, file_name = "pop_single_ind.txt")
+
+  content <- readLines(pop_file)
+  expect_identical(content[which(content == "Populations:") + 1], "p1 1 H")
+  haps <- content[(which(content == "Haplosomes:") + 1):length(content)]
+  expect_length(haps, 2)
+})
+
+test_that("slim_make_pop_input handles a single SNP", {
+  snps <- matrix(c(0, 1, 2, 1, 0, 0, 1, 2, 1, 0), ncol = 1)
+
+  withr::local_file("pop_single_snp.txt")
+  pop_file <- slim_make_pop_input(snps, file_name = "pop_single_snp.txt")
+
+  content <- readLines(pop_file)
+  mut_lines <- content[(which(content == "Mutations:") + 1):(which(content == "Haplosomes:") - 1)]
+  expect_identical(mut_lines, "0 0 m1 0 0 0.5 1 p1 1 8")
+})
 
 test_that("slim_make_pop_input handles all homozygous reference (all 0s)", {
   snps <- matrix(0, nrow = 10, ncol = 10)
@@ -295,14 +283,13 @@ test_that("slim_make_pop_input handles invalid sex values gracefully", {
   set.seed(1414)
   snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
 
-  # Invalid sex values - behavior not explicitly defined
-  # Function doesn't validate, so it will just pass through
   withr::local_file("pop_invalid_sex.txt")
-  pop_file <- slim_make_pop_input(snps,
-                                  file_name = "pop_invalid_sex.txt",
-                                  ind_sex = rep("X", 10))
-
-  expect_true(file.exists(pop_file))
+  expect_error(slim_make_pop_input(snps,
+                                   file_name = "pop_invalid_sex.txt",
+                                   ind_sex = rep("X", 10)),
+               "ind_sex")
+  # hermaphrodites cannot be mixed with males and females
+  expect_error(slim_make_pop_input(snps, ind_sex = rep(c("H", "M"), 5)), "ind_sex")
 })
 
 test_that("slim_make_pop_input handles multiple populations with sex", {
@@ -332,20 +319,16 @@ test_that("slim_make_pop_input respects version parameter", {
   set.seed(1616)
   snps <- matrix(rbinom(100, 2, 0.3), nrow = 10, ncol = 10)
 
-  # SLiM 5 reads only version 8 population files
-  withr::local_file("pop_v3.txt")
-  expect_error(slim_make_pop_input(snps, file_name = "pop_v3.txt", version = 3),
-               "version 8")
-  expect_error(slim_make_pop_input(snps, file_name = "pop_v3.txt", version = 4),
-               "version 8")
-
-  # Version 8 (default)
+  # SLiM 6 reads only version 9 population files
   withr::local_file("pop_v8.txt")
-  pop_file_v8 <- slim_make_pop_input(snps,
-                                     file_name = "pop_v8.txt",
-                                     version = 8)
-  content_v8 <- readLines(pop_file_v8)
-  expect_match(content_v8[2], "Version: 8")
+  expect_error(slim_make_pop_input(snps, file_name = "pop_v8.txt", version = 8),
+               "version 9")
+
+  withr::local_file("pop_v9.txt")
+  pop_file_v9 <- slim_make_pop_input(snps, file_name = "pop_v9.txt")
+  content_v9 <- readLines(pop_file_v9)
+  expect_identical(content_v9[2], "Version: 9")
+  expect_identical(content_v9[3], "Flags: TRAITS=1")
 })
 
 # ----------------------------------------------------------------------------
@@ -362,7 +345,7 @@ test_that("slim_make_pop_input handles all mutation parameters together", {
     file_name = "pop_all_mut_params.txt",
     mut_pos = seq(0, 900, by = 100),
     mut_type = rep(c("m1", "m2"), length.out = 10),
-    mut_sel = rep(c(0, 0.1), length.out = 10),
+    mut_effect = rep(c(0, 0.1), length.out = 10),
     mut_dom = rep(c(0.5, 0.8), length.out = 10),
     mut_pop = rep("p1", 10),
     mut_gen = rep(1, 10),
@@ -372,8 +355,9 @@ test_that("slim_make_pop_input handles all mutation parameters together", {
   expect_true(file.exists(pop_file))
   content <- readLines(pop_file)
 
-  # Check that nucleotides appear in output
-  expect_true(any(grepl("A|T|G|C", content)))
+  expect_match(content[3], "NUC")
+  mut_lines <- content[(which(content == "Mutations:") + 1):(which(content == "Haplosomes:") - 1)]
+  expect_true(all(sapply(strsplit(mut_lines, " "), `[`, 11) %in% c("A", "T", "G", "C")))
 })
 
 test_that("slim_make_pop_input handles custom simulation generation", {
@@ -402,8 +386,101 @@ test_that("slim_make_pop_input output file format is valid", {
   expect_true(any(grepl("#OUT.*A", content)))
   expect_true(any(grepl("Version:", content)))
   expect_true(any(grepl("Populations:", content)))
+  expect_true(any(grepl("Traits:", content)))
   expect_true(any(grepl("Mutations:", content)))
   expect_true(any(grepl("Individuals:", content)))
   expect_true(any(grepl("^Chromosome: ", content)))
   expect_true(any(grepl("Haplosomes:", content)))
+})
+
+test_that("mut_sel is a deprecated name for mut_effect", {
+  snps <- matrix(c(1, 2, 0, 1), nrow = 2)
+  expect_warning(f <- slim_make_pop_input(snps, mut_sel = c(0.1, 0.2)), "deprecated")
+  content <- readLines(f)
+  expect_true(any(grepl("^0 0 m1 0 0.1 0.5 1 p1 1 3$", content)))
+  expect_error(slim_make_pop_input(snps, mut_sel = 1:2, mut_effect = 1:2), "mut_effect")
+})
+
+test_that("slim_make_pop_input writes per-trait values in braces", {
+  snps <- matrix(c(1, 2, 0, 1), nrow = 2)
+  f <- slim_make_pop_input(snps, traits = c("a", "b"), trait_type = c("additive", "multiplicative"),
+                           mut_effect = cbind(c(0.1, 0.2), c(0.3, 0.4)),
+                           mut_dom = cbind(c(NaN, NaN), c(0.5, 0.5)))
+  content <- readLines(f)
+  expect_identical(content[3], "Flags: TRAITS=2")
+  expect_identical(content[which(content == "Traits:") + 1:2], c("trait a 0 0", "trait b 1 1"))
+  expect_identical(content[which(content == "Individuals:") + 1], "p1:i0 H { 0 1 }")
+  expect_true("0 0 m1 0 { 0.1 0.3 } { NAN 0.5 } { 1 1 } p1 1 3" %in% content)
+})
+
+# ----------------------------------------------------------------------------
+# 8. Round trips through SLiM
+# ----------------------------------------------------------------------------
+
+pop_roundtrip <- function(snps, init, ...) {
+  pop_file <- normalizePath(tempfile(fileext = ".txt"), winslash = "/", mustWork = FALSE)
+  slim_make_pop_input(snps, pop_file, ...)
+  # read the file, then write the population back out between slimr's output markers
+  script <- c("initialize() {", init, "}",
+              "1 late() {",
+              paste0("  sim.readFromPopulationFile('", pop_file, "');"),
+              "  cat(\"\\n<slimr_out:start>\\n1,'pop','sim.outputFull()','slim_output','\");",
+              "  sim.outputFull();",
+              "  cat(\"'\\n<slimr_out:end>\\n\");",
+              "}")
+  slim_run(paste(script, collapse = "\n"), progress = FALSE)
+}
+
+test_that("SLiM 6 reads a written population back unchanged", {
+  skip_if_slim_not_installed()
+  skip_if_not_installed("adegenet")
+  set.seed(2020)
+  snps <- matrix(rbinom(200, 2, 0.3), 20, 10)
+  snps[1, ] <- 1
+  res <- pop_roundtrip(snps,
+                       c('initializeMutationType("m1", 0.5, "f", 0.0);',
+                         'initializeGenomicElementType("g1", m1, 1.0);',
+                         'initializeGenomicElement(g1, 0, 99);',
+                         'initializeMutationRate(0);', 'initializeRecombinationRate(1e-8);'),
+                       mut_pos = seq(5L, 95L, by = 10L), chromosome_end = 99,
+                       mut_effect = seq(-0.1, 0.1, length.out = 10))
+  expect_identical(res$exit_status, 0L)
+  gl <- as.matrix(slim_extract_genlight(res))
+  muts <- slim_extract_full(res$output_data, "mutations")
+  expect_equal(unname(gl[, order(as.numeric(colnames(gl)))]), snps)
+  expect_identical(sort(muts$chrome_pos), seq(5L, 95L, by = 10L))
+  expect_equal(muts$effect_size[order(muts$chrome_pos)], seq(-0.1, 0.1, length.out = 10),
+               tolerance = 1e-6)  # SLiM stores effects in single precision
+})
+
+test_that("SLiM 6 reads back a sexed, two-trait population", {
+  skip_if_slim_not_installed()
+  skip_if_not_installed("adegenet")
+  set.seed(2121)
+  snps <- matrix(rbinom(200, 2, 0.3), 20, 10)
+  snps[1, ] <- 1
+  sexes <- rep(c("M", "F"), 10)
+  pops <- rep(c("a", "b"), each = 10)
+  res <- pop_roundtrip(snps,
+                       c('initializeSex();',
+                         'initializeTrait("height", "additive");',
+                         'initializeTrait("weight", "multiplicative");',
+                         'initializeMutationType("m1", 0.5, "f", 0.0);',
+                         'initializeGenomicElementType("g1", m1, 1.0);',
+                         'initializeGenomicElement(g1, 0, 99);',
+                         'initializeMutationRate(0);', 'initializeRecombinationRate(1e-8);'),
+                       ind_sex = sexes, ind_pops = pops, traits = c("height", "weight"),
+                       trait_type = c("additive", "multiplicative"),
+                       mut_effect = cbind(seq(0, 0.9, 0.1), rep(0.5, 10)),
+                       mut_dom = cbind(rep(NaN, 10), rep(0.5, 10)), chromosome_end = 99)
+  expect_identical(res$exit_status, 0L)
+  # SLiM numbers each subpopulation's females first
+  ord <- order(pops, match(sexes, c("F", "M")))
+  gl <- as.matrix(slim_extract_genlight(res))
+  expect_equal(unname(gl[, order(as.numeric(colnames(gl)))]), snps[ord, ])
+  inds <- slim_extract_full(res$output_data, "individuals")
+  expect_identical(inds$sex, sexes[ord])
+  muts <- slim_extract_full(res$output_data, "mutations")
+  expect_true(all(is.nan(muts$dominance_height)))
+  expect_equal(sort(muts$effect_size_height), seq(0, 0.9, 0.1), tolerance = 1e-6)
 })

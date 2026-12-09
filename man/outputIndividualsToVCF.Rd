@@ -12,7 +12,8 @@ outputIndividualsToVCF(
   chromosome = NULL,
   outputMultiallelics = NULL,
   simplifyNucleotides = NULL,
-  outputNonnucleotides = NULL
+  outputNonnucleotides = NULL,
+  individualNames = NULL
 )
 }
 \arguments{
@@ -27,6 +28,8 @@ outputIndividualsToVCF(
 \item{simplifyNucleotides}{An object of type logical (singleton).}
 
 \item{outputNonnucleotides}{An object of type logical (singleton).}
+
+\item{individualNames}{An object of type null or string.}
 }
 \value{
 \strong{Individual method:} An object of type void.
@@ -40,7 +43,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Individual method:} Output the state of the target vector of individuals in VCF format. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. This method is quite similar to the Subpopulation method outputVCFSample(), but (1) it can produce output for any vector of individuals, rather than sampling from a single population; (2) it can produce output regarding the genetics for all chromosomes or for just one focal chromosome, whereas outputVCFSample() can only output data for a single chromosome; and (3) because it can output genetic information for more than one chromosome, the groupAsIndividuals option provided by outputVCFSample() is not available for outputIndividualsToVCF(); each VCF sample has to correspond directly to one individual. The chromosome parameter specifies a focal chromosome for which the genetics of the target individuals will be output. If chromosome is NULL, all chromosomes will be output (distinguished in the VCF output by the chromosome symbol output in the CHROM column); otherwise, chromosome may specify the focal chromosome with an integer chromosome id, a string chromosome symbol, or a Chromosome object. The parameters outputMultiallelics, simplifyNucleotides, and outputNonnucleotides affect the format of the output produced. Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick.
+\strong{Individual method:} Output the state of the target vector of individuals in VCF format. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. This method is quite similar to the Subpopulation method outputVCFSample(), but (1) it can produce output for any vector of individuals, rather than sampling from a single population; (2) it can produce output regarding the genetics for all chromosomes or for just one focal chromosome, whereas outputVCFSample() can only output data for a single chromosome; and (3) because it can output genetic information for more than one chromosome, the groupAsIndividuals option provided by outputVCFSample() is not available for outputIndividualsToVCF(); each VCF sample has to correspond directly to one individual. The chromosome parameter specifies a focal chromosome for which the genetics of the target individuals will be output. If chromosome is NULL, all chromosomes will be output (distinguished in the VCF output by the chromosome name output in the CHROM column); otherwise, chromosome may specify the focal chromosome with an integer chromosome id, a string chromosome symbol, or a Chromosome object. The parameters outputMultiallelics, simplifyNucleotides, and outputNonnucleotides affect the format of the output produced. Beginning in SLiM 6.0, individualNames may provide the names used in the VCF output for the target individuals. If individualNames is NULL, names will be based on the subpopulation and index (within the subpopulation) of each individual. Otherwise, individualNames must equal in length to the target vector of individuals, providing a name for each corresponding individual. It is up to the caller to ensure that the names are well-formed for VCF output (not containing spaces, etc.). A common pattern, when used with pedigree tracking or tree-sequence recording, is to provide the pedigree IDs as the names of the individuals using individualNames=asString(inds.pedigreeID) (where inds is the vector of target individuals). Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick. However, if the output will be read in by readIndividualsFromVCF() other timing considerations apply, as noted in the documentation for that method.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -48,24 +51,32 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
 \seealso{
 Other Individual: 
 \code{\link{In}},
+\code{\link{calculateFitness}()},
+\code{\link{calculatePhenotype}()},
 \code{\link{containsMutations}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotypeForIndividuals}()},
 \code{\link{haplosomesForChromosomes}()},
 \code{\link{mutationsFromHaplosomes}()},
+\code{\link{offsetForTrait}()},
 \code{\link{outputIndividuals}()},
+\code{\link{phenotypeForTrait}()},
 \code{\link{readIndividualsFromVCF}()},
 \code{\link{relatedness}()},
+\code{\link{setOffsetForTrait}()},
+\code{\link{setPhenotypeForTrait}()},
 \code{\link{setSpatialPosition}()},
 \code{\link{sharedParentCount}()},
 \code{\link{sumOfMutationsOfType}()},
-\code{\link{uniqueMutationsOfType}()}
+\code{\link{uniqueMutationsOfType}()},
+\code{\link{zygosityOfMutations}()}
 }
 \author{
 Benjamin C Haller (\email{bhaller@benhaller.com}) and Philipp W Messer (\email{messer@cornell.edu})

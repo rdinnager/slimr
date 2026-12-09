@@ -40,6 +40,8 @@ if(getRversion() >= "2.15.1")  utils::globalVariables(c(".",
                                                         "Initialize",
                                                         ".SEB",
                                                         "SLiMEidosBlock",
+                                                        ".Tr",
+                                                        "Trait",
                                                         ".x",
                                                         "sim.generation",
                                                         "community.tick",
@@ -176,6 +178,7 @@ if(getRversion() >= "2.15.1")  utils::globalVariables(c(".",
   Sp <- list2env(.Sp, Species)
   P <- list2env(.P, Subpopulation)
   S <- list2env(.S, Substitution)
+  Tr <- list2env(.Tr, Trait)
 
   ##### make class nesting ############
   Species$chromosome <- Chromosome
@@ -185,6 +188,7 @@ if(getRversion() >= "2.15.1")  utils::globalVariables(c(".",
   Species$scriptBlocks <- SLiMEidosBlock
   Species$subpopulations <- Subpopulation
   Species$substitutions <- Substitution
+  Species$traits <- Trait
 
   Community$logFiles <- LogFile
   Community$allGenomicElementTypes <- GenomicElementType
@@ -193,6 +197,9 @@ if(getRversion() >= "2.15.1")  utils::globalVariables(c(".",
   Community$allScriptBlocks <-  SLiMEidosBlock
   Community$allSpecies <- Species
   Community$allSubpopulations <- Subpopulation
+  Community$allTraits <- Trait
+
+  Trait$species <- Species
 
   Chromosome$genomicElements <- GenomicElement
 

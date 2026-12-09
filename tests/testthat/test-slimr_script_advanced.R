@@ -493,14 +493,10 @@ test_that("slim_script_render() handles script with no templates", {
   expect_true(attr(rendered, "script_info")$rendered)
 })
 
-test_that("slim_script_render() errors on already-rendered script", {
-  # Create script that's already rendered
+test_that("slim_script_render() returns a script with nothing to render unchanged", {
+  # (rendering a rendered script is still an error: see test-slimr_template.R)
   script <- make_minimal_script()
-
-  expect_error(
-    slim_script_render(script),
-    "already been rendered"
-  )
+  expect_identical(slim_script_render(script), script)
 })
 
 test_that("slim_script_render() allows replication on rendered script", {
@@ -538,7 +534,7 @@ test_that("slim_script_render() requires template when no defaults", {
 
   expect_error(
     slim_script_render(script2),
-    "not all templated variables have defaults"
+    "templated variables without defaults"
   )
 })
 

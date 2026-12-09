@@ -18,7 +18,7 @@
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -48,13 +48,13 @@ initializeAncestralNucleotides <- function(sequence) {
 #' @aliases Initialize$initializeChromosome Init$initializeChromosome
 #' @family Initialize
 #' @return \strong{Initialize method:} An object of type Chromosome object. Return will be of length 1 (a singleton)
-#' @details \strong{Initialize method:} Calling this function, added in SLiM 5, initiates the configuration of a chromosome in the species being initialized. The new Chromosome object is returned, but it is still under construction and will error if used; see below for details. That chromosome is then the "focal chromosome" for subsequent genetic initialization functions - specifically, for initializeAncestralNucleotides(), initializeGeneConversion(), initializeGenomicElement(), initializeHotspotMap(), initializeMutationRate(), and initializeRecombinationRate(). If you wish to call initializeChromosome() at all (which is not required), you must call it before calling any of those genetic initialization functions, so that the focal chromosome is created before being configured further; otherwise, SLiM will assume that you want a default single-chromosome model, and when initializeChromosome() is called later (contradicting that assumption), an error will result. Furthermore, there are some other initialization functions must be called before initializeChromosome() if they are called at all - specifically, initializeSex(), initializeTreeSeq(), initializeSpecies(), and initializeSLiMOptions(). This is so that initializeChromosome() knows the context within which the new chromosome is to be created; if these methods have not been called when initializeChromosome() is called, the default context is assumed (non-sexual, no tree-sequence recording, single-species, non-nucleotide-based), and an error will result downstream if one of those functions is later called (indicating that those assumptions might be incorrect). The parameters to initializeChromosome() configure the chromosome created. They will be discussed out of order here, because that order of presentation will, I hope, be clearer. There are three parameters that in some way identify the chromosome. First, the required id parameter provides an integer identifier for the chromosome, which can be used to look up the chromosome later in the simulation; it can be any non-negative integer value, but must be unique within the species (two chromosomes in the same species cannot have the same id). Often it is an empirical chromosome number, for convenience and clarity; if modeling human chromosome 7, for example, you might provide 7. Second, the symbol parameter provides a string identifier for the chromosome, which can also be used to look up the chromosome later in the simulation. If NULL (the default) is passed for symbol, the chromosome's default symbol value will be the string version of its id ("7" for an id of 7, for example). The chromosome's symbol value will be used to identify the chromosome in output - in VCF output, for example, and in SLiMgui. It must be non-empty (not ""), no more than five characters long, and unique within the species. Third, the name parameter can be any string value; if NULL (the default) is passed, the name value will be "". The name is not used by SLiM, and can be used in any way you wish. The length parameter sets the length, in base positions, of the chromosome, and must either be NULL, or an integer greater than or equal to 1. If length is NULL, the length of the chromosome will be calculated after all initialize() callbacks have been called, as the maximum position referenced by the chromosome's genomic elements, recombination map, mutation rate map, and (in nucleotide-based models) hotspot map; in other words, the chromosome will be sized to encompass all of the things it contains (which is also the behavior of the implicitly defined chromosome if initializeChromosome() is not called). Otherwise - if length is specified with an integer value - the chromosome's length will be fixed at that value, and the last valid base position in the chromosome will be length-1. Attempting to add a genomic element or a mutation after the last position will raise an error. Similarly, the last position of the chromosome must match the last position specified for recombination, mutation, and hotspot maps for that chromosome, but not all positions on a chromosome have to actually be used in the model (i.e., not all positions must be covered by a genomic element). The type parameter specifies the type of chromosome to be created. There are numerous options, and they are somewhat complex. They are discussed in more detail in the documentation for class Chromosome, particularly their specific patterns of inheritance; but they are briefly summarized here for quick reference. Note that "-" below indicates a null haplosome. First of all, in hermaphroditic models type will generally be one of: "A" (autosome), the default, specifying a diploid autosomal chromosome. "H" (haploid), specifying a haploid autosomal chromosome that recombines in biparental crosses. "HF" (haploid female-inherited), specifying a haploid autosomal chromosome that is inherited by both sexes from the first (female) parent in biparental crosses (also allowed in hermaphroditic models for inheritance that is always from the first parent). "HM" (haploid male-inherited), specifying a haploid autosomal chromosome that is inherited by both sexes from the second (male) parent in biparental crosses (also allowed in hermaphroditic models for inheritance that is always from the second parent). Some sex-chromosome types are supported only in sexual models: "X" (X), specifying an X chromosome that is diploid (XX) in females, haploid (X-) in males. "Y" (Y), specifying a Y chromosome that is haploid (Y) in males, absent (-) in females. "Z" (Z), specifying a Z chromosome that is diploid (ZZ) in males, haploid (-Z) in females. "W" (W), specifying a W chromosome that is haploid (W) in females, absent (-) in males. And there are some haploid chromosome types that are also supported only in sexual models: "FL" (female line), specifying a haploid autosomal chromosome that is inherited only by females, from the female parent, and is represented by a null haplosome in males. "ML" (male line), specifying a haploid autosomal chromosome that is inherited only by males, from the male parent, and is represented by a null haplosome in females. Finally, two additional values of type, "H-" and "-Y", are supported for backward compatibility (not intended for use in new models). They are discussed in the Chromosome documentation. The mutationRuns parameter specifies how many mutation runs the chromosome should use. Internally, SLiM divides haplosomes into a sequence of consecutive mutation runs, allowing more efficient internal computations. The optimal mutation run length is short enough that each mutation run is relatively unlikely to be modified by mutation/recombination events when inherited, but long enough that each mutation run is likely to contain a relatively large number of mutations; these priorities are in tension, so an intermediate balance between them is generally optimal. The optimal number of mutation runs will depend on the model's details, and may also depend upon the machine and even the compiler used to build SLiM. If the mutationRuns parameter is not 0, SLiM will use the value given as the number of mutation runs inside Haplosome objects for the chromosome. If mutationRuns is 0 (the default), then the behavior depends upon a parameter to the initializeSLiMOptions() function, doMutationRunExperiments. If that flag is F, the behavior here is as if mutationRuns=1 had been passed: one mutation run will be used, and mutation run experiments will not be conducted. If that flag is T (the default), then for mutationRuns=0 SLiM will conduct experiments at runtime, using different mutation run counts, to try to determine the number of mutation runs that produces the best performance. The value that SLiM's experiments determine may not be optimal, however, and in any case there is some overhead associated with conducting these experiments; for maximal performance it can thus be beneficial to determine the true optimal value for the simulation yourself, and set it explicitly using this parameter. Specifying the number of mutation runs is an advanced technique, but in some cases it can improve performance significantly. The order in which initializeChromosome() calls are made is generally unimportant, since the chromosomes assort independently of each other anyway, but SLiM will preserve the order in which they were defined for you (for the chromosomes property of Species, for display in SLiMgui, for writing out to VCF, and so forth). All of the above types of chromosomes can be defined any number of times; you can have any number of autosomal chromosomes, for example. In a sexual model you could even have multiple defined sex chromosomes - not in the sense of a female being XX, but in the sense of a female being X1X1X2X2, where X1 and X2 are two different kinds of X chromosome. Similarly, you could define both an X and a Z for a species, if you wish; each would segregate correctly according to the sex of the offspring. In sexual models in SLiM the sex of an offspring is determined randomly or given by the user in script; it is not a function of the sex chromosomes present in the individual, although the sex chromosomes present in the individual will correlate with sex. In other words, SLiM does not know and does not care what sex-determination system the species is using; the chromosomes follow the sex, rather than the sex following the chromosomes. This should allow any sex-determination system to be modeled, even if it is unusual, non-genetic, etc. As stated above, the new Chromosome object is returned by this call, but it is still under construction so most of its methods and properties will error. It will remain in this state until initialize() callbacks have completed, and will then become active and usable. Until that point, there are only a handful of uses that are guaranteed to be allowed: storing it in a variable; remembering it with defineConstant(); using the methods and properties of its superclasses, notably Dictionary; setting SLiMgui display-related properties such as colorSubstitution; getting and setting its tag property; and accessing those of its properties that were passed to the initializeChromosome() call, specifically id, symbol, name, type, length, and lastPosition. Its other properties, and all Chromosome methods, will raise an error while in this state. This safeguard protects the new Chromosome object from being used while still in an inconsistent state.
+#' @details \strong{Initialize method:} Calling this function, added in SLiM 5, initiates the configuration of a chromosome in the species being initialized. The new Chromosome object is returned, but it is still under construction and will error if used; see below for details. That chromosome is then the "focal chromosome" for subsequent genetic initialization functions - specifically, for initializeAncestralNucleotides(), initializeGeneConversion(), initializeGenomicElement(), initializeHotspotMap(), initializeMutationRate(), and initializeRecombinationRate(). If you wish to call initializeChromosome() at all (which is not required), you must call it before calling any of those genetic initialization functions, so that the focal chromosome is created before being configured further; otherwise, SLiM will assume that you want a default single-chromosome model, and when initializeChromosome() is called later (contradicting that assumption), an error will result. Furthermore, there are some other initialization functions must be called before initializeChromosome() if they are called at all - specifically, initializeSex(), initializeTreeSeq(), initializeSpecies(), and initializeSLiMOptions(). This is so that initializeChromosome() knows the context within which the new chromosome is to be created; if these methods have not been called when initializeChromosome() is called, the default context is assumed (non-sexual, no tree-sequence recording, single-species, non-nucleotide-based), and an error will result downstream if one of those functions is later called (indicating that those assumptions might be incorrect). The parameters to initializeChromosome() configure the chromosome created. They will be discussed out of order here, because that order of presentation will, I hope, be clearer. There are three parameters that in some way identify the chromosome. First, the required id parameter provides an integer identifier for the chromosome, which can be used to look up the chromosome later in the simulation; it can be any non-negative integer value, but must be unique within the species (two chromosomes in the same species cannot have the same id). Often it is an empirical chromosome number, for convenience and clarity; if modeling human chromosome 7, for example, you might provide 7. Second, the symbol parameter provides a string identifier for the chromosome, which can also be used to look up the chromosome later in the simulation. If NULL (the default) is passed for symbol, the chromosome's default symbol value will be the string version of its id ("7" for an id of 7, for example). The chromosome's symbol value may be used to identify the chromosome in some types of output, and in SLiMgui. It must be non-empty (not ""), no more than three characters long, and unique within the species. Third, the name parameter can be any string value; if NULL (the default) is passed, the name value will be set to the chromosome's symbol. The chromosome name is used by SLiM as a full-length identifier for the chromosome in situations where that is needed; in particular, in VCF output and input it is used as the contig ID and the value of the CHROM column. If it is used for such purposes, it is up to the user to ensure that it obeys any necessary naming restrictions imposed by those uses. The chromosome's name value must be non-empty (not ""), and unique within the species. The length parameter sets the length, in base positions, of the chromosome, and must either be NULL, or an integer greater than or equal to 1. If length is NULL, the length of the chromosome will be calculated after all initialize() callbacks have been called, as the maximum position referenced by the chromosome's genomic elements, recombination map, mutation rate map, and (in nucleotide-based models) hotspot map; in other words, the chromosome will be sized to encompass all of the things it contains (which is also the behavior of the implicitly defined chromosome if initializeChromosome() is not called). Otherwise - if length is specified with an integer value - the chromosome's length will be fixed at that value, and the last valid base position in the chromosome will be length-1. Attempting to add a genomic element or a mutation after the last position will raise an error. Similarly, the last position of the chromosome must match the last position specified for recombination, mutation, and hotspot maps for that chromosome, but not all positions on a chromosome have to actually be used in the model (i.e., not all positions must be covered by a genomic element). The type parameter specifies the type of chromosome to be created. There are numerous options, and they are somewhat complex. They are discussed in more detail in the documentation for class Chromosome, particularly their specific patterns of inheritance; but they are briefly summarized here for quick reference. Note that "-" below indicates a null haplosome. First of all, in hermaphroditic models type will generally be one of: "A" (autosome), the default, specifying a diploid autosomal chromosome. "H" (haploid), specifying a haploid autosomal chromosome that recombines in biparental crosses. "HF" (haploid female-inherited), specifying a haploid autosomal chromosome that is inherited by both sexes from the first (female) parent in biparental crosses (also allowed in hermaphroditic models for inheritance that is always from the first parent). "HM" (haploid male-inherited), specifying a haploid autosomal chromosome that is inherited by both sexes from the second (male) parent in biparental crosses (also allowed in hermaphroditic models for inheritance that is always from the second parent). Some sex-chromosome types are supported only in sexual models: "X" (X), specifying an X chromosome that is diploid (XX) in females, haploid (X-) in males. "Y" (Y), specifying a Y chromosome that is haploid (Y) in males, absent (-) in females. "Z" (Z), specifying a Z chromosome that is diploid (ZZ) in males, haploid (-Z) in females. "W" (W), specifying a W chromosome that is haploid (W) in females, absent (-) in males. And there are some haploid chromosome types that are also supported only in sexual models: "FL" (female line), specifying a haploid autosomal chromosome that is inherited only by females, from the female parent, and is represented by a null haplosome in males. "ML" (male line), specifying a haploid autosomal chromosome that is inherited only by males, from the male parent, and is represented by a null haplosome in females. Finally, two additional values of type, "H-" and "-Y", are supported for backward compatibility (not intended for use in new models). They are discussed in the Chromosome documentation. The mutationRuns parameter specifies how many mutation runs the chromosome should use. Internally, SLiM divides haplosomes into a sequence of consecutive mutation runs, allowing more efficient internal computations. The optimal mutation run length is short enough that each mutation run is relatively unlikely to be modified by mutation/recombination events when inherited, but long enough that each mutation run is likely to contain a relatively large number of mutations; these priorities are in tension, so an intermediate balance between them is generally optimal. The optimal number of mutation runs will depend on the model's details, and may also depend upon the machine and even the compiler used to build SLiM. If the mutationRuns parameter is not 0, SLiM will use the value given as the number of mutation runs inside Haplosome objects for the chromosome. If mutationRuns is 0 (the default), then the behavior depends upon a parameter to the initializeSLiMOptions() function, doMutationRunExperiments. If that flag is F, the behavior here is as if mutationRuns=1 had been passed: one mutation run will be used, and mutation run experiments will not be conducted. If that flag is T (the default), then for mutationRuns=0 SLiM will conduct experiments at runtime, using different mutation run counts, to try to determine the number of mutation runs that produces the best performance. The value that SLiM's experiments determine may not be optimal, however, and in any case there is some overhead associated with conducting these experiments; for maximal performance it can thus be beneficial to determine the true optimal value for the simulation yourself, and set it explicitly using this parameter. Specifying the number of mutation runs is an advanced technique, but in some cases it can improve performance significantly. The order in which initializeChromosome() calls are made is generally unimportant, since the chromosomes assort independently of each other anyway, but SLiM will preserve the order in which they were defined for you (for the chromosomes property of Species, for display in SLiMgui, for writing out to VCF, and so forth). All of the above types of chromosomes can be defined any number of times; you can have any number of autosomal chromosomes, for example. In a sexual model you could even have multiple defined sex chromosomes - not in the sense of a female being XX, but in the sense of a female being X1X1X2X2, where X1 and X2 are two different kinds of X chromosome. Similarly, you could define both an X and a Z for a species, if you wish; each would segregate correctly according to the sex of the offspring. In sexual models in SLiM the sex of an offspring is determined randomly or given by the user in script; it is not a function of the sex chromosomes present in the individual, although the sex chromosomes present in the individual will correlate with sex. In other words, SLiM does not know and does not care what sex-determination system the species is using; the chromosomes follow the sex, rather than the sex following the chromosomes. This should allow any sex-determination system to be modeled, even if it is unusual, non-genetic, etc. As stated above, the new Chromosome object is returned by this call, but it is still under construction so most of its methods and properties will error. It will remain in this state until initialize() callbacks have completed, and will then become active and usable. Until that point, there are only a handful of uses that are guaranteed to be allowed: storing it in a variable; remembering it with defineConstant(); using the methods and properties of its superclasses, notably Dictionary; setting SLiMgui display-related properties such as colorSubstitution; getting and setting its tag property; and accessing those of its properties that were passed to the initializeChromosome() call, specifically id, symbol, name, type, length, and lastPosition. Its other properties, and all Chromosome methods, will raise an error while in this state. This safeguard protects the new Chromosome object from being used while still in an inconsistent state.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -89,7 +89,7 @@ initializeChromosome <- function(id, length = NULL, type = NULL, symbol = NULL, 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -122,7 +122,7 @@ initializeGeneConversion <- function(nonCrossoverFraction, meanLength, simpleCon
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -156,7 +156,7 @@ initializeGenomicElement <- function(genomicElementType, start = NULL, end = NUL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -189,7 +189,7 @@ initializeGenomicElementType <- function(id, mutationTypes, proportions, mutatio
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -224,7 +224,7 @@ initializeHotspotMap <- function(multipliers, ends = NULL, sex = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -257,7 +257,7 @@ initializeInteractionType <- function(id, spatiality, reciprocal = NULL, maxDist
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -277,30 +277,32 @@ initializeMutationRate <- function(rates, ends = NULL, sex = NULL) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
-#' @param path An object of type string or integer or float or string or string (singleton).
-#' @param lastPosition An object of type string or integer or float or string or string (singleton).
-#' @param scale An object of type string or integer or float or string or string (singleton).
-#' @param sep An object of type string or integer or float or string or string (singleton).
-#' @param dec An object of type string or integer or float or string or string (singleton).
+#' @param path An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param lastPosition An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param scale An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param sep An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param dec An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param sex An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param skip An object of type string or integer or float or string or string or string or integer (singleton).
 #' 
 #' @aliases Initialize$initializeMutationRateFromFile Init$initializeMutationRateFromFile
 #' @family Initialize
 #' @return \strong{Initialize method:} An object of type void. 
-#' @details \strong{Initialize method:} Set a mutation rate map from data read from the file at path. This function is essentially a wrapper for initializeMutationRate() that uses readCSV() and passes the data through. The file is expected to contain two columns of data. The first column must be integer start positions for rate map regions; the first region should start at position 0 if the map's positions are 0-based, or at position 1 if the map's positions are 1-based; in the latter case, 1 will be subtracted from every position since SLiM uses 0-based positions. The second column must be float rates, relative to the scaling factor specified in scale; for example, if a given rate is 1.2 and scale is 1e-8 (the default), the rate used will be 1.2e-8. No column header line should be present; the file should start immediately with numerical data. The expected separator between columns is a tab character by default, but may be passed in sep; the expected decimal separator is a period by default, but may be passed in dec. Once read, the map is converted into a rate map specified with end positions, rather than start positions, and the position given by lastPosition is used as the end of the last rate region; it should be the last position of the chromosome. See readCSV() for further details on sep and dec, which are passed through to it; and see initializeMutationRate() for details on how the rate map is validated and used. This function is written in Eidos, and its source code can be viewed with functionSource(), so you can copy and modify its code if you need to modify its functionality.
+#' @details \strong{Initialize method:} Set a mutation rate map from data read from the file at path. This function is essentially a wrapper for initializeMutationRate() that uses readCSV() and passes the data through. The file is expected to contain two columns of data. The first column must be integer start positions for rate map regions; the first region should start at position 0 if the map's positions are 0-based, or at position 1 if the map's positions are 1-based; in the latter case, 1 will be subtracted from every position since SLiM uses 0-based positions. The second column must be float rates, relative to the scaling factor specified in scale; for example, if a given rate is 1.2 and scale is 1e-8 (the default), the rate used will be 1.2e-8. If skip is 0, no column header line should be present (the file should start immediately with numerical data); otherwise (if skip is greater than zero), skip lines are skipped prior to reading the numerical data. The expected separator between columns is a tab character by default, but may be passed in sep; the expected decimal separator is a period by default, but may be passed in dec. Once read, the map is converted into a rate map specified with end positions, rather than start positions, and the position given by lastPosition is used as the end of the last rate region; it should be the last position of the chromosome. See section 8.2.2 for an example of the input format expected. See readCSV() for further details on sep, dec, and skip, which are passed through to it; and see initializeMutationRate() for details on how the rate map is validated and used, and how the sex parameter is used. This function is written in Eidos, and its source code can be viewed with functionSource(), so you can copy and modify its code if you need to modify its functionality.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 #' @examples
 #' ## This just brings up the documentation:
 #' initializeMutationRateFromFile()
-initializeMutationRateFromFile <- function(path, lastPosition, scale = NULL, sep = NULL, dec = NULL) {
-  Init$initializeMutationRateFromFile(path, lastPosition, scale = NULL, sep = NULL, dec = NULL)
+initializeMutationRateFromFile <- function(path, lastPosition, scale = NULL, sep = NULL, dec = NULL, sex = NULL, skip = NULL) {
+  Init$initializeMutationRateFromFile(path, lastPosition, scale = NULL, sep = NULL, dec = NULL, sex = NULL, skip = NULL)
 }
 
 #' SLiM method initializeMutationType
@@ -313,28 +315,28 @@ initializeMutationRateFromFile <- function(path, lastPosition, scale = NULL, sep
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
 #' @param id An object of type integer or string (singleton).
-#' @param dominanceCoeff An object of type numeric (singleton).
-#' @param distributionType An object of type string (singleton).
+#' @param defaultDominance An object of type numeric (singleton).
+#' @param distributionType An object of type null or string (singleton).
 #' @param ... An object of type NA.
 #' 
 #' @aliases Initialize$initializeMutationType Init$initializeMutationType
 #' @family Initialize
 #' @return \strong{Initialize method:} An object of type MutationType object. Return will be of length 1 (a singleton)
-#' @details \strong{Initialize method:} Add a mutation type at initialization time. The id must not already be used for any mutation type in the simulation. The id parameter may be either an integer giving the ID of the new mutation type, or a string giving the name of the new mutation type (such as "m5" to specify an ID of 5). The dominanceCoeff parameter supplies the dominance coefficient for the mutation type; 0.0 produces no dominance, 1.0 complete dominance, and values greater than 1.0, overdominance. The distributionType may be "f", in which case the ellipsis ... should supply a numeric$ fixed selection coefficient; "e", in which case the ellipsis should supply a numeric$ mean selection coefficient for an exponential distribution; "g", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ alpha shape parameter for a gamma distribution; "n", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ sigma (standard deviation) parameter for a normal distribution; "p", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ scale parameter for a Laplace distribution; "w", in which case the ellipsis should supply a numeric$  scale parameter and a numeric$ k shape parameter for a Weibull distribution; or "s", in which case the ellipsis should supply a string$ Eidos script parameter. The global symbol for the new mutation type is immediately available; the return value also provides the new object. Note that by default in WF models, all mutations of a given mutation type will be converted into Substitution objects when they reach fixation, for efficiency reasons. If you need to disable this conversion, to keep mutations of a given type active in the simulation even after they have fixed, you can do so by setting the convertToSubstitution property of MutationType to F. In contrast, by default in nonWF models mutations will not be converted into Substitution objects when they reach fixation; convertToSubstitution is F by default in nonWF models. To enable conversion in nonWF models for neutral mutation types with no indirect fitness effects, you should therefore set convertToSubstitution to T.
+#' @details \strong{Initialize method:} Add a mutation type at initialization time. The id must not already be used for any mutation type in the simulation. The id parameter may be either an integer giving the ID of the new mutation type, or a string giving the name of the new mutation type (such as "m5" to specify an ID of 5). The global symbol for the new mutation type, such as m5, is immediately available; the return value also provides the new object. The defaultDominance parameter supplies the default dominance coefficient for the mutation type, for all traits; 0.0 produces no dominance, 1.0 complete dominance, and values greater than 1.0, overdominance. A defaultDominance value of NAN configures the mutation type to use "independent dominance" for new mutations of that type, for all traits; see the class Trait documentation for discussion of independent dominance. The default dominance coefficient for the mutation type for a specific trait can subsequently be configured with the setDefaultDominanceForTrait() method if desired. Note that the mutation type's default hemizygous dominance coefficient is not supplied to this function; it always defaults to 1.0, but the setDefaultHemizygousDominanceForTrait() method can configure it subsequently if desired. The distributionType and the ellipsis parameters together define the distribution of effect size (DES) for the mutation type, for all traits. The DES for the mutation type for a specific trait can subsequently be separately configured with the setEffectSizeDistributionForTrait() method if desired. The distributionType parameter may be "f", in which case the ellipsis ... should supply a numeric$ fixed effect size; "e", in which case the ellipsis should supply a numeric$ mean effect size for an exponential distribution; "g", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ alpha shape parameter for a gamma distribution; "n", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ sigma (standard deviation) parameter for a normal distribution; "p", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ scale parameter for a Laplace distribution; "w", in which case the ellipsis should supply a numeric$  scale parameter and a numeric$ k shape parameter for a Weibull distribution; or "s", in which case the ellipsis should supply a string$ Eidos script parameter. If distributionType is NULL (the default), a fixed effect size of 0.0 is used, representing a neutral DES; this is equivalent to type "f" except that the value 0.0 is assumed and must not be supplied. See the MutationType class documentation for discussion of the various DESs and their uses. Note that by default in WF models, all mutations of a given mutation type will be converted into Substitution objects when they reach fixation, for efficiency reasons. If you need to disable this conversion, to keep mutations of a given type active in the simulation even after they have fixed, you can do so by setting the convertToSubstitution property of MutationType to F. In contrast, by default in nonWF models mutations will not be converted into Substitution objects when they reach fixation; convertToSubstitution is F by default in nonWF models. To enable conversion in nonWF models for neutral mutation types with no indirect fitness effects, you should therefore set convertToSubstitution to T.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 #' @examples
 #' ## This just brings up the documentation:
 #' initializeMutationType()
-initializeMutationType <- function(id, dominanceCoeff, distributionType, ...) {
-  Init$initializeMutationType(id, dominanceCoeff, distributionType, ...)
+initializeMutationType <- function(id, defaultDominance, distributionType = NULL, ...) {
+  Init$initializeMutationType(id, defaultDominance, distributionType = NULL, ...)
 }
 
 #' SLiM method initializeMutationTypeNuc
@@ -347,8 +349,8 @@ initializeMutationType <- function(id, dominanceCoeff, distributionType, ...) {
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
 #' @param id An object of type integer or string (singleton).
-#' @param dominanceCoeff An object of type numeric (singleton).
-#' @param distributionType An object of type string (singleton).
+#' @param defaultDominance An object of type numeric (singleton).
+#' @param distributionType An object of type null or string (singleton).
 #' @param ... An object of type NA.
 #' 
 #' @aliases Initialize$initializeMutationTypeNuc Init$initializeMutationTypeNuc
@@ -360,15 +362,15 @@ initializeMutationType <- function(id, dominanceCoeff, distributionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 #' @examples
 #' ## This just brings up the documentation:
 #' initializeMutationTypeNuc()
-initializeMutationTypeNuc <- function(id, dominanceCoeff, distributionType, ...) {
-  Init$initializeMutationTypeNuc(id, dominanceCoeff, distributionType, ...)
+initializeMutationTypeNuc <- function(id, defaultDominance, distributionType = NULL, ...) {
+  Init$initializeMutationTypeNuc(id, defaultDominance, distributionType = NULL, ...)
 }
 
 #' SLiM method initializeRecombinationRate
@@ -393,7 +395,7 @@ initializeMutationTypeNuc <- function(id, dominanceCoeff, distributionType, ...)
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -413,31 +415,32 @@ initializeRecombinationRate <- function(rates, ends = NULL, sex = NULL) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
-#' @param path An object of type string or integer or float or string or string or string (singleton).
-#' @param lastPosition An object of type string or integer or float or string or string or string (singleton).
-#' @param scale An object of type string or integer or float or string or string or string (singleton).
-#' @param sep An object of type string or integer or float or string or string or string (singleton).
-#' @param dec An object of type string or integer or float or string or string or string (singleton).
-#' @param sex An object of type string or integer or float or string or string or string (singleton).
+#' @param path An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param lastPosition An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param scale An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param sep An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param dec An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param sex An object of type string or integer or float or string or string or string or integer (singleton).
+#' @param skip An object of type string or integer or float or string or string or string or integer (singleton).
 #' 
 #' @aliases Initialize$initializeRecombinationRateFromFile Init$initializeRecombinationRateFromFile
 #' @family Initialize
 #' @return \strong{Initialize method:} An object of type void. 
-#' @details \strong{Initialize method:} Set a recombination rate map from data read from the file at path. This function is essentially a wrapper for initializeRecombinationRate() that uses readCSV() and passes the data through. The file is expected to contain two columns of data. The first column must be integer start positions for rate map regions; the first region should start at position 0 if the map's positions are 0-based, or at position 1 if the map's positions are 1-based; in the latter case, 1 will be subtracted from every position since SLiM uses 0-based positions. The second column must be float rates, relative to the scaling factor specified in scale; for example, if a given rate is 1.2 and scale is 1e-8 (the default), the rate used will be 1.2e-8. No column header line should be present; the file should start immediately with numerical data. The expected separator between columns is a tab character by default, but may be passed in sep; the expected decimal separator is a period by default, but may be passed in dec. Once read, the map is converted into a rate map specified with end positions, rather than start positions, and the position given by lastPosition is used as the end of the last rate region; it should be the last position of the chromosome. See readCSV() for further details on sep and dec, which are passed through to it; and see initializeRecombinationRate() for details on how the rate map is validated and used, and how the sex parameter is used. This function is written in Eidos, and its source code can be viewed with functionSource(), so you can copy and modify its code if you need to modify its functionality.
+#' @details \strong{Initialize method:} Set a recombination rate map from data read from the file at path. This function is essentially a wrapper for initializeRecombinationRate() that uses readCSV() and passes the data through. The file is expected to contain two columns of data. The first column must be integer start positions for rate map regions; the first region should start at position 0 if the map's positions are 0-based, or at position 1 if the map's positions are 1-based; in the latter case, 1 will be subtracted from every position since SLiM uses 0-based positions. The second column must be float rates, relative to the scaling factor specified in scale; for example, if a given rate is 1.2 and scale is 1e-8 (the default), the rate used will be 1.2e-8. If skip is 0, no column header line should be present (the file should start immediately with numerical data); otherwise (if skip is greater than zero), skip lines are skipped prior to reading the numerical data. The expected separator between columns is a tab character by default, but may be passed in sep; the expected decimal separator is a period by default, but may be passed in dec. Once read, the map is converted into a rate map specified with end positions, rather than start positions, and the position given by lastPosition is used as the end of the last rate region; it should be the last position of the chromosome. See section 8.2.2 for an example of the input format expected. See readCSV() for further details on sep, dec, and skip, which are passed through to it; and see initializeRecombinationRate() for details on how the rate map is validated and used, and how the sex parameter is used. This function is written in Eidos, and its source code can be viewed with functionSource(), so you can copy and modify its code if you need to modify its functionality.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 #' @examples
 #' ## This just brings up the documentation:
 #' initializeRecombinationRateFromFile()
-initializeRecombinationRateFromFile <- function(path, lastPosition, scale = NULL, sep = NULL, dec = NULL, sex = NULL) {
-  Init$initializeRecombinationRateFromFile(path, lastPosition, scale = NULL, sep = NULL, dec = NULL, sex = NULL)
+initializeRecombinationRateFromFile <- function(path, lastPosition, scale = NULL, sep = NULL, dec = NULL, sex = NULL, skip = NULL) {
+  Init$initializeRecombinationRateFromFile(path, lastPosition, scale = NULL, sep = NULL, dec = NULL, sex = NULL, skip = NULL)
 }
 
 #' SLiM method initializeSex
@@ -454,13 +457,13 @@ initializeRecombinationRateFromFile <- function(path, lastPosition, scale = NULL
 #' @aliases Initialize$initializeSex Init$initializeSex
 #' @family Initialize
 #' @return \strong{Initialize method:} An object of type void. 
-#' @details \strong{Initialize method:} Enable sex in the simulation. Beginning in SLiM 5, this method should generally be passed NULL, simply indicating that sex should be enabled: individuals will then be male and female (rather than hermaphroditic), biparental crosses will be required to be between a female first parent and a male second parent, and selfing will not be allowed. In this new configuration style, if a sexual simulation involving sex chromosomes is desired, the new initializeChromosome() call should be used to configure the chromosome setup for the simulation. For backward compatibility, the old style of configuring a sexual simulation is still supported, however. This implicitly defines a single chromosome, without a call to initializeChromosome(). With this old configuration approach, the chromosomeType parameter to initializeSex() gives the type of chromosome that should be simulated; this should be "A", "X", or "Y", and this chromosomeType value will be used as the symbol ("A", "X", or "Y") for the implicit chromosome. These legacy chromosome types correspond to the new chromosome types "A", "X", and "-Y" respectively (note that it is not "Y"), when using initializeChromosome(). The implicit chromosome's id property is always 1. This old style of chromosome configuration is much less flexible, however, allowing only these three chromosome types, and only allowing a single chromosome to be set up. This backward compatibility mode may be removed for SLiM in the future, and should be considered deprecated; new models should call initializeChromosome() explicitly instead. There is no way to disable sex once it has been enabled; if you don't want to have sex, don't call this function. If you require more flexibility with mating types and reproductive strategies than SLiM's built-in support for sex provides, do not call initializeSex(); instead, track the sex or mating type of individuals yourself in script (with the tag property of Individual, for example), and manage the consequences of that in your script yourself, in terms of which individuals can mate with which, and exactly how the offspring is produced. The xDominanceCoeff parameter has been deprecated and removed. In SLiM 5 and later, use the hemizygousDominanceCoeff property of MutationType instead. If the chromosomeType is "X", the optional xDominanceCoeff parameter can supply the dominance coefficient used when a mutation is present in an XY male, and is thus "heterozygous" (but in a different sense than the heterozygosity of an XX female with one copy of the mutation).
+#' @details \strong{Initialize method:} Enable sex in the simulation. Beginning in SLiM 5, this method should generally be passed NULL, simply indicating that sex should be enabled: individuals will then be male and female (rather than hermaphroditic), biparental crosses will be required to be between a female first parent and a male second parent, and selfing will not be allowed. In this new configuration style, if a sexual simulation involving sex chromosomes is desired, the new initializeChromosome() call should be used to configure the chromosome setup for the simulation. For backward compatibility, the old style of configuring a sexual simulation is still supported, however. This implicitly defines a single chromosome, without a call to initializeChromosome(). With this old configuration approach, the chromosomeType parameter to initializeSex() gives the type of chromosome that should be simulated; this should be "A", "X", or "Y", and this chromosomeType value will be used as the symbol ("A", "X", or "Y") for the implicit chromosome. These legacy chromosome types correspond to the new chromosome types "A", "X", and "-Y" respectively (note that it is not "Y"), when using initializeChromosome(). The implicit chromosome's id property is always 1. This old style of chromosome configuration is much less flexible, however, allowing only these three chromosome types, and only allowing a single chromosome to be set up. This backward compatibility mode may be removed for SLiM in the future, and should be considered deprecated; new models should call initializeChromosome() explicitly instead. There is no way to disable sex once it has been enabled; if you don't want to have sex, don't call this function. If you require more flexibility with mating types and reproductive strategies than SLiM's built-in support for sex provides, do not call initializeSex(); instead, track the sex or mating type of individuals yourself in script (with the tag property of Individual, for example), and manage the consequences of that in your script yourself, in terms of which individuals can mate with which, and exactly how the offspring is produced.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -491,7 +494,7 @@ initializeSex <- function(chromosomeType = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -529,7 +532,7 @@ initializeSLiMModelType <- function(modelType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -563,7 +566,7 @@ initializeSLiMOptions <- function(keepPedigrees = NULL, dimensionality = NULL, p
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -572,6 +575,45 @@ initializeSLiMOptions <- function(keepPedigrees = NULL, dimensionality = NULL, p
 #' initializeSpecies()
 initializeSpecies <- function(tickModulo = NULL, tickPhase = NULL, avatar = NULL, color = NULL) {
   Init$initializeSpecies(tickModulo = NULL, tickPhase = NULL, avatar = NULL, color = NULL)
+}
+
+#' SLiM method initializeTrait
+#' 
+#' \strong{Initialize method:} Documentation for SLiM function \code{initializeTrait}, which is a method of the SLiM class \code{\link{Initialize}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param name An object of type string (singleton).
+#' @param type An object of type string (singleton).
+#' @param baselineOffset An object of type null or float.
+#' @param individualOffsetMean An object of type float (singleton).
+#' @param individualOffsetSD An object of type float (singleton).
+#' @param directFitnessEffect An object of type logical (singleton).
+#' @param substitutionAccumulation An object of type logical (singleton).
+#' @param effectRange An object of type null or integer or float.
+#' @param phenotypeRange An object of type null or integer or float.
+#' 
+#' @aliases Initialize$initializeTrait Init$initializeTrait
+#' @family Initialize
+#' @return \strong{Initialize method:} An object of type Trait object. Return will be of length 1 (a singleton)
+#' @details \strong{Initialize method:} Calling this function, added in SLiM 6.0, configures a phenotypic trait in the species being initialized. The new Trait object is returned. For more details on the way that traits work in SLiM, beyond what is given below, see the Trait class documentation. The name parameter gives the name of the new trait. This may be any (non-empty) string, except that it must not have the same name as another trait in the species, it must be syntactically valid as an Eidos symbol (not containing a space, for example), and it must not conflict with the name of any existing property on the Individual, Species, Mutation, or Substitution classes. These requirements are necessary because, after the new trait is created, new properties are added to those classes, with the same name as the new trait, for convenience. The new Individual property allows trait values to be accessed directly through a property; for example, if the new trait is named height, getting and setting an individual's trait value would be possible through the property individual.height. The new Species property allows traits themselves to be accessed directly through a property; continuing the previous example, sim.height would provide the Trait object named height. See the Mutation and Substitution classes for details on the trait-related properties defined for them. If desired, defineConstant() may also be used to set up a global constant for a trait; for example, defineConstant("height", height) would allow the Trait object to be referenced simply as height. The type parameter gives the type of trait to be created, as a string value. This should be either "multiplicative", if the trait value should be the result of multiplying effects together (as in a typical population-genetics model); "additive", if the trait value should be the result of adding effects together (as in a typical quantitative-genetics model); or "logistic", if the trait value should be the result of a logistic transformation of an additive trait value (for modeling a trait that represents a probability, such as a disease risk). (Because the logistic trait type is based upon an underlying additive trait value that is transformed, it will often be grouped together in this manual as having "additive" effects; this is in reference to that underlying model, prior to the logistic transformation.) The shorter versions "m", "a", and "l" are also allowed. The baselineOffset parameter sets the baseline offset for the trait, incorporated (multiplicatively or additively) into the trait value of every individual. If NULL is passed, the default baseline offset is 1.0 for multiplicative traits, 0.0 for additive and logistic traits, such that the baseline offset has no effect upon the trait value. Note that for multiplicative traits the baseline offset is required to be 0.0 or greater. In separate-sex models (i.e., when initializeSex() has been called) baselineOffset may be a singleton (providing the baseline offset for both sexes) or a vector of length two (providing the male baseline offset at index 0 and the female offset at index 1), or NULL; in hermaphroditic models, baselineOffset must be a singleton, or NULL. The individualOffsetMean and individualOffsetSD parameters together define a normal distribution from which individual offsets are drawn to provide what is often called "environmental variance" or "developmental noise". For additive traits, these drawn values are used directly as individual offsets; for multiplicative traits, they are transformed with exp() before use (or alternatively, one could instead say that the values are drawn from a lognormal distribution with the given mean and standard deviation specified on the log scale); and for logistic traits, they are used directly as individual offsets for the underlying additive trait. The default values for these parameters provide a zero-width individual offset distribution that produces no effect; for additive and logistic traits, the resulting effect is 0.0, whereas for multiplicative traits it is 1.0 due to the exp() transform. Note that individual offsets can be set on individuals with setOffsetForTrait() or the <trait-name>Offset property, both on class Individual, so you are not limited to this built-in mechanism for drawing individual offsets; it is just provided for convenience. The directFitnessEffect parameter specifies whether the final calculated trait value for an individual should be used directly as a fitness effect for that individual. This will typically be T (the default) in population-genetics models where the product of all mutation effects (1+s or 1+hs for each mutation) is used as the fitness of the individual, but will typically be F in quantitative-genetics models where the sum of all mutation effects is a trait value that is then translated into a fitness effect through a fitness function. It would also be F for any trait that affects an aspect of the individual other than fitness - dispersal distance, for example, or aggression. The substitutionAccumulation parameter specifies the behavior of the trait when fixed mutations are turned into Substitution objects. If substitutionAccumulation is F, no special action is taken upon substitution, and so the effect of the substituted mutation will no longer be present; this was the behavior of SLiM prior to SLiM 6.0, and remains the behavior of the default trait for backward compatibility. If substitutionAccumulation is T, the effect of the substituted mutation will be combined (multiplicatively or additively, according to the trait type) into the trait's substitution offset. As a result, the trait values of individuals should not change across a substitution, because the effect that used to come from the mutation will now come from the substitution offset. (If a mutationEffect() callback used to modify that effect, however, that modification will no longer occur, since mutationEffect() callbacks are not called for substitutions; in this case, it might be desirable to prevent substitution with MutationType's convertToSubstitution property.) Allowing substitution accumulation is usually desirable; it allows substitution to occur safely even in nonWF models (if convertToSubstitution is set to T), which can make such models more efficient. Finally, the effectRange and phenotypeRange parameters provide SLiM with information about the range of values that mutation effects (for effectRange) and phenotypes (for phenotypeRange) are expected to take. This information does not affect the simulation at all; it is used only by SLiMgui to provide better palettes for use when displaying information related to the trait. More specifically, the trait's mutationEffectPalette property will be set up with a palette that spans effectRange, and the trait's individualPhenotypePalette property will similarly be set up with a palette that spans phenotypeRange. The palettes used will be rescaled versions of the default palettes that can be obtained from the defaultPalette() method of the SLiMgui class; see section 26.14.2 for more information. The rescaling will be done by translating the "main range" of the default palette to the specified range; note that the "Show Default Palettes" command in SLiMgui's Help menu shows the default palettes themselves, including their main ranges. The ranges provided do not need to span every possible value that could be seen; rather, they should just span the expected range of typical values, such that those typical values receive a color within the palette's main range. If effectRange or phenotypeRange is NULL (the default), the corresponding default palette will be used unmodified, since SLiMgui then has no information about the expected range of values that the palette should span. Of course, these palettes can always be customized by setting mutationEffectPalette and individualPhenotypePalette with a Palette object directly; see the Eidos manual for information about the Palette class and how you might construct your own custom palette. If not NULL, the effectRange and phenotypeRange parameters should be two-element vectors containing start and end values. When not running in SLiMgui, these parameters will have no effect on SLiM whatsoever. Note that Species also has palette properties, fitnessEffectPalette and fitnessPalette, that are used when the display trait in SLiMgui is "fitness"; see section 26.16.1. The use of the initializeTrait() function is optional. If it is not called, a new Trait object will be created automatically, with a name generated from the species name plus a "T"; typically, then, the name is simT, except in multispecies models. This default trait is configured to be multiplicative, with default values for the other parameters except directFitnessEffect, which is T for the default trait, and substitutionAccumulation, which is F for the default trait. This provides the behavior of SLiM prior to the introduction of multiple traits in SLiM 6.0. The creation of the default trait occurs as a side effect of the first call to initializeMutationType(), if initializeTrait() has not already been called.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+#' @examples
+#' ## This just brings up the documentation:
+#' initializeTrait()
+initializeTrait <- function(name, type, baselineOffset = NULL, individualOffsetMean = NULL, individualOffsetSD = NULL, directFitnessEffect = NULL, substitutionAccumulation = NULL, effectRange = NULL, phenotypeRange = NULL) {
+  Init$initializeTrait(name, type, baselineOffset = NULL, individualOffsetMean = NULL, individualOffsetSD = NULL, directFitnessEffect = NULL, substitutionAccumulation = NULL, effectRange = NULL, phenotypeRange = NULL)
 }
 
 #' SLiM method initializeTreeSeq
@@ -600,7 +642,7 @@ initializeSpecies <- function(tickModulo = NULL, tickPhase = NULL, avatar = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -635,7 +677,7 @@ initializeTreeSeq <- function(recordMutations = NULL, simplificationRatio = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -644,6 +686,40 @@ initializeTreeSeq <- function(recordMutations = NULL, simplificationRatio = NULL
 #' 
 ancestralNucleotides <- function(start = NULL, end = NULL, format = NULL) {
   Ch$ancestralNucleotides(start = NULL, end = NULL, format = NULL)
+}
+
+#' SLiM method createMutation
+#' 
+#' \strong{Chromosome method:} Documentation for SLiM function \code{createMutation}, which is a method of the SLiM class \code{\link{Chromosome}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param mutationType An object of type integer or MutationType object.
+#' @param position An object of type integer.
+#' @param originSubpop An object of type integer or Subpopulation object.
+#' @param nucleotide An object of type null or integer or string.
+#' 
+#' @aliases Chromosome$createMutation Ch$createMutation
+#' @family Chromosome
+#' @return \strong{Chromosome method:} An object of type Mutation object. 
+#' @details \strong{Chromosome method:} Creates and returns a mutation (or multiple mutations; see discussion below) associated with the target chromosome. The new mutation is not yet referenced by the simulation; it may be remembered with defineConstant() or defineGlobal() and kept for later use. When desired, it can then be added to haplosomes with addMutations(), or can be returned from a mutation() callback. This method is particularly useful for creating "canonical mutations" that represent the unique mutations allowed at specific positions in a chromosome. The mutationType parameter specifies the mutation type to be used for the new mutation. It may be a MutationType object or an integer mutation type identifier. For the new mutation, effect sizes for all traits will be drawn from its mutation type's corresponding distribution of effect size, and dominance values for all traits will be taken from its mutation type's corresponding default dominance and default hemizygous dominance; the mutation's configuration can, of course, be changed after it has been created. The position parameter specifies the position along the target chromosome where the new mutation will reside, from 0 to the chromosome's last position. The mutation must be used at the specified position; it is not legal to add a mutation to a position other than the position at which it was created. The originSubpop parameter specifies the value for the subpopID property of the new mutation. It may be a Subpopulation object or an integer subpopulation identifier. If originSubpop is supplied as an integer, it is intentionally not checked for validity (but must be >= 0); you may use arbitrary values of originSubpop to "tag" the mutations that you create. Finally, the nucleotide parameter specifies the nucleotide for the new mutation. In non-nucleotide-based species, mutationType will always be a non-nucleotide-based mutation type, and so nucleotide must be NULL (the default). In a nucleotide-based species, mutationType might still be non-nucleotide-based (in which case nucleotide must still be NULL), or mutationType might be nucleotide-based, in which case a non-NULL value must be supplied for nucleotide, specifying the nucleotide to be associated with the new mutation. The nucleotide may be specified with a string value ("A", "C", "G", or "T"), or with an integer value (A=0, C=1, G=2, T=3). This method is vectorized, so all of its parameters may be singletons (in which case that single value is used for all mutations created by the call) or non-singleton vectors (in which case one element is used for each corresponding mutation created). Non-singleton parameters must match in length, since their elements need to be matched up one-to-one. The order of the mutations in the returned vector is guaranteed to be the same as the order in which values were specified in the parameter vectors; they will not be sorted by position unless the values of the position parameter were sorted. Note that the originTick property of the new mutation will be set to the tick when createMutation() was called; if it was called in an initialize() callback, originTick will be set to -1. The originTick property will thus not reflect the tick in which the mutation is first used in a haplosome. If that is a problem, you might consider using a mutation() callback to create the mutation with createMutation() when it is actually needed; or you might use a mutation() callback to remember and adopt the new mutation that was created by SLiM, for subsequent reuse. The new mutation will be treated by SLiM as if it were lost; its isFixed and isSegregating properties will therefore both be F initially.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+createMutation <- function(mutationType, position, originSubpop = NULL, nucleotide = NULL) {
+  Ch$createMutation(mutationType, position, originSubpop = NULL, nucleotide = NULL)
 }
 
 #' SLiM method drawBreakpoints
@@ -667,7 +743,7 @@ ancestralNucleotides <- function(start = NULL, end = NULL, format = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -698,7 +774,7 @@ drawBreakpoints <- function(parent = NULL, n = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -729,7 +805,7 @@ genomicElementForPosition <- function(positions) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -760,7 +836,7 @@ hasGenomicElementForPosition <- function(positions) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -794,7 +870,7 @@ setAncestralNucleotides <- function(sequence) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -827,7 +903,7 @@ setGeneConversion <- function(nonCrossoverFraction, meanLength, simpleConversion
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -860,7 +936,7 @@ setHotspotMap <- function(multipliers, ends = NULL, sex = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -893,7 +969,7 @@ setMutationRate <- function(rates, ends = NULL, sex = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -933,7 +1009,7 @@ setRecombinationRate <- function(rates, ends = NULL, sex = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -964,7 +1040,7 @@ createLogFile <- function(filePath, initialContents = NULL, append = NULL, compr
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -995,7 +1071,7 @@ estimatedLastTick <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1026,7 +1102,7 @@ deregisterScriptBlock <- function(scriptBlocks) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1057,7 +1133,7 @@ genomicElementTypesWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1088,7 +1164,7 @@ interactionTypesWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1119,7 +1195,7 @@ mutationTypesWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1154,7 +1230,7 @@ outputUsage <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1189,7 +1265,7 @@ registerEarlyEvent <- function(id, source, start = NULL, end = NULL, ticksSpec =
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1225,7 +1301,7 @@ registerFirstEvent <- function(id, source, start = NULL, end = NULL, ticksSpec =
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1260,7 +1336,7 @@ registerInteractionCallback <- function(id, source, intType, subpop = NULL, star
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1294,7 +1370,7 @@ registerLateEvent <- function(id, source, start = NULL, end = NULL, ticksSpec = 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1325,7 +1401,7 @@ rescheduleScriptBlock <- function(block, start = NULL, end = NULL, ticks = NULL)
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1356,7 +1432,7 @@ scriptBlocksWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1387,7 +1463,7 @@ simulationFinished <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1418,7 +1494,7 @@ speciesWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1449,7 +1525,7 @@ subpopulationsWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1480,7 +1556,7 @@ subpopulationsWithNames <- function(names) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1507,13 +1583,13 @@ usage <- function(void) {
 #' @aliases Haplosome$addMutations Ha$addMutations
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type void. 
-#' @details \strong{Haplosome method:} Add the existing mutations in mutations to the target haplosomes, if they are not already present (if they are already present, they will be ignored), and if the addition is not prevented by the mutation stacking policy (see the mutationStackPolicy property of MutationType). All target haplosomes and all mutations in mutations must be associated with the same Chromosome object; attempting to add a mutation to a haplosome associated with a different chromosome will raise an error. Calling this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that in nonWF models that use tree-sequence recording, mutations cannot be added to an individual after the tick in which the individual is created (i.e., when the age of the individual is greater than 0), to prevent the possibility of inconsistencies in the recorded tree sequence.
+#' @details \strong{Haplosome method:} Add the existing mutations in mutations to the target haplosomes, if they are not already present (if they are already present, they will be ignored), and if the addition is not prevented by the mutation stacking policy (see the mutationStackPolicy property of MutationType). All target haplosomes and all mutations in mutations must be associated with the same Chromosome object; attempting to add a mutation to a haplosome associated with a different chromosome will raise an error. This method changes all trait values to NAN for the individuals associated with the target haplosomes, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded. Calling this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that in nonWF models that use tree-sequence recording, mutations cannot be added to an individual after the tick in which the individual is created (i.e., when the age of the individual is greater than 0), to prevent the possibility of inconsistencies in the recorded tree sequence.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1541,13 +1617,13 @@ addMutations <- function(mutations) {
 #' @aliases Haplosome$addNewDrawnMutation Ha$addNewDrawnMutation
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type Mutation object. 
-#' @details \strong{Haplosome method:} Add new mutations to the target haplosomes with the specified mutationType (specified by the MutationType object or by integer identifier), position, originTick (which may be NULL, the default, to specify the current tick; otherwise, beginning in SLiM 3.5, it must be equal to the current tick anyway, as other uses of this property have been deprecated), and originSubpop (specified by the Subpopulation object or by integer identifier, or by NULL, the default, to specify the subpopulation to which the first target haplosome belongs). If originSubpop is supplied as an integer, it is intentionally not checked for validity; you may use arbitrary values of originSubpop to "tag" the mutations that you create. The selection coefficients of the mutations are drawn from their mutation types; addNewMutation() may be used instead if you wish to specify selection coefficients. All of the target haplosomes must be associated with the same Chromosome object, since each new mutation is added to all of the target haplosomes. In non-nucleotide-based models, mutationType will always be a non-nucleotide-based mutation type, and so nucleotide must be NULL (the default). In a nucleotide-based model, mutationType might still be non-nucleotide-based (in which case nucleotide must still be NULL), or mutationType might be nucleotide-based, in which case a non-NULL value must be supplied for nucleotide, specifying the nucleotide(s) to be associated with the new mutation(s). Nucleotides may be specified with string values ("A", "C", "G", or "T"), or with integer values (A=0, C=1, G=2, T=3). If a nucleotide mutation already exists at the mutating position, it is replaced automatically in accordance with the stacking policy for nucleotide-based mutation types. No check is performed that a new mutation's nucleotide differs from the ancestral sequence, or that its selection coefficient is consistent with other mutations that may already exist at the given position with the same nucleotide; model consistency is the responsibility of the model. Beginning in SLiM 2.5 this method is vectorized, so all of these parameters may be singletons (in which case that single value is used for all mutations created by the call) or non-singleton vectors (in which case one element is used for each corresponding mutation created). Non-singleton parameters must match in length, since their elements need to be matched up one-to-one. The new mutations created by this method are returned, even if their actual addition is prevented by the mutation stacking policy (see the mutationStackPolicy property of MutationType). However, the order of the mutations in the returned vector is not guaranteed to be the same as the order in which the values are specified in parameter vectors, unless the position parameter is specified in ascending order. In other words, pre-sorting the parameters to this method into ascending order by position, using order() and subsetting, will guarantee that the order of the returned vector of mutations corresponds to the order of elements in the parameters to this method; otherwise, no such guarantee exists. Beginning in SLiM 2.1, this is a class method, not an instance method. This means that it does not get multiplexed out to all of the elements of the receiver (which would add a different new mutation to each element); instead, it is performed as a single operation, adding the same new mutation objects to all of the elements of the receiver. Before SLiM 2.1, to add the same mutations to multiple haplosomes, it was necessary to call addNewDrawnMutation() on one of the haplosomes, and then add the returned Mutation object to all of the other haplosomes using addMutations(). That is not necessary in SLiM 2.1 and later, because of this change (although doing it the old way does no harm and produces identical behavior). Pre-2.1 code that actually relied upon the old multiplexing behavior will no longer work correctly (but this is expected to be an extremely rare pattern of usage). Before SLiM 4, this method also took a originGeneration parameter. This was deprecated (the origin generation was then required to be equal to the current generation, for internal consistency), and was removed in SLiM 4. Calling this will normally affect the fitness values calculated at the end of the current tick (but not sooner); if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that in nonWF models that use tree-sequence recording, mutations cannot be added to an individual after the tick in which the individual is created (i.e., when the age of the individual is greater than 0), to prevent the possibility of inconsistencies in the recorded tree sequence.
+#' @details \strong{Haplosome method:} Add new mutations to the target haplosomes with the specified mutationType (specified by the MutationType object or by integer identifier), position, originTick (which may be NULL, the default, to specify the current tick; otherwise, beginning in SLiM 3.5, it must be equal to the current tick anyway, as other uses of this property have been deprecated), and originSubpop (specified by the Subpopulation object or by integer identifier, or by NULL, the default, to specify the subpopulation to which the first target haplosome belongs). If originSubpop is supplied as an integer, it is intentionally not checked for validity; you may use arbitrary values of originSubpop to "tag" the mutations that you create. The effect sizes of the mutations are drawn from the distributions of effect size of their mutation types; addNewMutation() may be used instead if you wish to specify effect sizes. All of the target haplosomes must be associated with the same Chromosome object, since each new mutation is added to all of the target haplosomes. In non-nucleotide-based models, mutationType will always be a non-nucleotide-based mutation type, and so nucleotide must be NULL (the default). In a nucleotide-based model, mutationType might still be non-nucleotide-based (in which case nucleotide must still be NULL), or mutationType might be nucleotide-based, in which case a non-NULL value must be supplied for nucleotide, specifying the nucleotide(s) to be associated with the new mutation(s). Nucleotides may be specified with string values ("A", "C", "G", or "T"), or with integer values (A=0, C=1, G=2, T=3). If a nucleotide mutation already exists at the mutating position, it is replaced automatically in accordance with the stacking policy for nucleotide-based mutation types. No check is performed that a new mutation's nucleotide differs from the ancestral sequence, or that its effect size is consistent with other mutations that may already exist at the given position with the same nucleotide; model consistency is the responsibility of the model. Beginning in SLiM 2.5 this method is vectorized, so all of these parameters may be singletons (in which case that single value is used for all mutations created by the call) or non-singleton vectors (in which case one element is used for each corresponding mutation created). Non-singleton parameters must match in length, since their elements need to be matched up one-to-one. The new mutations created by this method are returned, even if their actual addition is prevented by the mutation stacking policy (see the mutationStackPolicy property of MutationType). However, the order of the mutations in the returned vector is not guaranteed to be the same as the order in which the values are specified in parameter vectors, unless the position parameter is specified in ascending order. In other words, pre-sorting the parameters to this method into ascending order by position, using order() and subsetting, will guarantee that the order of the returned vector of mutations corresponds to the order of elements in the parameters to this method; otherwise, no such guarantee exists. Beginning in SLiM 2.1, this is a class method, not an instance method. This means that it does not get multiplexed out to all of the elements of the receiver (which would add a different new mutation to each element); instead, it is performed as a single operation, adding the same new mutation objects to all of the elements of the receiver. Before SLiM 2.1, to add the same mutations to multiple haplosomes, it was necessary to call addNewDrawnMutation() on one of the haplosomes, and then add the returned Mutation object to all of the other haplosomes using addMutations(). That is not necessary in SLiM 2.1 and later, because of this change (although doing it the old way does no harm and produces identical behavior). Pre-2.1 code that actually relied upon the old multiplexing behavior will no longer work correctly (but this is expected to be an extremely rare pattern of usage). Before SLiM 4, this method also took a originGeneration parameter. This was deprecated (the origin generation was then required to be equal to the current generation, for internal consistency), and was removed in SLiM 4. This method changes all trait values to NAN for the individuals associated with the target haplosomes, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded. Calling this will normally affect the fitness values calculated at the end of the current tick (but not sooner); if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that in nonWF models that use tree-sequence recording, mutations cannot be added to an individual after the tick in which the individual is created (i.e., when the age of the individual is greater than 0), to prevent the possibility of inconsistencies in the recorded tree sequence.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1568,7 +1644,7 @@ addNewDrawnMutation <- function(mutationType, position, originSubpop = NULL, nuc
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
 #' @param mutationType An object of type integer or MutationType object.
-#' @param selectionCoeff An object of type numeric.
+#' @param effectSize An object of type numeric.
 #' @param position An object of type integer.
 #' @param originSubpop An object of type null or integer or Subpopulation object.
 #' @param nucleotide An object of type null or integer or string.
@@ -1576,21 +1652,21 @@ addNewDrawnMutation <- function(mutationType, position, originSubpop = NULL, nuc
 #' @aliases Haplosome$addNewMutation Ha$addNewMutation
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type Mutation object. 
-#' @details \strong{Haplosome method:} Add new mutations to the target haplosomes with the specified mutationType (specified by the MutationType object or by integer identifier), selectionCoeff, position, originTick (which may be NULL, the default, to specify the current tick; otherwise, beginning in SLiM 3.5, it must be equal to the current tick anyway, as other uses of this property have been deprecated), and originSubpop (specified by the Subpopulation object or by integer identifier, or by NULL, the default, to specify the subpopulation to which the first target haplosome belongs). If originSubpop is supplied as an integer, it is intentionally not checked for validity; you may use arbitrary values of originSubpop to "tag" the mutations that you create. The addNewDrawnMutation() method may be used instead if you wish selection coefficients to be drawn from the mutation types of the mutations. All of the target haplosomes must be associated with the same Chromosome object, since each new mutation is added to all of the target haplosomes. In non-nucleotide-based models, mutationType will always be a non-nucleotide-based mutation type, and so nucleotide must be NULL (the default). In a nucleotide-based model, mutationType might still be non-nucleotide-based (in which case nucleotide must still be NULL), or mutationType might be nucleotide-based, in which case a non-NULL value must be supplied for nucleotide, specifying the nucleotide(s) to be associated with the new mutation(s). Nucleotides may be specified with string values ("A", "C", "G", or "T"), or with integer values (A=0, C=1, G=2, T=3). If a nucleotide mutation already exists at the mutating position, it is replaced automatically in accordance with the stacking policy for nucleotide-based mutation types. No check is performed that a new mutation's nucleotide differs from the ancestral sequence, or that its selection coefficient is consistent with other mutations that may already exist at the given position with the same nucleotide; model consistency is the responsibility of the model. The new mutations created by this method are returned, even if their actual addition is prevented by the mutation stacking policy (see the mutationStackPolicy property of MutationType). However, the order of the mutations in the returned vector is not guaranteed to be the same as the order in which the values are specified in parameter vectors, unless the position parameter is specified in ascending order. In other words, pre-sorting the parameters to this method into ascending order by position, using order() and subsetting, will guarantee that the order of the returned vector of mutations corresponds to the order of elements in the parameters to this method; otherwise, no such guarantee exists. Beginning in SLiM 2.1, this is a class method, not an instance method. This means that it does not get multiplexed out to all of the elements of the receiver (which would add a different new mutation to each element); instead, it is performed as a single operation, adding the same new mutation object to all of the elements of the receiver. Before SLiM 2.1, to add the same mutation to multiple haplosomes, it was necessary to call addNewMutation() on one of the haplosomes, and then add the returned Mutation object to all of the other haplosomes using addMutations(). That is not necessary in SLiM 2.1 and later, because of this change (although doing it the old way does no harm and produces identical behavior). Pre-2.1 code that actually relied upon the old multiplexing behavior will no longer work correctly (but this is expected to be an extremely rare pattern of usage). Before SLiM 4, this method also took a originGeneration parameter. This was deprecated (the origin generation was then required to be equal to the current generation, for internal consistency), and was removed in SLiM 4. Calling this will normally affect the fitness values calculated at the end of the current tick (but not sooner); if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that in nonWF models that use tree-sequence recording, mutations cannot be added to an individual after the tick in which the individual is created (i.e., when the age of the individual is greater than 0), to prevent the possibility of inconsistencies in the recorded tree sequence.
+#' @details \strong{Haplosome method:} Add new mutations to the target haplosomes with the specified mutationType (specified by the MutationType object or by integer identifier), effectSize, position, originTick (which may be NULL, the default, to specify the current tick; otherwise, beginning in SLiM 3.5, it must be equal to the current tick anyway, as other uses of this property have been deprecated), and originSubpop (specified by the Subpopulation object or by integer identifier, or by NULL, the default, to specify the subpopulation to which the first target haplosome belongs). If originSubpop is supplied as an integer, it is intentionally not checked for validity; you may use arbitrary values of originSubpop to "tag" the mutations that you create. The addNewDrawnMutation() method may be used instead if you wish effect sizes to be drawn from the mutation types of the mutations. All of the target haplosomes must be associated with the same Chromosome object, since each new mutation is added to all of the target haplosomes. In non-nucleotide-based models, mutationType will always be a non-nucleotide-based mutation type, and so nucleotide must be NULL (the default). In a nucleotide-based model, mutationType might still be non-nucleotide-based (in which case nucleotide must still be NULL), or mutationType might be nucleotide-based, in which case a non-NULL value must be supplied for nucleotide, specifying the nucleotide(s) to be associated with the new mutation(s). Nucleotides may be specified with string values ("A", "C", "G", or "T"), or with integer values (A=0, C=1, G=2, T=3). If a nucleotide mutation already exists at the mutating position, it is replaced automatically in accordance with the stacking policy for nucleotide-based mutation types. No check is performed that a new mutation's nucleotide differs from the ancestral sequence, or that its effect size is consistent with other mutations that may already exist at the given position with the same nucleotide; model consistency is the responsibility of the model. The new mutations created by this method are returned, even if their actual addition is prevented by the mutation stacking policy (see the mutationStackPolicy property of MutationType). However, the order of the mutations in the returned vector is not guaranteed to be the same as the order in which the values are specified in parameter vectors, unless the position parameter is specified in ascending order. In other words, pre-sorting the parameters to this method into ascending order by position, using order() and subsetting, will guarantee that the order of the returned vector of mutations corresponds to the order of elements in the parameters to this method; otherwise, no such guarantee exists. Beginning in SLiM 2.1, this is a class method, not an instance method. This means that it does not get multiplexed out to all of the elements of the receiver (which would add a different new mutation to each element); instead, it is performed as a single operation, adding the same new mutation object to all of the elements of the receiver. Before SLiM 2.1, to add the same mutation to multiple haplosomes, it was necessary to call addNewMutation() on one of the haplosomes, and then add the returned Mutation object to all of the other haplosomes using addMutations(). That is not necessary in SLiM 2.1 and later, because of this change (although doing it the old way does no harm and produces identical behavior). Pre-2.1 code that actually relied upon the old multiplexing behavior will no longer work correctly (but this is expected to be an extremely rare pattern of usage). Before SLiM 4, this method also took a originGeneration parameter. This was deprecated (the origin generation was then required to be equal to the current generation, for internal consistency), and was removed in SLiM 4. Beginning in SLiM 6, multiple traits could be defined in the target species. If so, effectSize must provide an effect size for each trait (in the order in which they are defined in the species). If more than one mutation is being created and there are also multiple traits in the target species, effectSize may specify a vector with one effect size per trait (to be used for all of the mutations created), or it may specify a matrix containing one column per mutation being created and one row per trait in the target species, providing the effect size for each trait in each new mutation. This method changes all trait values to NAN for the individuals associated with the target haplosomes, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded. Calling this will normally affect the fitness values calculated at the end of the current tick (but not sooner); if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that in nonWF models that use tree-sequence recording, mutations cannot be added to an individual after the tick in which the individual is created (i.e., when the age of the individual is greater than 0), to prevent the possibility of inconsistencies in the recorded tree sequence.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-addNewMutation <- function(mutationType, selectionCoeff, position, originSubpop = NULL, nucleotide = NULL) {
-  Ha$addNewMutation(mutationType, selectionCoeff, position, originSubpop = NULL, nucleotide = NULL)
+addNewMutation <- function(mutationType, effectSize, position, originSubpop = NULL, nucleotide = NULL) {
+  Ha$addNewMutation(mutationType, effectSize, position, originSubpop = NULL, nucleotide = NULL)
 }
 
 #' SLiM method containsMarkerMutation
@@ -1615,7 +1691,7 @@ addNewMutation <- function(mutationType, selectionCoeff, position, originSubpop 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1646,7 +1722,7 @@ containsMarkerMutation <- function(mutType, position, returnMutation = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1677,7 +1753,7 @@ containsMutations <- function(mutations) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1708,7 +1784,7 @@ countOfMutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1739,7 +1815,7 @@ mutationCountsInHaplosomes <- function(mutations = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1764,13 +1840,13 @@ mutationFrequenciesInHaplosomes <- function(mutations = NULL) {
 #' @aliases Haplosome$mutationsOfType Ha$mutationsOfType
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type Mutation object. 
-#' @details \strong{Haplosome method:} Returns an object vector of all the mutations that are of the type specified by mutType, out of all of the mutations in the haplosome. If you just need a count of the matching Mutation objects, rather than a vector of the matches, use -countOfMutationsOfType(); if you need just the positions of matching Mutation objects, use -positionsOfMutationsOfType(); and if you are aiming for a sum of the selection coefficients of matching Mutation objects, use -sumOfMutationsOfType(). This method is provided for speed; it is much faster than the corresponding Eidos code. See also substitutionsOfType().
+#' @details \strong{Haplosome method:} Returns an object vector of all the mutations that are of the type specified by mutType, out of all of the mutations in the haplosome. If you just need a count of the matching Mutation objects, rather than a vector of the matches, use -countOfMutationsOfType(); if you need just the positions of matching Mutation objects, use -positionsOfMutationsOfType(). This method is provided for speed; it is much faster than the corresponding Eidos code. See also substitutionsOfType().
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1803,7 +1879,7 @@ mutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1836,7 +1912,7 @@ nucleotides <- function(start = NULL, end = NULL, format = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1869,7 +1945,7 @@ outputHaplosomes <- function(filePath = NULL, append = NULL, objectTags = NULL) 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1899,13 +1975,13 @@ outputHaplosomesToMS <- function(filePath = NULL, append = NULL, filterMonomorph
 #' @aliases Haplosome$outputHaplosomesToVCF Ha$outputHaplosomesToVCF
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type void. 
-#' @details \strong{Haplosome method:} Output the target haplosomes in VCF format. This low-level output method may be used to output any sample of Haplosome objects associated with a single chromosome. The Eidos function sample() may be useful for constructing custom samples, as may the SLiM class Individual. For output of a sample from a single Subpopulation, the outputVCFSample() method of Subpopulation may be more straightforward to use. If the optional parameter filePath is NULL (the default), output is directed to SLiM's standard output. Otherwise, the output is sent to the file specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. The parameters outputMultiallelics, simplifyNucleotides, and outputNonnucleotides affect the format of the output produced. With groupAsIndividuals being T (the default), the target haplosome vector should be structured as if it represents all of the haplosomes for some set of individuals, for a single focal chromosome. All haplosomes for the focal chromosome should be present, including null haplosomes. It should provide all of the haplosomes for the first individual (for the chosen chromosome); then for the second individual; and so forth. The haplosomes in the target haplosome vector do not, in fact, need to belong to individuals in SLiM following this pattern; they just need to specify well-formed individuals in the VCF output. For an intrinsically haploid chromosome, the target haplosome for a given output individual is used to generate a haploid call (0 or 1) for that individual; if the haplosome is a null haplosome, the call will be ~ (an ASCII tilde). For example, calls for (non-null) Y haplosomes in males will be emitted as 0 or 1, whereas calls for the (null) Y haplosomes in females will be emitted as ~. For an intrinsically diploid chromosome, the pair of target haplosomes for a given individual is used to generate a call for that individual, but null haplosomes are allowed (in the patterns expected by SLiM given the chromosome type). For example, a pair of non-null haplosomes for an X chromosome will be emitted as a diploid call (such as 1|0) for a female (XX), but if the second haplosome of the pair is a null haplosome, the pair will be emitted as a haploid call (0 or 1) for a male (X). If the first haplosome of the pair were a null haplosome for an X chromosome, an error would be raised, since that is not an allowed pattern in SLiM (as discussed in the documentation for the Chromosome class). For a diploid autosome of type "A", however, any pattern is legal, but the VCF format cannot distinguish between a non-null haplosome first and a null haplosome second, versus a null haplosome first and a non-null haplosome second; both will be emitted as a haploid call (0 or 1). For a diploid autosome of type "A", if both haplosomes are null the call will be ~. The VCF specification does not actually seem to discuss sex chromosomes, but this design is intended to follow standard usage. With groupAsIndividuals being F, the focal chromosome is treated as being intrinsically haploid whether it is or not; each haplosome will be called as a haploid sample whether the chromosome type is diploid or haploid. This provides more detailed and accurate information; the exact state of each haplosome will be represented with either 0, 1, or (for null haplosomes) ~, rather than the state of a pair of haplosomes being represented as a single call in a way that can sometimes be ambiguous, as discussed above. However, the resulting output might confuse some VCF parsers that expect diploid calls for individuals, and it will not be as obvious which calls in the output belong to a given diploid individual. See outputHaplosomesToMS() and outputHaplosomes() for other output formats. Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick.
+#' @details \strong{Haplosome method:} Output the target haplosomes in VCF format. This low-level output method may be used to output any sample of Haplosome objects associated with a single chromosome. The Eidos function sample() may be useful for constructing custom samples, as may the SLiM class Individual. For output of a sample from a single Subpopulation, the outputVCFSample() method of Subpopulation may be more straightforward to use. If the optional parameter filePath is NULL (the default), output is directed to SLiM's standard output. Otherwise, the output is sent to the file specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. The parameters outputMultiallelics, simplifyNucleotides, and outputNonnucleotides affect the format of the output produced. With groupAsIndividuals being T (the default), the target haplosome vector should be structured as if it represents all of the haplosomes for some set of individuals, for a single focal chromosome. All haplosomes for the focal chromosome should be present, including null haplosomes. It should provide all of the haplosomes for the first individual (for the chosen chromosome); then for the second individual; and so forth. The haplosomes in the target haplosome vector do not, in fact, need to belong to individuals in SLiM following this pattern; they just need to specify well-formed individuals in the VCF output. For an intrinsically haploid chromosome, the target haplosome for a given output individual is used to generate a haploid call (0 or 1) for that individual; if the haplosome is a null haplosome, the call will be ~ (an ASCII tilde). For example, calls for (non-null) Y haplosomes in males will be emitted as 0 or 1, whereas calls for the (null) Y haplosomes in females will be emitted as ~. For an intrinsically diploid chromosome, the pair of target haplosomes for a given individual is used to generate a call for that individual, but null haplosomes are allowed (in the patterns expected by SLiM given the chromosome type). For example, a pair of non-null haplosomes for an X chromosome will be emitted as a diploid call (such as 1|0) for a female (XX), but if the second haplosome of the pair is a null haplosome, the pair will be emitted as a haploid call (0 or 1) for a male (X). If the first haplosome of the pair were a null haplosome for an X chromosome, an error would be raised, since that is not an allowed pattern in SLiM (as discussed in the documentation for the Chromosome class). For a diploid autosome of type "A", however, any pattern is legal, but the VCF format cannot distinguish between a non-null haplosome first and a null haplosome second, versus a null haplosome first and a non-null haplosome second; both will be emitted as a haploid call (0 or 1). For a diploid autosome of type "A", if both haplosomes are null the call will be ~. The VCF specification does not actually seem to discuss sex chromosomes, but this design is intended to follow standard usage. With groupAsIndividuals being F, the focal chromosome is treated as being intrinsically haploid whether it is or not; each haplosome will be called as a haploid sample whether the chromosome type is diploid or haploid. This provides more detailed and accurate information; the exact state of each haplosome will be represented with either 0, 1, or (for null haplosomes) ~, rather than the state of a pair of haplosomes being represented as a single call in a way that can sometimes be ambiguous, as discussed above. However, the resulting output might confuse some VCF parsers that expect diploid calls for individuals, and it will not be as obvious which calls in the output belong to a given diploid individual. See outputHaplosomesToMS() and outputHaplosomes() for other output formats. Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick. However, if the output will be read in by readHaplosomesFromVCF() other timing considerations apply, as noted in the documentation for that method.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1936,7 +2012,7 @@ outputHaplosomesToVCF <- function(filePath = NULL, outputMultiallelics = NULL, a
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1962,13 +2038,13 @@ positionsOfMutationsOfType <- function(mutType) {
 #' @aliases Haplosome$readHaplosomesFromMS Ha$readHaplosomesFromMS
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type Mutation object. 
-#' @details \strong{Haplosome method:} Read new mutations from the MS format file at filePath and add them to the target haplosomes. The number of target haplosomes must match the number of haplosomes represented in the MS file, and all target haplosomes must be associated with the same chromosome, and must not be null haplosomes. The target haplosomes correspond, in order, to the call lines in the MS file. To read into all of the non-null haplosomes in a given subpopulation pN in a single-chromosome model, simply call pN.haplosomesNonNull.readHaplosomesFromMS(), assuming the subpopulation's size matches that of the MS file. A vector containing all of the mutations created by readHaplosomesFromMS() is returned. Each mutation is created at the position specified in the file, using the mutation type given by mutationType. Positions are expected to be in [0,1], and are scaled to the length of the chromosome by multiplying by the last valid base position of the chromosome (i.e., one less than the chromosome length). Selection coefficients are drawn from the mutation type. The population of origin for each mutation is set to -1, and the tick of origin is set to the current tick. In a nucleotide-based model, if mutationType is nucleotide-based, a random nucleotide different from the ancestral nucleotide at the position will be chosen with equal probability.
+#' @details \strong{Haplosome method:} Read new mutations from the MS format file at filePath and add them to the target haplosomes. The number of target haplosomes must match the number of haplosomes represented in the MS file, and all target haplosomes must be associated with the same chromosome, and must not be null haplosomes. The target haplosomes correspond, in order, to the call lines in the MS file. To read into all of the non-null haplosomes in a given subpopulation pN in a single-chromosome model, simply call pN.haplosomesNonNull.readHaplosomesFromMS(), assuming the subpopulation's size matches that of the MS file. A vector containing all of the mutations created by readHaplosomesFromMS() is returned. Each mutation is created at the position specified in the file, using the mutation type given by mutationType. Positions are expected to be in [0,1], and are scaled to the length of the chromosome by multiplying by the last valid base position of the chromosome (i.e., one less than the chromosome length). Effect sizes for each trait are drawn from the corresponding DES of the mutation type; dominance and hemizygous dominance values for each trait are taken from the mutation type's default values. The population of origin for each mutation is set to -1, and the tick of origin is set to the current tick. In a nucleotide-based model, if mutationType is nucleotide-based, a random nucleotide different from the ancestral nucleotide at the position will be chosen with equal probability.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -1994,13 +2070,13 @@ readHaplosomesFromMS <- function(filePath, mutationType) {
 #' @aliases Haplosome$readHaplosomesFromVCF Ha$readHaplosomesFromVCF
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type Mutation object. 
-#' @details \strong{Haplosome method:} Read new mutations from the VCF format file at filePath and add them to the target haplosomes. The number of target haplosomes must match the number of haplosomes represented in the VCF file (i.e., two times the number of diploid samples plus one times the number of haploid samples). To read into all of the haplosomes in a given subpopulation pN in a single-chromosome model, simply call pN.haplosomes.readHaplosomesFromVCF(), assuming the subpopulation's size matches that of the VCF file taking ploidy into account. A vector containing all of the mutations created by readHaplosomesFromVCF() is returned. This method and the readIndividualsFromVCF() method of Individual provide two alternative ways of reading VCF data, focused in the perspective of either haplosomes (this method) or individuals (the Individual method). See the documentation of readIndividualsFromVCF() for discussion of the pros and cons of each approach; that discussion will not be duplicated here. SLiM's VCF parsing is quite primitive. The header is parsed only inasmuch as SLiM looks to see whether SLiM-specific VCF fields are defined or not; the rest of the header information is ignored. Call lines are assumed to follow the format: #CHROM POS ID REF ALT QUAL FILTER INFO FORMAT i0...iN The CHROM field is largely ignored, but readHaplosomesFromVCF() does check that its value is identical across all call lines, to prevent the genetic data for more than one chromosome from being glommed together nonsensically; the input VCF file must contain data for just a single chromosome. In single-chromosome models the CHROM field is not otherwise checked or validated. In multi-chromosome models, readHaplosomesFromVCF() imposes some additional restrictions. First, all haplosomes in the target vector must be associated with the same single focal chromosome. Second, the CHROM field for every call line in the VCF file must match the symbol property of that focal chromosome; the VCF file must indicate that it specifically matches the focal chromosome associated with the target haplosomes. These restrictions boil down to the fact that readHaplosomesFromVCF() only reads data for a single chromosome. If you wish to read multi-chromosome VCF data into a multi-chromosome SLiM model, the readIndividualsFromVCF() method provided by the Individual class supports that functionality (because it can work at the level of individuals, rather than haplosomes, making it possible to match calls to the corresponding haplosomes in a reasonable way). Alternatively, you can call readHaplosomesFromVCF() multiple times to read data for different chromosomes one by one. The ID, QUAL, FILTER, and FORMAT fields are ignored, and information in the genotype fields beyond the GT genotype subfield are also ignored. SLiM's own VCF annotations are honored; in particular, mutations will be created using the given values of MID, S, PO, TO, and MT if those subfields are present, and DOM, if it is present, must match the dominance coefficient of the mutation type. The parameter mutationType (a MutationType object or id) will be used for any mutations that have no supplied mutation type id in the MT subfield; if mutationType would be used but is NULL an error will result. Mutation IDs supplied in MID will be used if no mutation IDs have been used in the simulation so far; if any have been used, it is difficult for SLiM to guarantee that there are no conflicts, so a warning will be emitted and the MID values will be ignored. If selection coefficients are not supplied with the S subfield, they will be drawn from the mutation type used for the mutation. If a population of origin is not supplied with the PO subfield, -1 will be used. If a tick of origin is not supplied with the TO subfield (or a generation of origin GO field, which was the SLiM convention before SLiM 4), the current tick will be used. REF and ALT must always be comprised of simple nucleotides (A/C/G/T) rather than values representing indels or other complex states. Beyond this, the handling of the REF and ALT fields depends upon several factors. In non-nucleotide-based models, we have the first case: (1) These fields are ignored, although they are still checked for conformance. In nucleotide-based models, when a header definition for SLiM's NONNUC tag is present (as when nucleotide-based output is generated by SLiM) there are two further possibilities, given as (2) and (3) here: (2) If a NONNUC field is present in the INFO field the call line is taken to represent a non-nucleotide-based mutation, and REF and ALT are again ignored; in this case the mutation type used must be non-nucleotide-based. (3) If a NONNUC field is not present the call line is taken to represent a nucleotide-based mutation; in this case, the mutation type used must be nucleotide-based, and the specified reference nucleotide must match the existing ancestral nucleotide at the given position. Finally, in nucleotide-based models, when a header definition for SLiM's NONNUC tag is not present (as when loading a non-SLiM-generated VCF file), there is a remaining possibility: (4) The mutation type used will govern the way nucleotides are handled. In this case, if the mutation type used for a mutation is nucleotide-based, the nucleotide provided in the VCF file for that allele will be used, whereas if the mutation type is non-nucleotide-based, the nucleotide provided will be ignored. If multiple alleles using the same nucleotide at the same position are specified in the VCF file, a separate mutation will be created for each, mirroring SLiM's behavior with independent mutational lineages when writing VCF. The MULTIALLELIC flag is ignored by readHaplosomesFromVCF(); call lines for mutations at the same base position in the same haplosome will result in stacked mutations whether or not MULTIALLELIC is present. The target haplosomes correspond, in order, to the haploid or diploid calls provided for i0&iN (the sample IDs) in the VCF file. Null haplosomes in the target vector will be skipped, and will not be used to correspond to any of the calls for i0&iN; however, care should be taken in this case that the haplosomes in the VCF file correspond to the target haplosomes in the manner desired. A call of ~ (an ASCII tilde character) for an individual i0&iN is taken to indicate that that individual possesses no genetic information for the chromosome; it lacks that chromosome entirely. For example, if the VCF file represents Y-chromosome data, female individuals should have calls of ~. This is treated differently than a call of 0 or 0|0; a call of 0 matches that call to a non-null target haplosome (but does not add the called mutation to that haplosome), and a call of 0|0 matches two non-null target haplosomes (but does not add the called mutation to either), whereas a call of ~ is simply skipped, without matching to any haplosome in the target vector, mirroring the fact that readHaplosomesFromVCF() skips over null haplosomes in the target haplosome vector. (When reading Y-chromosome data, a female's null Y haplosome could be omitted from the target haplosome vector, or it could be present since it would be skipped anyway - as stated above, all null haplosomes are skipped.) Note that these semantics using ~ are non-standard; the VCF standard does not seem to say anything about how sex chromosomes should be represented (or anything about other types of chromosomes that might be absent from some individuals), so the usage of ~ was invented for SLiM. This is an area where standardization is very much needed.
+#' @details \strong{Haplosome method:} Read new mutations from the VCF format file at filePath and add them to the target haplosomes. The number of target haplosomes must match the number of haplosomes represented in the VCF file (i.e., two times the number of diploid samples plus one times the number of haploid samples). To read into all of the haplosomes in a given subpopulation pN in a single-chromosome model, simply call pN.haplosomes.readHaplosomesFromVCF(), assuming the subpopulation's size matches that of the VCF file taking ploidy into account. A vector containing all of the mutations created by readHaplosomesFromVCF() is returned. This method and the readIndividualsFromVCF() method of Individual provide two alternative ways of reading VCF data, focused in the perspective of either haplosomes (this method) or individuals (the Individual method). See the documentation of readIndividualsFromVCF() for discussion of the pros and cons of each approach; that discussion will not be duplicated here. SLiM's VCF parsing is quite primitive. The header is parsed only inasmuch as SLiM looks to see whether SLiM-specific VCF fields are defined or not; the rest of the header information is ignored. Call lines are assumed to follow the format: #CHROM POS ID REF ALT QUAL FILTER INFO FORMAT i0...iN The CHROM field is largely ignored, but readHaplosomesFromVCF() does check that its value is identical across all call lines, to prevent the genetic data for more than one chromosome from being glommed together nonsensically; the input VCF file must contain data for just a single chromosome. In single-chromosome models the CHROM field is not otherwise checked or validated. In multi-chromosome models, readHaplosomesFromVCF() imposes some additional restrictions. First, all haplosomes in the target vector must be associated with the same single focal chromosome. Second, the CHROM field for every call line in the VCF file must match the name property of that focal chromosome; the VCF file must indicate that it specifically matches the focal chromosome associated with the target haplosomes. These restrictions boil down to the fact that readHaplosomesFromVCF() only reads data for a single chromosome. If you wish to read multi-chromosome VCF data into a multi-chromosome SLiM model, the readIndividualsFromVCF() method provided by the Individual class supports that functionality (because it can work at the level of individuals, rather than haplosomes, making it possible to match calls to the corresponding haplosomes in a reasonable way). Alternatively, you can call readHaplosomesFromVCF() multiple times to read data for different chromosomes one by one. The ID, QUAL, FILTER, and FORMAT fields are ignored, and information in the genotype fields beyond the GT genotype subfield are also ignored. SLiM's own VCF annotations are honored; in particular, mutations will be created using the given values of MID, EFF, DOM, HDOM, PO, TO, and MT if those subfields are present, and S may be used as a substitute for EFF for backward compatibility. The parameter mutationType (a MutationType object or id) will be used for any mutations that have no supplied mutation type id in the MT subfield; if mutationType would be used but is NULL an error will result. Mutation IDs supplied in MID will be used if no mutation IDs have been used in the simulation so far; if any have been used, it is difficult for SLiM to guarantee that there are no conflicts, so a warning will be emitted and the MID values will be ignored. If effect sizes are not supplied with the EFF (or S) subfield, they will be drawn from the appropriate trait DES of the mutation type used for the mutation; similarly, dominance and hemizygous dominance values will be taken from the default values provided by the mutation type if they are not supplied in DOM and HDOM. If a population of origin is not supplied with the PO subfield, -1 will be used. If a tick of origin is not supplied with the TO subfield, the current tick will be used. REF and ALT must always be comprised of simple nucleotides (A/C/G/T) rather than values representing indels or other complex states. Beyond this, the handling of the REF and ALT fields depends upon several factors. In non-nucleotide-based models, we have the first case: (1) These fields are ignored, although they are still checked for conformance. In nucleotide-based models, when a header definition for SLiM's NONNUC tag is present (as when nucleotide-based output is generated by SLiM) there are two further possibilities, given as (2) and (3) here: (2) If a NONNUC field is present in the INFO field the call line is taken to represent a non-nucleotide-based mutation, and REF and ALT are again ignored; in this case the mutation type used must be non-nucleotide-based. (3) If a NONNUC field is not present the call line is taken to represent a nucleotide-based mutation; in this case, the mutation type used must be nucleotide-based, and the specified reference nucleotide must match the existing ancestral nucleotide at the given position. Finally, in nucleotide-based models, when a header definition for SLiM's NONNUC tag is not present (as when loading a non-SLiM-generated VCF file), there is a remaining possibility: (4) The mutation type used will govern the way nucleotides are handled. In this case, if the mutation type used for a mutation is nucleotide-based, the nucleotide provided in the VCF file for that allele will be used, whereas if the mutation type is non-nucleotide-based, the nucleotide provided will be ignored. If multiple alleles using the same nucleotide at the same position are specified in the VCF file, a separate mutation will be created for each, mirroring SLiM's behavior with independent mutational lineages when writing VCF. The MULTIALLELIC flag is ignored by readHaplosomesFromVCF(); call lines for mutations at the same base position in the same haplosome will result in stacked mutations whether or not MULTIALLELIC is present. The target haplosomes correspond, in order, to the haploid or diploid calls provided for i0&iN (the sample IDs) in the VCF file. Null haplosomes in the target vector will be skipped, and will not be used to correspond to any of the calls for i0&iN; however, care should be taken in this case that the haplosomes in the VCF file correspond to the target haplosomes in the manner desired. A call of ~ (an ASCII tilde character) for an individual i0&iN is taken to indicate that that individual possesses no genetic information for the chromosome; it lacks that chromosome entirely. For example, if the VCF file represents Y-chromosome data, female individuals should have calls of ~. This is treated differently than a call of 0 or 0|0; a call of 0 matches that call to a non-null target haplosome (but does not add the called mutation to that haplosome), and a call of 0|0 matches two non-null target haplosomes (but does not add the called mutation to either), whereas a call of ~ is simply skipped, without matching to any haplosome in the target vector, mirroring the fact that readHaplosomesFromVCF() skips over null haplosomes in the target haplosome vector. (When reading Y-chromosome data, a female's null Y haplosome could be omitted from the target haplosome vector, or it could be present since it would be skipped anyway - as stated above, all null haplosomes are skipped.) Note that these semantics using ~ are non-standard; the VCF standard does not seem to say anything about how sex chromosomes should be represented (or anything about other types of chromosomes that might be absent from some individuals), so the usage of ~ was invented for SLiM. This is an area where standardization seems to be needed. Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so). It is therefore a good idea to read state in a late() event in WF models, or in an early() event in nonWF models, so that fitness values can be automatically recalculated by SLiM at the usual time in the tick cycle without the need to force their recalculation. It is also a good idea to write out the state from the same tick cycle stage that it is read into, so that writing and reading happen at corresponding points in time.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2026,13 +2102,13 @@ readHaplosomesFromVCF <- function(filePath, mutationType = NULL) {
 #' @aliases Haplosome$removeMutations Ha$removeMutations
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type void. 
-#' @details \strong{Haplosome method:} Remove the mutations in mutations from the target haplosomes, if they are present (if they are not present, they will be ignored). If NULL is passed for mutations (which is the default), then all mutations will be removed from the target haplosomes; in this case, substitute must be F (a specific vector of mutations to be substituted is required). Note that the Mutation objects removed remain valid, and will still be in the simulation's mutation registry (i.e., will be returned by the Species property mutations), until the next tick. All target haplosomes and all mutations in mutations must be associated with the same Chromosome object; attempting to remove a mutation from a haplosome associated with a different chromosome will raise an error. Removing mutations will normally affect the fitness values calculated at the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. The optional parameter substitute was added in SLiM 2.2, with a default of F for backward compatibility. If substitute is T, Substitution objects will be created for all of the removed mutations so that they are recorded in the simulation as having fixed, just as if they had reached fixation and been removed by SLiM's own internal machinery. This will occur regardless of whether the mutations have in fact fixed, regardless of the convertToSubstitution property of the relevant mutation types, and regardless of whether all copies of the mutations have even been removed from the simulation (making it possible to create Substitution objects for mutations that are still segregating). It is up to the caller to perform whatever checks are necessary to preserve the integrity of the simulation's records. Typically substitute will only be set to T in the context of calls like sim.subpopulations.haplosomes.removeMutations(muts, T), such that the substituted mutations are guaranteed to be entirely removed from circulation. As mentioned above, substitute may not be T if mutations is NULL.
+#' @details \strong{Haplosome method:} Remove the mutations in mutations from the target haplosomes, if they are present (if they are not present, they will be ignored). If NULL is passed for mutations (which is the default), then all mutations will be removed from the target haplosomes; in this case, substitute must be F (a specific vector of mutations to be substituted is required). Note that the Mutation objects removed remain valid, and will still be in the simulation's mutation registry (i.e., will be returned by the Species property mutations), until the next tick. All target haplosomes and all mutations in mutations must be associated with the same Chromosome object; attempting to remove a mutation from a haplosome associated with a different chromosome will raise an error. This method changes all trait values to NAN for the individuals associated with the target haplosomes, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded. Removing mutations will normally affect the fitness values calculated at the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. The optional parameter substitute was added in SLiM 2.2, with a default of F for backward compatibility. If substitute is T, Substitution objects will be created for all of the removed mutations so that they are recorded in the simulation as having fixed, just as if they had reached fixation and been removed by SLiM's own internal machinery. This will occur regardless of whether the mutations have in fact fixed, regardless of the convertToSubstitution property of the relevant mutation types, and regardless of whether all copies of the mutations have even been removed from the simulation (making it possible to create Substitution objects for mutations that are still segregating). It is up to the caller to perform whatever checks are necessary to preserve the integrity of the simulation's records. Typically substitute will only be set to T in the context of calls like sim.subpopulations.haplosomes.removeMutations(muts, T), such that the substituted mutations are guaranteed to be entirely removed from circulation. As mentioned above, substitute may not be T if mutations is NULL.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2053,25 +2129,26 @@ removeMutations <- function(mutations = NULL, substitute = NULL) {
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
 #' @param mutType An object of type integer or MutationType object (singleton).
+#' @param trait An object of type null or integer or string or Trait object (singleton).
 #' 
 #' @aliases Haplosome$sumOfMutationsOfType Ha$sumOfMutationsOfType
 #' @family Haplosome
 #' @return \strong{Haplosome method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{Haplosome method:} Returns the sum of the selection coefficients of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosome. This is often useful in models that use a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() will provide the sum of the additive effects of the QTLs for the given mutation type. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Individual, for cases in which the sum across both haplosomes of an individual is desired.
+#' @details \strong{Haplosome method:} This method has been deprecated, and may be removed in a future release of SLiM. Its functionality was replaced by the trait-based architecture of SLiM 6.0. Returns the sum of the effect sizes of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosome, for the trait specified by trait. The trait can be specified as the integer index or string name of a trait in the species, or directly as a Trait object; NULL can be used to represent the one defined trait in a single-trait species. Historically, this method was often useful in models that used a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() provides the sum of the additive effects of the QTLs for the given mutation type. With the support for quantitative traits that is now built into SLiM this method has been deprecated, and is now provided mostly for backward compatibility. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Individual, for cases in which the sum across both haplosomes of an individual is desired.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-sumOfMutationsOfType <- function(mutType) {
-  Ha$sumOfMutationsOfType(mutType)
+sumOfMutationsOfType <- function(mutType, trait = NULL) {
+  Ha$sumOfMutationsOfType(mutType, trait = NULL)
 }
 
 
@@ -2096,7 +2173,7 @@ sumOfMutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2130,7 +2207,7 @@ setGenomicElementType <- function(genomicElementType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2161,7 +2238,7 @@ setMutationFractions <- function(mutationTypes, proportions) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2173,6 +2250,83 @@ setMutationMatrix <- function(mutationMatrix) {
 }
 
 
+
+#' SLiM method calculateFitness
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{calculateFitness}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param muts An object of type null or Mutation object.
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param forceRecalc An object of type logical (singleton).
+#' @param useBaselineOffset An object of type logical (singleton).
+#' @param useSubstitutionOffset An object of type logical (singleton).
+#' @param useIndividualOffset An object of type logical (singleton).
+#' @param useMutationEffectCalls An object of type logical (singleton).
+#' @param useFitnessEffectCalls An object of type logical (singleton).
+#' @param useIndFitnessScaling An object of type logical (singleton).
+#' @param useSubpopFitnessScaling An object of type logical (singleton).
+#' 
+#' @aliases Individual$calculateFitness In$calculateFitness
+#' @family Individual
+#' @return \strong{Individual method:} An object of type float. 
+#' @details \strong{Individual method:} Returns a float vector of calculated fitness values for the target individual(s), which must all belong to a single species. If forceRecalc is F (the default), phenotypes that have already been calculated will be used when possible (generally only when all parameters have their default values). Otherwise, phenotypes will be calculated from scratch. In either case, this method will never express demand for phenotypes, and the phenotypes kept by individuals will never be changed by this method. This ensures that calling this method has no unexpected side effects on the simulation state. The calculations may include or exclude fitness effects from various sources, providing the flexibility to calculate different "fitness components" or to see how different aspects of the simulation influence fitness. Each of those options is detailed below. As always in SLiM, fitness effects are multiplied together to produce the final fitness value. If muts is NULL (the default), the effects of all mutations in the target species will be included. Otherwise, only effects from muts will be used. For a given target individual, only the mutations present in that individual that are also present in muts will affect the calculations done by calculateFitness(). This allows just a subset of mutations to be selected - mutations of particular mutation types, or on particular chromosomes, or within a particular range of positions. If muts is an empty vector, no mutational effects will be included. If trait is NULL (the default), all traits in the target species will be included. Otherwise, only fitness effects associated with traits in trait will be included. In any case, traits with no direct effect on fitness will be ignored (since, of course, they have no effect on fitness). If useBaselineOffset, useSubstitutionOffset, or useIndividualOffset is T (the default), the corresponding trait offset will be included; otherwise it will be excluded. If useMutationEffectCalls or useFitnessEffectCalls is T (the default), the corresponding type of callback will be included; otherwise it will be excluded. When T, this means that calls back out to the script's Eidos code might occur during the execution of this method. If useIndFitnessScaling or useSubpopFitnessScaling is T (the default), the corresponding fitnessScaling property value (from the target individual or its subpopulation) will be included; otherwise it will be excluded. Keep in mind that SLiM automatically resets individual and subpopulation fitnessScaling values to 1.0 every tick, at the end of the fitness recalculation tick cycle stage; if you want fitnessScaling values to be included, you will need to call calculateFitness() at a time when the fitnessScaling values are valid. Because of differences in the underlying implementation, numerical error and roundoff might mean that values calculated by this method differ slightly from the values calculated by the SLiM core, as provided by the cachedFitness property, even if the default parameters are used.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+calculateFitness <- function(muts = NULL, trait = NULL, forceRecalc = NULL, useBaselineOffset = NULL, useSubstitutionOffset = NULL, useIndividualOffset = NULL, useMutationEffectCalls = NULL, useFitnessEffectCalls = NULL, useIndFitnessScaling = NULL, useSubpopFitnessScaling = NULL) {
+  In$calculateFitness(muts = NULL, trait = NULL, forceRecalc = NULL, useBaselineOffset = NULL, useSubstitutionOffset = NULL, useIndividualOffset = NULL, useMutationEffectCalls = NULL, useFitnessEffectCalls = NULL, useIndFitnessScaling = NULL, useSubpopFitnessScaling = NULL)
+}
+
+#' SLiM method calculatePhenotype
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{calculatePhenotype}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param muts An object of type null or Mutation object.
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param forceRecalc An object of type logical (singleton).
+#' @param useBaselineOffset An object of type logical (singleton).
+#' @param useSubstitutionOffset An object of type logical (singleton).
+#' @param useIndividualOffset An object of type logical (singleton).
+#' @param useMutationEffectCalls An object of type logical (singleton).
+#' 
+#' @aliases Individual$calculatePhenotype In$calculatePhenotype
+#' @family Individual
+#' @return \strong{Individual method:} An object of type float. 
+#' @details \strong{Individual method:} Returns a float vector or matrix of calculated phenotypes for the target individual(s), which must all belong to a single species. If forceRecalc is F (the default), phenotypes that have already been calculated will be used when possible (generally only when all parameters have their default values). Otherwise, phenotypes will be calculated from scratch. In either case, this method will never express demand for phenotypes, and the phenotypes kept by individuals will never be changed by this method. This ensures that calling this method has no unexpected side effects on the simulation state. The calculations may include or exclude effects from various sources, providing the flexibility to calculate different "phenotypic components" or to see how different aspects of the simulation influence fitness. Each of those options is detailed below. If muts is NULL (the default), the effects of all mutations in the target species will be included. Otherwise, only effects from muts will be used. For a given target individual, only the mutations present in that individual that are also present in muts will affect the calculations done by calculatePhenotype(). This allows just a subset of mutations to be selected - mutations of particular mutation types, or on particular chromosomes, or within a particular range of positions. If muts is an empty vector, no mutational effects will be included. If trait is NULL (the default), all traits defined in the target species will be used, in the order in which they were defined. Otherwise, trait specifies the trait(s) to be used as integer indices or string names of traits in the species, or directly as Trait objects. If one trait is used, the result will be a vector of phenotypes corresponding to the target individuals; if more than one trait is used, the result will be a vector with one column per trait and one row per individual, providing the phenotype for each trait in each individual. If useBaselineOffset, useSubstitutionOffset, or useIndividualOffset is T (the default), the corresponding trait offset will be included; otherwise it will be excluded. If useMutationEffectCalls is T (the default), mutationEffect() callbacks will be included; otherwise they will be excluded. When T, this means that calls back out to the script's Eidos code might occur during the execution of this method. Because of differences in the underlying implementation, numerical error and roundoff might mean that values calculated by this method differ slightly from the values calculated by the SLiM core, as provided by the <trait-name> dynamic property or phenotypeForTrait() method of Individual, even if the default parameters are used.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+calculatePhenotype <- function(muts = NULL, trait = NULL, forceRecalc = NULL, useBaselineOffset = NULL, useSubstitutionOffset = NULL, useIndividualOffset = NULL, useMutationEffectCalls = NULL) {
+  In$calculatePhenotype(muts = NULL, trait = NULL, forceRecalc = NULL, useBaselineOffset = NULL, useSubstitutionOffset = NULL, useIndividualOffset = NULL, useMutationEffectCalls = NULL)
+}
 
 #' SLiM method containsMutations
 #' 
@@ -2194,7 +2348,7 @@ setMutationMatrix <- function(mutationMatrix) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2225,7 +2379,7 @@ containsMutations <- function(mutations) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2234,6 +2388,38 @@ containsMutations <- function(mutations) {
 #' 
 countOfMutationsOfType <- function(mutType) {
   In$countOfMutationsOfType(mutType)
+}
+
+#' SLiM method demandPhenotypeForIndividuals
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{demandPhenotypeForIndividuals}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param forceRecalc An object of type logical (singleton).
+#' 
+#' @aliases Individual$demandPhenotypeForIndividuals In$demandPhenotypeForIndividuals
+#' @family Individual
+#' @return \strong{Individual method:} An object of type void. 
+#' @details \strong{Individual method:} Expresses "demand" for the phenotypes (trait values) of the trait(s) specified by trait, for the target vector of individuals. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. This triggers the recalculation of those trait values in those individuals, as needed. More specifically, if forceRecalc is F (the default), the specified trait values will only be recalculated if their current value is NAN; if they have any other value, they are considered to already be calculated, and will not be recalculated. If forceRecalc is T, the specified trait values will be recalculated regardless of their current value, which can be useful if they are known to be out of date. No value is returned by demandPhenotypeForIndividuals(), since assembling that return value would require additional work that would sometimes be wasted; instead, if you want to obtain the new trait values you should fetch them separately afterwards. Note that the target individuals are processed in the order in which they are provided; ordering artifacts could be observed if mutationEffect() callbacks with order-dependency effects are active. This method entails significant per-call overhead, so it is much better to call it once for a whole set of traits than to call it separately for each trait in that set. Similarly, it is much better to call it once on a whole vector of individuals than to call it separately for each individual. The more work you give this method to do in a single call, the more it will be able to share work and optimize the calculation process. Note that the Species method demandPhenotype() is more efficient than this individual-level method since it processes the whole species at once, allowing a more structured computational approach. Note that the fitness recalculation tick cycle stage automatically expresses demand for all traits that have a direct effect on fitness, so phenotypes often do not need to be demanded explicitly; doing so is useful primarily for expressing demand for traits that are not directly connected to fitness, but are used in some other way.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+demandPhenotypeForIndividuals <- function(trait = NULL, forceRecalc = NULL) {
+  In$demandPhenotypeForIndividuals(trait = NULL, forceRecalc = NULL)
 }
 
 #' SLiM method haplosomesForChromosomes
@@ -2258,7 +2444,7 @@ countOfMutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2285,13 +2471,13 @@ haplosomesForChromosomes <- function(chromosomes = NULL, index = NULL, includeNu
 #' @aliases Individual$mutationsFromHaplosomes In$mutationsFromHaplosomes
 #' @family Individual
 #' @return \strong{Individual method:} An object of type Mutation object. 
-#' @details \strong{Individual method:} Returns a vector of mutations from the haplosomes of the target individual. Several options are provided that filter which mutations are returned. The category parameter must be one of five supported values: "unique", "homozygous", "heterozygous", "hemizygous", or "all". If category is "unique", a given mutation will be returned only once, whether it is present homozygously or heterozygously (or hemizygously, for that matter); this mode of operation is similar to the uniqueMutations property, but provides more control due to the other options provided by this method. If category is "homozygous", a given mutation will be returned only if it is present homozygously (in both of the homologous haplosomes for a given chromosome). If category is "heterozygous", a given mutation will be returned only if it is present heterozygously (in only one of the two homologous non-null haplosomes for a given chromosome). If category is "hemizygous", a given mutation will be returned only if it is present hemizygously (in one haplosome for an intrinsically diploid chromosome, when the other haplosome is a null haplosome). If category is "all", a given mutation will be returned each time that it occurs in the haplosomes of the individual; in other words, it will be present in the returned vector twice if it is homozygous, once if it is heterozygous or hemizygous. Mutations in the single haplosome of an intrinsically haploid chromosome will be returned for category values of "unique", "homozygous", and "all". The mutType parameter may be NULL, or may specify a mutation type by its integer id or with the MutationType object itself. If mutType is NULL (the default), mutations of every mutation type are returned; no filtering by mutation type is done. Otherwise, only mutations of the specified mutation type will be returned. The chromosomes parameter may be NULL, or may provide a vector of chromosomes specified by their integer id, string symbol, or with the Chromosome object itself. If chromosomes is NULL (the default), mutations associated with every chromosome are returned; no filtering by chromosome is done. Otherwise, only mutations associated with the specified chromosomes will be returned. The returned vector will contain tranches of mutations, one tranche per chromosome, in the order that the chromosomes were specified (if chromosomes is non-NULL) or the order the chromosomes were defined in the model (if chromosomes is NULL). Within a given tranche, the mutations for that chromosome will be returned in sorted order by position. (If more than one mutation associated with a given chromosome exists at the same position, the order in which those mutations are returned is undefined.) This method replaces the deprecated method uniqueMutationsOfType(), while providing additional useful options. It is particularly useful for efficient, vectorized assessment of the homozygous versus heterozygous state of the mutations contained by an individual, which is otherwise difficult to assess efficiently.
+#' @details \strong{Individual method:} Returns a vector of mutations from the haplosomes of the target individual. Several options are provided that filter which mutations are returned. The category parameter must be one of five supported values: "unique", "homozygous", "heterozygous", "hemizygous", or "all". If category is "unique", a given mutation will be returned only once, whether it is present homozygously or heterozygously (or hemizygously, for that matter); this mode of operation is similar to the uniqueMutations property, but provides more control due to the other options provided by this method. If category is "homozygous", a given mutation will be returned only if it is present homozygously (in both of the homologous haplosomes for a given chromosome). If category is "heterozygous", a given mutation will be returned only if it is present heterozygously (in only one of the two homologous non-null haplosomes for a given chromosome). If category is "hemizygous", a given mutation will be returned only if it is present hemizygously (in one haplosome for an intrinsically diploid chromosome, when the other haplosome is a null haplosome). If category is "all", a given mutation will be returned each time that it occurs in the haplosomes of the individual; in other words, it will be present in the returned vector twice if it is homozygous, once if it is heterozygous or hemizygous. Mutations in the single haplosome of an intrinsically haploid chromosome will be returned for category values of "unique", "homozygous", and "all". The mutType parameter may be NULL, or may specify a mutation type by its integer id or with the MutationType object itself. If mutType is NULL (the default), mutations of every mutation type are returned; no filtering by mutation type is done. Otherwise, only mutations of the specified mutation type will be returned. The chromosomes parameter may be NULL, or may provide a vector of chromosomes specified by their integer id, string symbol, or with the Chromosome object itself. If chromosomes is NULL (the default), mutations associated with every chromosome are returned; no filtering by chromosome is done. Otherwise, only mutations associated with the specified chromosomes will be returned. The returned vector will contain tranches of mutations, one tranche per chromosome, in the order that the chromosomes were specified (if chromosomes is non-NULL) or the order the chromosomes were defined in the model (if chromosomes is NULL). Within a given tranche, the mutations for that chromosome will be returned in sorted order by position. (If more than one mutation associated with a given chromosome exists at the same position, the order in which those mutations are returned is undefined.) This method replaces the deprecated method uniqueMutationsOfType(), while providing additional useful options. It is particularly useful for efficient, vectorized assessment of the homozygous versus heterozygous state of the mutations contained by an individual, which is otherwise difficult to assess efficiently. See also the method zygosityOfMutations(), which provides an alternative approach for assessing the zygosity of mutations in an individual.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2300,6 +2486,37 @@ haplosomesForChromosomes <- function(chromosomes = NULL, index = NULL, includeNu
 #' 
 mutationsFromHaplosomes <- function(category, mutType = NULL, chromosomes = NULL) {
   In$mutationsFromHaplosomes(category, mutType = NULL, chromosomes = NULL)
+}
+
+#' SLiM method offsetForTrait
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{offsetForTrait}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Individual$offsetForTrait In$offsetForTrait
+#' @family Individual
+#' @return \strong{Individual method:} An object of type float. 
+#' @details \strong{Individual method:} Returns the individual offset(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Offsets for a given target individual will be returned consecutively in the order in which the traits are specified by trait. Note that the offset for a single trait can also be accessed directly through the <trait-name>Offset property of Individual. Also see setOffsetForTrait() for changing individual offset values.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+offsetForTrait <- function(trait = NULL) {
+  In$offsetForTrait(trait = NULL)
 }
 
 #' SLiM method outputIndividuals
@@ -2329,7 +2546,7 @@ mutationsFromHaplosomes <- function(category, mutType = NULL, chromosomes = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2355,25 +2572,57 @@ outputIndividuals <- function(filePath = NULL, append = NULL, chromosome = NULL,
 #' @param outputMultiallelics An object of type logical (singleton).
 #' @param simplifyNucleotides An object of type logical (singleton).
 #' @param outputNonnucleotides An object of type logical (singleton).
+#' @param individualNames An object of type null or string.
 #' 
 #' @aliases Individual$outputIndividualsToVCF In$outputIndividualsToVCF
 #' @family Individual
 #' @return \strong{Individual method:} An object of type void. 
-#' @details \strong{Individual method:} Output the state of the target vector of individuals in VCF format. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. This method is quite similar to the Subpopulation method outputVCFSample(), but (1) it can produce output for any vector of individuals, rather than sampling from a single population; (2) it can produce output regarding the genetics for all chromosomes or for just one focal chromosome, whereas outputVCFSample() can only output data for a single chromosome; and (3) because it can output genetic information for more than one chromosome, the groupAsIndividuals option provided by outputVCFSample() is not available for outputIndividualsToVCF(); each VCF sample has to correspond directly to one individual. The chromosome parameter specifies a focal chromosome for which the genetics of the target individuals will be output. If chromosome is NULL, all chromosomes will be output (distinguished in the VCF output by the chromosome symbol output in the CHROM column); otherwise, chromosome may specify the focal chromosome with an integer chromosome id, a string chromosome symbol, or a Chromosome object. The parameters outputMultiallelics, simplifyNucleotides, and outputNonnucleotides affect the format of the output produced. Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick.
+#' @details \strong{Individual method:} Output the state of the target vector of individuals in VCF format. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. This method is quite similar to the Subpopulation method outputVCFSample(), but (1) it can produce output for any vector of individuals, rather than sampling from a single population; (2) it can produce output regarding the genetics for all chromosomes or for just one focal chromosome, whereas outputVCFSample() can only output data for a single chromosome; and (3) because it can output genetic information for more than one chromosome, the groupAsIndividuals option provided by outputVCFSample() is not available for outputIndividualsToVCF(); each VCF sample has to correspond directly to one individual. The chromosome parameter specifies a focal chromosome for which the genetics of the target individuals will be output. If chromosome is NULL, all chromosomes will be output (distinguished in the VCF output by the chromosome name output in the CHROM column); otherwise, chromosome may specify the focal chromosome with an integer chromosome id, a string chromosome symbol, or a Chromosome object. The parameters outputMultiallelics, simplifyNucleotides, and outputNonnucleotides affect the format of the output produced. Beginning in SLiM 6.0, individualNames may provide the names used in the VCF output for the target individuals. If individualNames is NULL, names will be based on the subpopulation and index (within the subpopulation) of each individual. Otherwise, individualNames must equal in length to the target vector of individuals, providing a name for each corresponding individual. It is up to the caller to ensure that the names are well-formed for VCF output (not containing spaces, etc.). A common pattern, when used with pedigree tracking or tree-sequence recording, is to provide the pedigree IDs as the names of the individuals using individualNames=asString(inds.pedigreeID) (where inds is the vector of target individuals). Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick. However, if the output will be read in by readIndividualsFromVCF() other timing considerations apply, as noted in the documentation for that method.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-outputIndividualsToVCF <- function(filePath = NULL, append = NULL, chromosome = NULL, outputMultiallelics = NULL, simplifyNucleotides = NULL, outputNonnucleotides = NULL) {
-  In$outputIndividualsToVCF(filePath = NULL, append = NULL, chromosome = NULL, outputMultiallelics = NULL, simplifyNucleotides = NULL, outputNonnucleotides = NULL)
+outputIndividualsToVCF <- function(filePath = NULL, append = NULL, chromosome = NULL, outputMultiallelics = NULL, simplifyNucleotides = NULL, outputNonnucleotides = NULL, individualNames = NULL) {
+  In$outputIndividualsToVCF(filePath = NULL, append = NULL, chromosome = NULL, outputMultiallelics = NULL, simplifyNucleotides = NULL, outputNonnucleotides = NULL, individualNames = NULL)
+}
+
+#' SLiM method phenotypeForTrait
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{phenotypeForTrait}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Individual$phenotypeForTrait In$phenotypeForTrait
+#' @family Individual
+#' @return \strong{Individual method:} An object of type float. 
+#' @details \strong{Individual method:} Returns the individual phenotype(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Phenotypes for a given target individual will be returned consecutively in the order in which the traits are specified by trait. Note that the phenotype for a single trait can also be accessed directly through the <trait-name> property of Individual. Also see setPhenotypeForTrait() for changing individual phenotypes.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+phenotypeForTrait <- function(trait = NULL) {
+  In$phenotypeForTrait(trait = NULL)
 }
 
 #' SLiM method readIndividualsFromVCF
@@ -2391,13 +2640,13 @@ outputIndividualsToVCF <- function(filePath = NULL, append = NULL, chromosome = 
 #' @aliases Individual$readIndividualsFromVCF In$readIndividualsFromVCF
 #' @family Individual
 #' @return \strong{Individual method:} An object of type Mutation object. 
-#' @details \strong{Individual method:} Read new mutations from the VCF format file at filePath and add them to the target individuals. The number of target individuals must match the number of samples represented in the VCF file; each sample will be associated with a corresponding target individual, in the order that the samples and the target individuals are provided. To read into all of the individuals in a given subpopulation pN, simply call pN.individuals.readIndividualsFromVCF(), assuming the subpopulation's size matches the number of samples in the VCF file. A vector containing all of the mutations created by readIndividualsFromVCF() is returned (not necessarily in the order of the corresponding VCF call lines). This method and the readHaplosomesFromVCF() method of Haplosome provide two alternative ways of reading VCF data, focused on the perspective of either individuals (this method) or haplosomes (the Haplosome method). As described above, this method draws a correspondence between VCF samples and individuals, whereas the Haplosome method draws a correspondence between VCF calls and haplosomes. For example, if a VCF call line contained a series of calls like "1|1 0|1 1 0 1|0" this method would see that as calls for five individuals, three of which are diploid for the chromosome being called, and two of which are haploid. That would make sense if, for example, the chromosome being called is an X chromosome; the diploid individuals would be females, the haploid individuals would be males. The vector of target individuals would need to contain two females, then two males, and then a female, so that the structure of the calls matched the haplosome structure of the individuals, or an error would result. The readHaplosomesFromVCF() method of Haplosome, on the other hand, would see that same series of calls as corresponding to eight haplosomes, and would assign each call to the corresponding non-null target haplosome, without regard to whether the VCF's grouping into diploid and haploid calls corresponded to any coherent structure of individuals in the SLiM model. Each approach has advantages and disadvantages. This method provides much more error-checking and safety when your intention is to read individual-level data from VCF; it can check that the ploidy in the VCF data matches the ploidy of each target individual, and that diploid calls like 1|1 get assigned to the two haplosomes of a single individual correctly. The readHaplosomesFromVCF() method of Haplosome does not perform such checks, and can push VCF data into any arbitrary set of haplosomes, so it provides more power and flexibility, but less error-checking and less intelligence. Because this method works at the level of individuals, it can read VCF data associated with multiple chromosomes into a multi-chromosome SLiM model and place mutations into the correct haplosomes of each individual based upon the CHROM column of the VCF file (which readHaplosomesFromVCF() cannot do). For this to work, the values in the CHROM column of the call lines must correspond exactly to chromosome symbols in the SLiM model, as provided to initializeChromosome(). The call lines in the input file may be in any order (they do not have to be sorted by CHROM value, or any other such requirement). The vector of mutations returned will contain all of the mutations created; when reading multi-chromosome data, that returned vector will therefore contain a mix of mutations with different associated chromosomes. Alternatively, it would work equally well to make a separate call to readIndividualsFromVCF() for each chromosome, providing each call with a separate VCF file that contains only the mutations associated with one chromosome; in that case, each call would return only the mutations added to the chromosome associated with that call, which might be more convenient if post-processing of the returned mutations is necessary. As in readHaplosomesFromVCF(), a call of ~ represents the fact that an individual has no genetic information for the chromosome being called; for example, a call line for a mutation on a Y chromosome should have haploid calls for male individuals (they have or do not have the called mutation), and calls of ~ for female individuals (they have no Y haplosome at all). This convention was invented for SLiM, since the VCF standard does not seem to say anything about how sex chromosomes should be represented (or anything about other types of chromosomes that might be absent from some individuals). The readHaplosomesFromVCF() method's documentation provides many important details on how SLiM treats various VCF fields during input; those details will not be repeated here, for brevity.
+#' @details \strong{Individual method:} Read new mutations from the VCF format file at filePath and add them to the target individuals. The number of target individuals must match the number of samples represented in the VCF file; each sample will be associated with a corresponding target individual, in the order that the samples and the target individuals are provided. To read into all of the individuals in a given subpopulation pN, simply call pN.individuals.readIndividualsFromVCF(), assuming the subpopulation's size matches the number of samples in the VCF file. A vector containing all of the mutations created by readIndividualsFromVCF() is returned (not necessarily in the order of the corresponding VCF call lines). This method and the readHaplosomesFromVCF() method of Haplosome provide two alternative ways of reading VCF data, focused on the perspective of either individuals (this method) or haplosomes (the Haplosome method). As described above, this method draws a correspondence between VCF samples and individuals, whereas the Haplosome method draws a correspondence between VCF calls and haplosomes. For example, if a VCF call line contained a series of calls like "1|1 0|1 1 0 1|0" this method would see that as calls for five individuals, three of which are diploid for the chromosome being called, and two of which are haploid. That would make sense if, for example, the chromosome being called is an X chromosome; the diploid individuals would be females, the haploid individuals would be males. The vector of target individuals would need to contain two females, then two males, and then a female, so that the structure of the calls matched the haplosome structure of the individuals, or an error would result. The readHaplosomesFromVCF() method of Haplosome, on the other hand, would see that same series of calls as corresponding to eight haplosomes, and would assign each call to the corresponding non-null target haplosome, without regard to whether the VCF's grouping into diploid and haploid calls corresponded to any coherent structure of individuals in the SLiM model. Each approach has advantages and disadvantages. This method provides much more error-checking and safety when your intention is to read individual-level data from VCF; it can check that the ploidy in the VCF data matches the ploidy of each target individual, and that diploid calls like 1|1 get assigned to the two haplosomes of a single individual correctly. The readHaplosomesFromVCF() method of Haplosome does not perform such checks, and can push VCF data into any arbitrary set of haplosomes, so it provides more power and flexibility, but less error-checking and less intelligence. Because this method works at the level of individuals, it can read VCF data associated with multiple chromosomes into a multi-chromosome SLiM model and place mutations into the correct haplosomes of each individual based upon the CHROM column of the VCF file (which readHaplosomesFromVCF() cannot do). For this to work, the values in the CHROM column of the call lines must correspond exactly to chromosome name values in the SLiM model, as provided to initializeChromosome(). The call lines in the input file may be in any order (they do not have to be sorted by CHROM value, or any other such requirement). The vector of mutations returned will contain all of the mutations created; when reading multi-chromosome data, that returned vector will therefore contain a mix of mutations with different associated chromosomes. Alternatively, it would work equally well to make a separate call to readIndividualsFromVCF() for each chromosome, providing each call with a separate VCF file that contains only the mutations associated with one chromosome; in that case, each call would return only the mutations added to the chromosome associated with that call, which might be more convenient if post-processing of the returned mutations is necessary. As in readHaplosomesFromVCF(), a call of ~ represents the fact that an individual has no genetic information for the chromosome being called; for example, a call line for a mutation on a Y chromosome should have haploid calls for male individuals (they have or do not have the called mutation), and calls of ~ for female individuals (they have no Y haplosome at all). This convention was invented for SLiM, since the VCF standard does not seem to say anything about how sex chromosomes should be represented (or anything about other types of chromosomes that might be absent from some individuals). The readHaplosomesFromVCF() method's documentation provides many important details on how SLiM treats various VCF fields during input; those details will not be repeated here, for brevity. Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so). It is therefore a good idea to read state in a late() event in WF models, or in an early() event in nonWF models, so that fitness values can be automatically recalculated by SLiM at the usual time in the tick cycle without the need to force their recalculation. It is also a good idea to write out the state from the same tick cycle stage that it is read into, so that writing and reading happen at corresponding points in time.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2429,7 +2678,7 @@ readIndividualsFromVCF <- function(filePath, mutationType = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2438,6 +2687,70 @@ readIndividualsFromVCF <- function(filePath, mutationType = NULL) {
 #' 
 relatedness <- function(individuals, chromosome = NULL) {
   In$relatedness(individuals, chromosome = NULL)
+}
+
+#' SLiM method setOffsetForTrait
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{setOffsetForTrait}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param offset An object of type null or integer or float.
+#' 
+#' @aliases Individual$setOffsetForTrait In$setOffsetForTrait
+#' @family Individual
+#' @return \strong{Individual method:} An object of type void. 
+#' @details \strong{Individual method:} Sets the individual offset(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Note that the offset for a single trait can also be accessed directly through the <trait-name>Offset property of Individual. The parameter offset must follow one of four patterns. In the first pattern, offset is NULL; this draws the offset for each of the specified traits from each trait's individual-offset distribution (defined by each trait's individualOffsetMean and individualOffsetSD properties) in each target individual. (Note that individual offsets are automatically drawn from these distributions when an individual is created; this re-draws new offset values.) In the second pattern, offset is a singleton value; this sets the given offset for each of the specified traits in each target individual. In the third pattern, offset is of length equal to the number of specified traits; this sets the offset for each of the specified traits to the corresponding offset value in each target individual. In the fourth pattern, offset is of length equal to the number of specified traits times the number of target individuals; this uses offset to provide a different offset value for each trait in each individual, using consecutive values from offset to set the offset for each of the specified traits in one individual before moving to the next individual. This method changes trait values to NAN for the specified traits in the target individuals, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded. Note that for multiplicative traits, all effects are clamped to a minimum of 0.0 as documented in the Trait class. This policy applies to individual offsets, so an offset value passed in or generated here may not be the value actually used by SLiM or subsequently returned by offsetForTrait().
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setOffsetForTrait <- function(trait = NULL, offset = NULL) {
+  In$setOffsetForTrait(trait = NULL, offset = NULL)
+}
+
+#' SLiM method setPhenotypeForTrait
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{setPhenotypeForTrait}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param phenotype An object of type numeric.
+#' 
+#' @aliases Individual$setPhenotypeForTrait In$setPhenotypeForTrait
+#' @family Individual
+#' @return \strong{Individual method:} An object of type void. 
+#' @details \strong{Individual method:} Sets the individual phenotype(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Note that the phenotype for a single trait can also be accessed directly through the <trait-name> property of Individual. The parameter phenotype must follow one of three patterns. In the first pattern, phenotype is a singleton value; this sets the given phenotype for each of the specified traits in each target individual. In the second pattern, phenotype is of length equal to the number of specified traits; this sets the phenotype for each of the specified traits to the corresponding phenotype in each target individual. In the third pattern, phenotype is of length equal to the number of specified traits times the number of target individuals; this uses phenotype to provide a different phenotype for each trait in each individual, using consecutive values from phenotype to set the phenotype for each of the specified traits in one individual before moving to the next individual.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setPhenotypeForTrait <- function(trait, phenotype) {
+  In$setPhenotypeForTrait(trait, phenotype)
 }
 
 #' SLiM method setSpatialPosition
@@ -2460,7 +2773,7 @@ relatedness <- function(individuals, chromosome = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2491,7 +2804,7 @@ setSpatialPosition <- function(position) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2512,25 +2825,26 @@ sharedParentCount <- function(individuals) {
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
 #' @param mutType An object of type integer or MutationType object (singleton).
+#' @param trait An object of type null or integer or string or Trait object (singleton).
 #' 
 #' @aliases Individual$sumOfMutationsOfType In$sumOfMutationsOfType
 #' @family Individual
 #' @return \strong{Individual method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{Individual method:} Returns the sum of the selection coefficients of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosomes of the individual. This is often useful in models that use a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() will provide the sum of the additive effects of the QTLs for the given mutation type. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Haplosome, for cases in which the sum for just one haplosome is desired.
+#' @details \strong{Individual method:} This method has been deprecated, and may be removed in a future release of SLiM. Its functionality was replaced by the trait-based architecture of SLiM 6.0. Returns the sum of the effect sizes of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosomes of the individual, for the trait specified by trait. The trait can be specified as the integer index or string name of a trait in the species, or directly as a Trait object; NULL can be used to represent the one defined trait in a single-trait species. Historically, this method was often useful in models that used a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() provides the sum of the additive effects of the QTLs for the given mutation type. With the support for quantitative traits that is now built into SLiM this method has been deprecated, and is now provided mostly for backward compatibility. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Haplosome, for cases in which the sum for just one haplosome is desired.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-sumOfMutationsOfType <- function(mutType) {
-  In$sumOfMutationsOfType(mutType)
+sumOfMutationsOfType <- function(mutType, trait = NULL) {
+  In$sumOfMutationsOfType(mutType, trait = NULL)
 }
 
 #' SLiM method uniqueMutationsOfType
@@ -2553,7 +2867,7 @@ sumOfMutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2562,6 +2876,39 @@ sumOfMutationsOfType <- function(mutType) {
 #' 
 uniqueMutationsOfType <- function(mutType) {
   In$uniqueMutationsOfType(mutType)
+}
+
+#' SLiM method zygosityOfMutations
+#' 
+#' \strong{Individual method:} Documentation for SLiM function \code{zygosityOfMutations}, which is a method of the SLiM class \code{\link{Individual}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param mutations An object of type null or Mutation object.
+#' @param hemizygousValue An object of type integer (singleton).
+#' @param haploidValue An object of type integer (singleton).
+#' 
+#' @aliases Individual$zygosityOfMutations In$zygosityOfMutations
+#' @family Individual
+#' @return \strong{Individual method:} An object of type integer. 
+#' @details \strong{Individual method:} Returns an integer matrix with the target individuals' zygosity for all of the Mutation objects passed in mutations. If the optional mutations argument is NULL (the default), zygosity values will be returned for all of the active Mutation objects in the species - the same Mutation objects, and in the same order, as would be returned by the mutations property of sim, in other words. The returned matrix has one column for each individual and one row for each mutation. For a mutation on a diploid chromosome, the zygosity will be either 0 (absent), 1 (heterozygous), or 2 (homozygous). This is the straightforward "base case" that is usually meant by the term "zygosity". If one of the two haplosomes of an intrinsically diploid chromosome is a null haplosome (as would be the case for an X chromosome in a male individual, for example), mutations present in the non-null haplosome are called "hemizygous", and the zygosity returned for them is configurable using the hemizygousValue parameter. By default, the zygosity returned for hemizygous mutations is 1. Finally, although the term "zygosity" is not usually used in the context of haploidy, this method nevertheless supports intrinsically haploid chromosomes; the zygosity returned for mutations present on an intrinsically haploid chromosome is configurable using the haploidValue parameter. By default, the zygosity returned for haploid mutations is 1. For a large number of mutations - and especially for a mutations value of NULL, representing all mutations in the species - this method should be much more efficient than using methods such as containsMutations() to assess zygosity. Nevertheless, calculating fitness effects in script based upon zygosity will generally be slower than SLiM's internal fitness calculations. Note that for just one or a few mutations - especially if mutations contains just a small fraction of all of the mutations in the species - this method will probably be much slower than alternative approaches; this method is optimized for the bulk case. See also the method mutationsFromHaplosomes(), which provides an alternative approach for assessing the zygosity of mutations in an individual.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+zygosityOfMutations <- function(mutations = NULL, hemizygousValue = NULL, haploidValue = NULL) {
+  In$zygosityOfMutations(mutations = NULL, hemizygousValue = NULL, haploidValue = NULL)
 }
 
 
@@ -2586,7 +2933,7 @@ uniqueMutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2618,7 +2965,7 @@ clippedIntegral <- function(receivers) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2650,7 +2997,7 @@ distance <- function(receiver, exerters = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2674,25 +3021,26 @@ distanceFromPoint <- function(point, exerters) {
 #' @param count An object of type integer (singleton).
 #' @param exerterSubpop An object of type null or Subpopulation object (singleton).
 #' @param returnDict An object of type logical (singleton).
+#' @param failureScaling An object of type float (singleton).
 #' 
 #' @aliases InteractionType$drawByStrength IT$drawByStrength
 #' @family InteractionType
 #' @return \strong{InteractionType method:} An object of type . 
-#' @details \strong{InteractionType method:} Returns an object<Individual> vector containing up to count individuals drawn from exerterSubpop, or if that is NULL (the default), then from the subpopulation of receiver, which must be singleton in the default mode of operation (but see below). The probability of drawing particular individuals is proportional to the strength of interaction they exert upon receiver (which is zero for receiver itself). All exerters must belong to a single subpopulation (but not necessarily the same subpopulation as receiver). The evaluate() method must have been previously called for the receiver and exerter subpopulations, and positions saved at evaluation time will be used. This method may be used with either spatial or non-spatial interactions, but will be more efficient with spatial interactions that set a short maximum interaction distance. Draws are done with replacement, so the same individual may be drawn more than once; sometimes using unique() on the result of this call is therefore desirable. If more than one draw will be needed, it is much more efficient to use a single call to drawByStrength(), rather than drawing individuals one at a time. Note that if no individuals exert a non-zero interaction strength upon receiver, the vector returned will be zero-length; it is important to consider this possibility. Beginning in SLiM 4.1, this method has a vectorized mode of operation in which the receiver parameter may be non-singleton. To switch the method to this mode, pass T for returnDict, rather than the default of F (the operation of which is described above). In this mode, the return value is a Dictionary object instead of a vector of Individual objects. This dictionary uses integer keys that range from 0 to N-1, where N is the number of individuals passed in receiver; these keys thus correspond directly to the indices of the individuals in receiver, and there is one entry in the dictionary for each receiver. The value in the dictionary, for a given integer key, is an object<Individual> vector with the individuals drawn for the corresponding receiver, exactly as described above for the non-vectorized case. The results for each receiver can therefore be obtained from the returned dictionary with getValue(), passing the index of the receiver. The speed of this mode of operation will probably be similar to the speed of making N separate non-vectorized calls to drawByStrength(), when running single-threaded. When running multi-threaded, however, a substantial performance improvement may be realized by using the vectorized version of this method, since the queries can then be executed in parallel. In this mode of operation, all receivers must belong to the same subpopulation.
+#' @details \strong{InteractionType method:} Returns an object<Individual> vector containing up to count individuals drawn from exerterSubpop, or if that is NULL (the default), then from the subpopulation of receiver, which must be singleton in the default mode of operation (but see below). The probability of drawing particular individuals is proportional to the strength of interaction they exert upon receiver (which is zero for receiver itself). All exerters must belong to a single subpopulation (but not necessarily the same subpopulation as receiver). The evaluate() method must have been previously called for the receiver and exerter subpopulations, and positions saved at evaluation time will be used. This method may be used with either spatial or non-spatial interactions, but will be more efficient with spatial interactions that set a short maximum interaction distance. Draws are done with replacement, so the same individual may be drawn more than once; sometimes using unique() on the result of this call is therefore desirable. If more than one draw will be needed, it is much more efficient to use a single call to drawByStrength(), rather than drawing individuals one at a time. Note that if no individuals exert a non-zero interaction strength upon receiver, the vector returned will be zero-length; it is important to consider this possibility. Beginning in SLiM 6.0, the failureScaling parameter expresses a scaling factor that controls the probability of failure to find an interacting exerter. More specifically: the probability of finding an interacting exerter is equal to failureScaling times the total of all interaction strengths upon receiver (not the population density, to be clear, but the total interaction strength). If this product is greater than 1.0, the probability is 1.0; if the product is zero or negative, the probability is 0.0 and failure is guaranteed. This can be used, for example, in a mate search algorithm to provide some probability that a plant will self rather than outcross, even when pollen from other flowers is available in its environment. Using failureScaling provides a simple and efficient way for that probability of selfing to depend upon the total availability of pollen in the plant's vicinity. Beginning in SLiM 4.1, this method has a vectorized mode of operation in which the receiver parameter may be non-singleton. To switch the method to this mode, pass T for returnDict, rather than the default of F (the operation of which is described above). In this mode, the return value is a Dictionary object instead of a vector of Individual objects. This dictionary uses integer keys that range from 0 to N-1, where N is the number of individuals passed in receiver; these keys thus correspond directly to the indices of the individuals in receiver, and there is one entry in the dictionary for each receiver. The value in the dictionary, for a given integer key, is an object<Individual> vector with the individuals drawn for the corresponding receiver, exactly as described above for the non-vectorized case. The results for each receiver can therefore be obtained from the returned dictionary with getValue(), passing the index of the receiver. The speed of this mode of operation will probably be similar to the speed of making N separate non-vectorized calls to drawByStrength(), when running single-threaded. When running multi-threaded, however, a substantial performance improvement may be realized by using the vectorized version of this method, since the queries can then be executed in parallel. In this mode of operation, all receivers must belong to the same subpopulation.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-drawByStrength <- function(receiver, count = NULL, exerterSubpop = NULL, returnDict = NULL) {
-  IT$drawByStrength(receiver, count = NULL, exerterSubpop = NULL, returnDict = NULL)
+drawByStrength <- function(receiver, count = NULL, exerterSubpop = NULL, returnDict = NULL, failureScaling = NULL) {
+  IT$drawByStrength(receiver, count = NULL, exerterSubpop = NULL, returnDict = NULL, failureScaling = NULL)
 }
 
 #' SLiM method evaluate
@@ -2715,7 +3063,7 @@ drawByStrength <- function(receiver, count = NULL, exerterSubpop = NULL, returnD
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2747,7 +3095,7 @@ evaluate <- function(subpops) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2779,7 +3127,7 @@ interactingNeighborCount <- function(receivers, exerterSubpop = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2811,7 +3159,7 @@ interactionDistance <- function(receiver, exerters = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2845,7 +3193,7 @@ localPopulationDensity <- function(receivers, exerterSubpop = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2879,7 +3227,7 @@ nearestInteractingNeighbors <- function(receiver, count = NULL, exerterSubpop = 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2912,7 +3260,7 @@ nearestNeighbors <- function(receiver, count = NULL, exerterSubpop = NULL, retur
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2944,7 +3292,7 @@ nearestNeighborsOfPoint <- function(point, exerterSubpop, count = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -2976,7 +3324,7 @@ neighborCount <- function(receivers, exerterSubpop = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3017,7 +3365,7 @@ neighborCountOfPoint <- function(point, exerterSubpop) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3049,7 +3397,7 @@ setConstraints <- function(who, sex = NULL, tag = NULL, minAge = NULL, maxAge = 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3081,7 +3429,7 @@ setInteractionFunction <- function(functionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3114,7 +3462,7 @@ strength <- function(receiver, exerters = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3146,7 +3494,7 @@ testConstraints <- function(individuals, constraints, returnIndividuals = NULL) 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3177,7 +3525,7 @@ totalOfNeighborStrengths <- function(receivers, exerterSubpop = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3212,7 +3560,7 @@ unevaluate <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3243,7 +3591,7 @@ addCustomColumn <- function(columnName, source, context = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3274,7 +3622,7 @@ addCycle <- function(species = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3305,7 +3653,7 @@ addCycleStage <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3338,7 +3686,7 @@ addKeysAndValuesFrom <- function(source) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3369,7 +3717,7 @@ addMeanSDColumns <- function(columnName, source, context = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3400,7 +3748,7 @@ addPopulationSexRatio <- function(species = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3431,7 +3779,7 @@ addPopulationSize <- function(species = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3462,7 +3810,7 @@ addSubpopulationSexRatio <- function(subpop) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3493,7 +3841,7 @@ addSubpopulationSize <- function(subpop) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3524,7 +3872,7 @@ addSuppliedColumn <- function(columnName) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3555,7 +3903,7 @@ addTick <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3586,7 +3934,7 @@ clearKeysAndValues <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3617,7 +3965,7 @@ flush <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3626,37 +3974,6 @@ flush <- function(void) {
 #' 
 logRow <- function(void) {
   LF$logRow(void)
-}
-
-#' SLiM method setLogInterval
-#' 
-#' \strong{LogFile method:} Documentation for SLiM function \code{setLogInterval}, which is a method of the SLiM class \code{\link{LogFile}}.
-#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
-#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
-#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
-#' 
-#' See \strong{Details} below for complete documentation of this SLiM method.
-#' 
-#' @param logInterval An object of type null or integer (singleton).
-#' 
-#' @aliases LogFile$setLogInterval LF$setLogInterval
-#' @family LogFile
-#' @return \strong{LogFile method:} An object of type void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or logical. 
-#' @details \strong{LogFile method:} Sets the automatic logging interval. A logInterval of NULL stops automatic logging immediately. Other values request that a new row should be logged (as if logRow() were called) at the end of every logInterval ticks (just before the tick count increment, in both WF and nonWF models), starting at the end of the tick in which setLogInterval() was called.
-#' 
-#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
-#' @section Copyright:
-#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
-#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
-#' on the official website: \url{https://messerlab.org/slim/}
-#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
-#' 
-#' 
-#' 
-#' 
-setLogInterval <- function(logInterval = NULL) {
-  LF$setLogInterval(logInterval = NULL)
 }
 
 #' SLiM method setFilePath
@@ -3684,7 +4001,7 @@ setLogInterval <- function(logInterval = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3693,6 +4010,37 @@ setLogInterval <- function(logInterval = NULL) {
 #' 
 setFilePath <- function(filePath, initialContents = NULL, append = NULL, compress = NULL, sep = NULL, header = NULL) {
   LF$setFilePath(filePath, initialContents = NULL, append = NULL, compress = NULL, sep = NULL, header = NULL)
+}
+
+#' SLiM method setLogInterval
+#' 
+#' \strong{LogFile method:} Documentation for SLiM function \code{setLogInterval}, which is a method of the SLiM class \code{\link{LogFile}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param logInterval An object of type null or integer (singleton).
+#' 
+#' @aliases LogFile$setLogInterval LF$setLogInterval
+#' @family LogFile
+#' @return \strong{LogFile method:} An object of type void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or logical. 
+#' @details \strong{LogFile method:} Sets the automatic logging interval. A logInterval of NULL stops automatic logging immediately. Other values request that a new row should be logged (as if logRow() were called) at the end of every logInterval ticks (just before the tick count increment, in both WF and nonWF models), starting at the end of the tick in which setLogInterval() was called.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setLogInterval <- function(logInterval = NULL) {
+  LF$setLogInterval(logInterval = NULL)
 }
 
 #' SLiM method setSuppliedValue
@@ -3716,7 +4064,7 @@ setFilePath <- function(filePath, initialContents = NULL, append = NULL, compres
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3748,7 +4096,7 @@ setSuppliedValue <- function(columnName, value) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3779,7 +4127,7 @@ setValue <- function(key, value) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3791,6 +4139,226 @@ willAutolog <- function(void) {
 }
 
 
+
+#' SLiM method dominanceForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{dominanceForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Mutation$dominanceForTrait M$dominanceForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Returns the mutation's dominance coefficient for the trait(s) specified by trait; for all trait types this is used as the dominance coefficient h. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Dominance coefficients for a given target mutation will be returned consecutively in the order in which the traits are specified by trait. See also the dominance and <trait-value>Dominance properties. If the target mutation has been configured to exhibit independent dominance for a given trait by setting its dominance value for that trait to NAN, as discussed in initializeMutationType() and setDominanceForTrait(), this method does not return that value of NAN; instead, it returns the dominance value that will actually be used by SLiM to implement independent dominance, referred to as the "realized" dominance value (see isIndependentDominanceForTrait() for the way to determine whether independent dominance is configured for a trait). This realized dominance value depends upon the mutation's corresponding effect size, and may change if that effect size changes. The class Trait documentation provides further discussion of independent dominance. Due to internal optimizations, these values may not be exactly equal to the original values that were set.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+dominanceForTrait <- function(trait = NULL) {
+  M$dominanceForTrait(trait = NULL)
+}
+
+#' SLiM method effectSizeForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{effectSizeForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Mutation$effectSizeForTrait M$effectSizeForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Returns the mutation's effect size for the trait(s) specified by trait; for multiplicative traits, this is typically the selection coefficient s, whereas for additive and logistic traits it is typically the additive effect size a. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Effect sizes for a given target mutation will be returned consecutively in the order in which the traits are specified by trait. See also the effectSize and <trait-value>EffectSize properties. Due to internal optimizations, these values may not be exactly equal to the original values that were set.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+effectSizeForTrait <- function(trait = NULL) {
+  M$effectSizeForTrait(trait = NULL)
+}
+
+#' SLiM method hemizygousDominanceForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{hemizygousDominanceForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Mutation$hemizygousDominanceForTrait M$hemizygousDominanceForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Returns the mutation's hemizygous dominance coefficient for the trait(s) specified by trait; for all trait types this is used as the hemizygous dominance coefficient hhemi. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Hemizygous dominance coefficients for a given target mutation will be returned consecutively in the order in which the traits are specified by trait. See also the hemizygousDominance and <trait-value>HemizygousDominance properties. Due to internal optimizations, these values may not be exactly equal to the original values that were set.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+hemizygousDominanceForTrait <- function(trait = NULL) {
+  M$hemizygousDominanceForTrait(trait = NULL)
+}
+
+#' SLiM method isIndependentDominanceForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{isIndependentDominanceForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Mutation$isIndependentDominanceForTrait M$isIndependentDominanceForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Returns whether the mutation is configured for independent dominance for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. A mutation is configured for independent dominance for a trait if it inherited a default dominance of NAN for the trait from its mutation type, or if its dominance for the trait was subsequently set to NAN with setDominanceForTrait(); see the class Trait documentation for discussion of this feature. Independent dominance flags for a given target mutation will be returned consecutively in the order in which the traits are specified by trait.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+isIndependentDominanceForTrait <- function(trait = NULL) {
+  M$isIndependentDominanceForTrait(trait = NULL)
+}
+
+#' SLiM method setDominanceForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{setDominanceForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param dominance An object of type null or integer or float.
+#' 
+#' @aliases Mutation$setDominanceForTrait M$setDominanceForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Sets the target mutation's dominance coefficient(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. See also the <trait-name>Dominance property, which can be used to set the dominance of a mutation for a trait. The parameter dominance must follow one of four patterns. In the first pattern, dominance is NULL; this sets the dominance for each of the specified traits to the default dominance coefficient from the mutation type of the mutation in each target mutation. (Note that mutation dominance coefficients are automatically set to these defaults when a mutation is created; this re-sets default dominance values.) In the second pattern, dominance is a singleton value; this sets the given dominance for each of the specified traits in each target mutation. In the third pattern, dominance is of length equal to the number of specified traits; this sets the dominance for each of the specified traits to the corresponding dominance value in each target mutation. In the fourth pattern, dominance is of length equal to the number of specified traits times the number of target mutations; this uses dominance to provide a different dominance coefficient for each trait in each mutation, using consecutive values from dominance to set the dominance for each of the specified traits in one mutation before moving to the next mutation. A dominance value of NAN for a given trait configures the mutation to use independent dominance for that trait; see the class Trait documentation for discussion of this feature, which can also be set at the MutationType level with initializeMutationType() or setDefaultDominanceForTrait(). A given mutation may be configured to exhibit independent dominance for some traits and not for others; a mixed configuration is allowed. Calling this method changes trait values to NAN for the specified trait(s) in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setDominanceForTrait <- function(trait = NULL, dominance = NULL) {
+  M$setDominanceForTrait(trait = NULL, dominance = NULL)
+}
+
+#' SLiM method setEffectSizeForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{setEffectSizeForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param effectSize An object of type null or integer or float.
+#' 
+#' @aliases Mutation$setEffectSizeForTrait M$setEffectSizeForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Sets the mutation's effect size(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. See also the <trait-name>EffectSize property, which can be used to set the effect size of a mutation for a trait. The parameter effectSize must follow one of four patterns. In the first pattern, effectSize is NULL; this draws the effect size for each of the specified traits from the corresponding distribution of effect size for the mutation type of the mutation in each target mutation. (Note that mutation effect sizes are automatically drawn from these distributions when a mutation is created; this re-draws new effect sizes.) In the second pattern, effectSize is a singleton value; this sets the given effect size for each of the specified traits in each target mutation. In the third pattern, effectSize is of length equal to the number of specified traits; this sets the effect size for each of the specified traits to the corresponding effect size in each target mutation. In the fourth pattern, effectSize is of length equal to the number of specified traits times the number of target mutations; this uses effectSize to provide a different effect size for each trait in each mutation, using consecutive values from effectSize to set the effect size for each of the specified traits in one mutation before moving to the next mutation. Calling this method changes trait values to NAN for the specified trait(s) in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded. Note that for multiplicative traits, all effects are clamped to a minimum of 0.0 as documented in the Trait class. This policy applies to mutational effects, so the final effect of each mutation (perhaps influenced by a dominance coefficient) will be clamped prior to use in phenotype calculations.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setEffectSizeForTrait <- function(trait = NULL, effectSize = NULL) {
+  M$setEffectSizeForTrait(trait = NULL, effectSize = NULL)
+}
+
+#' SLiM method setHemizygousDominanceForTrait
+#' 
+#' \strong{Mutation method:} Documentation for SLiM function \code{setHemizygousDominanceForTrait}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param dominance An object of type null or integer or float.
+#' 
+#' @aliases Mutation$setHemizygousDominanceForTrait M$setHemizygousDominanceForTrait
+#' @family Mutation
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Sets the mutation's hemizygous dominance coefficient(s) for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. See also the <trait-name>HemizygousDominance property, which can be used to set the hemizygous dominance of a mutation for a trait. The parameter dominance must follow one of four patterns. In the first pattern, dominance is NULL; this sets the dominance for each of the specified traits to the default hemizygous dominance coefficient from the mutation type of the mutation in each target mutation. (Note that mutation hemizygous dominance coefficients are automatically set to these defaults when a mutation is created; this re-sets default hemizygous dominance values.) In the second pattern, dominance is a singleton value; this sets the given hemizygous dominance for each of the specified traits in each target mutation. In the third pattern, dominance is of length equal to the number of specified traits; this sets the hemizygous dominance for each of the specified traits to the corresponding dominance value in each target mutation. In the fourth pattern, dominance is of length equal to the number of specified traits times the number of target mutations; this uses dominance to provide a different hemizygous dominance coefficient for each trait in each mutation, using consecutive values from dominance to set the hemizygous dominance for each of the specified traits in one mutation before moving to the next mutation. Calling this method changes trait values to NAN for the specified trait(s) in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setHemizygousDominanceForTrait <- function(trait = NULL, dominance = NULL) {
+  M$setHemizygousDominanceForTrait(trait = NULL, dominance = NULL)
+}
 
 #' SLiM method setMutationType
 #' 
@@ -3805,14 +4373,14 @@ willAutolog <- function(void) {
 #' 
 #' @aliases Mutation$setMutationType M$setMutationType
 #' @family Mutation
-#' @return \strong{Mutation method:} An object of type void or void. 
-#' @details \strong{Mutation method:} Set the mutation type of the mutation to mutType (which may be specified as either an integer identifier or a MutationType object). This implicitly changes the dominance coefficient of the mutation to that of the new mutation type, since the dominance coefficient is a property of the mutation type. On the other hand, the selection coefficient of the mutation is not changed, since it is a property of the mutation object itself; it can be changed explicitly using the setSelectionCoeff() method if so desired. The mutation type of a mutation is normally a constant in simulations, so be sure you know what you are doing. Changing this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. In nucleotide-based models, a restriction applies: nucleotide-based mutations may not be changed to a non-nucleotide-based mutation type, and non-nucleotide-based mutations may not be changed to a nucleotide-based mutation type.
+#' @return \strong{Mutation method:} An object of type float or float or float or logical or void or void or void or void. 
+#' @details \strong{Mutation method:} Set the mutation type of the mutation to mutType (which may be specified as either an integer identifier or a MutationType object). The effect sizes and dominance coefficients of existing mutations are not changed, since those are properties of the mutation objects themselves; they can be changed explicitly using the setEffectSizeForTrait() and setDominanceForTrait() methods of Mutation if so desired. In nucleotide-based models, a restriction applies: nucleotide-based mutations may not be changed to a non-nucleotide-based mutation type, and non-nucleotide-based mutations may not be changed to a nucleotide-based mutation type. Calling this method changes trait values to NAN for the specified trait(s) in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -3823,100 +4391,347 @@ setMutationType <- function(mutType) {
   M$setMutationType(mutType)
 }
 
-#' SLiM method setSelectionCoeff
+
+
+#' SLiM method defaultDominanceForTrait
 #' 
-#' \strong{Mutation method:} Documentation for SLiM function \code{setSelectionCoeff}, which is a method of the SLiM class \code{\link{Mutation}}.
+#' \strong{MutationType method:} Documentation for SLiM function \code{defaultDominanceForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
 #' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
 #' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
 #' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
-#' @param selectionCoeff An object of type float (singleton).
+#' @param trait An object of type null or integer or string or Trait object.
 #' 
-#' @aliases Mutation$setSelectionCoeff M$setSelectionCoeff
-#' @family Mutation
-#' @return \strong{Mutation method:} An object of type void or void. 
-#' @details \strong{Mutation method:} Set the selection coefficient of the mutation to selectionCoeff. The selection coefficient will be changed for all individuals that possess the mutation, since they all share a single Mutation object (note that the dominance coefficient will remain unchanged, as it is determined by the mutation type). This is normally a constant in simulations, so be sure you know what you are doing; often setting up a mutationEffect() callback is preferable, in order to modify the selection coefficient in a more limited and controlled fashion. Changing this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats.
+#' @aliases MutationType$defaultDominanceForTrait MT$defaultDominanceForTrait
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type float. 
+#' @details \strong{MutationType method:} Returns the default dominance coefficient used for the specified trait or traits, for mutations of this type when heterozygous. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The default dominance coefficient is taken by new mutations of this mutation type when they are created, as the value of their dominance property, but that can be changed later with the Mutation method setDominanceForTrait(). If a default dominance coefficient of NAN has been set for a given trait, to configure a default of "independent dominance" for that trait, NAN will be returned by this method for that trait; a realized dominance value cannot be returned since the corresponding effect size is not necessarily known. See the Mutation method dominanceForTrait() regarding obtaining the realized dominance coefficient used in a particular mutation, given that mutation's effect size for the trait. Note that dominance coefficients are not bounded. For multiplicative traits, dominance coefficient greater than 1.0 may be used to achieve an overdominance effect. By making the effect size very small and the dominance coefficient very large, an overdominance scenario in which both homozygotes have the same fitness may be approximated, to a nearly arbitrary degree of precision. Also note that dominance coefficients have a quirk: they are stored internally in SLiM as a single-precision float, not the double-precision float type normally used by Eidos. This means that comparisons of dominance coefficients for exact equality might fail unexpectedly, due to roundoff.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-setSelectionCoeff <- function(selectionCoeff) {
-  M$setSelectionCoeff(selectionCoeff)
+defaultDominanceForTrait <- function(trait = NULL) {
+  MT$defaultDominanceForTrait(trait = NULL)
 }
 
-
-
-#' SLiM method drawSelectionCoefficient
+#' SLiM method defaultHemizygousDominanceForTrait
 #' 
-#' \strong{MutationType method:} Documentation for SLiM function \code{drawSelectionCoefficient}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' \strong{MutationType method:} Documentation for SLiM function \code{defaultHemizygousDominanceForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
 #' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
 #' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
 #' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases MutationType$defaultHemizygousDominanceForTrait MT$defaultHemizygousDominanceForTrait
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type float. 
+#' @details \strong{MutationType method:} Returns the default hemizygous dominance coefficient used for the specified trait or traits, for mutations of this type when hemizygous (i.e., when present in only one copy because they are facing a null haplosome, such as for an X chromosome in a male). The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The default hemizygous dominance coefficient is taken by new mutations of this mutation type when they are created, as the value of their hemizygousDominance property, but that can be changed later with the Mutation method setHemizygousDominanceForTrait(). Also note that dominance coefficients have a quirk: they are stored internally in SLiM as a single-precision float, not the double-precision float type normally used by Eidos. This means that comparisons of dominance coefficients for exact equality might fail unexpectedly, due to roundoff.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+defaultHemizygousDominanceForTrait <- function(trait = NULL) {
+  MT$defaultHemizygousDominanceForTrait(trait = NULL)
+}
+
+#' SLiM method drawEffectSizeForTrait
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{drawEffectSizeForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
 #' @param n An object of type integer (singleton).
 #' 
-#' @aliases MutationType$drawSelectionCoefficient MT$drawSelectionCoefficient
+#' @aliases MutationType$drawEffectSizeForTrait MT$drawEffectSizeForTrait
 #' @family MutationType
-#' @return \strong{MutationType method:} An object of type float or void. 
-#' @details \strong{MutationType method:} Draws and returns a vector of n selection coefficients using the currently defined distribution of fitness effects (DFE) for the target mutation type. If the DFE is type "s", this method will result in synchronous execution of the DFE's script.
+#' @return \strong{MutationType method:} An object of type float. 
+#' @details \strong{MutationType method:} Draws and returns a vector of n mutation effect sizes using the distribution of effect size for the specified trait or traits, for the target mutation type. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. See the MutationType class documentation for discussion of the supported distributions and their uses. If the distribution of effect size is of type "s", this method will result in synchronous execution of the script associated with the distribution of effect size.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-drawSelectionCoefficient <- function(n = NULL) {
-  MT$drawSelectionCoefficient(n = NULL)
+drawEffectSizeForTrait <- function(trait = NULL, n = NULL) {
+  MT$drawEffectSizeForTrait(trait = NULL, n = NULL)
 }
 
-#' SLiM method setDistribution
+#' SLiM method effectSizeDistributionParamsForTrait
 #' 
-#' \strong{MutationType method:} Documentation for SLiM function \code{setDistribution}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' \strong{MutationType method:} Documentation for SLiM function \code{effectSizeDistributionParamsForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
 #' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
 #' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
 #' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases MutationType$effectSizeDistributionParamsForTrait MT$effectSizeDistributionParamsForTrait
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type float or string. 
+#' @details \strong{MutationType method:} Returns the parameters that configure the distribution of effect size for the specified trait or traits. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The distribution parameters will be of type string for DES type "s", and type float for all other DES types.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+effectSizeDistributionParamsForTrait <- function(trait = NULL) {
+  MT$effectSizeDistributionParamsForTrait(trait = NULL)
+}
+
+#' SLiM method effectSizeDistributionTypeForTrait
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{effectSizeDistributionTypeForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases MutationType$effectSizeDistributionTypeForTrait MT$effectSizeDistributionTypeForTrait
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type string. 
+#' @details \strong{MutationType method:} Returns the type of the distribution of effect size for the specified trait or traits. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The distribution type will be one of "f", "g", "e", "n", "p", "w", or "s" , as discussed in the MutationType class documentation.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+effectSizeDistributionTypeForTrait <- function(trait = NULL) {
+  MT$effectSizeDistributionTypeForTrait(trait = NULL)
+}
+
+#' SLiM method loggedData
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{loggedData}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param kind An object of type string (singleton).
+#' @param id An object of type logical (singleton).
+#' @param mutationTypeID An object of type logical (singleton).
+#' @param chromosomeID An object of type logical (singleton).
+#' @param position An object of type logical (singleton).
+#' @param nucleotideValue An object of type logical (singleton).
+#' @param originTick An object of type logical (singleton).
+#' @param subpopID An object of type logical (singleton).
+#' @param tag An object of type logical (singleton).
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param effectSize An object of type logical (singleton).
+#' @param dominance An object of type logical (singleton).
+#' @param hemizygousDominance An object of type logical (singleton).
+#' 
+#' @aliases MutationType$loggedData MT$loggedData
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type integer or DataFrame object. Return will be of length 1 (a singleton)
+#' @details \strong{MutationType method:} Returns mutation data produced by the mutation type's logging facility, as configured by logMutationData(). The data returned can be in the form of means across all logged mutations (for kind="mean"), standard deviations across all logged mutations (for kind="sd"), or separate values for each mutation (for kind="values"); kind="count" is also allowed, and simply returns a singleton integer providing the number of entries (i.e., the number of mutations) that have been recorded. If logging only of means was enabled (with the meanOnly=T option to logMutationData()), only kind="mean" and kind="count" are allowed, since separate values for each mutation are then not logged. The remaining flags control which columns of data should be returned (for kind options other than "count"); see logMutationData() for a summary of the mutation properties they refer to. A DataFrame object will be returned with named columns of values (or means, or standard deviations) for each specified data column. The trait property specifies which the traits for which values should be returned, with respect to the effectSize, dominance, and hemizygousDominance flags; see logMutationData() for further description. As a convenience, if all of these flags are F (the default), all of the logged data columns will be returned (rather than returning no data at all). Flags set to T for data columns that were not actually logged will simply be ignored; similarly, traits specified by trait that were not actually logged will simply be ignored. See the Eidos manual for the DataFrame class documentation.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+loggedData <- function(kind, id = NULL, mutationTypeID = NULL, chromosomeID = NULL, position = NULL, nucleotideValue = NULL, originTick = NULL, subpopID = NULL, tag = NULL, trait = NULL, effectSize = NULL, dominance = NULL, hemizygousDominance = NULL) {
+  MT$loggedData(kind, id = NULL, mutationTypeID = NULL, chromosomeID = NULL, position = NULL, nucleotideValue = NULL, originTick = NULL, subpopID = NULL, tag = NULL, trait = NULL, effectSize = NULL, dominance = NULL, hemizygousDominance = NULL)
+}
+
+#' SLiM method logMutationData
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{logMutationData}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param enable An object of type logical (singleton).
+#' @param autogeneratedOnly An object of type logical (singleton).
+#' @param meanOnly An object of type logical (singleton).
+#' @param id An object of type logical (singleton).
+#' @param mutationTypeID An object of type logical (singleton).
+#' @param chromosomeID An object of type logical (singleton).
+#' @param position An object of type logical (singleton).
+#' @param nucleotideValue An object of type logical (singleton).
+#' @param originTick An object of type logical (singleton).
+#' @param subpopID An object of type logical (singleton).
+#' @param tag An object of type logical (singleton).
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param effectSize An object of type logical (singleton).
+#' @param dominance An object of type logical (singleton).
+#' @param hemizygousDominance An object of type logical (singleton).
+#' 
+#' @aliases MutationType$logMutationData MT$logMutationData
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type void. 
+#' @details \strong{MutationType method:} Starts or ends logging of data about new mutations belonging to the target mutation type. If autogeneratedOnly is T (the default), only new mutations generated automatically by SLiM will be logged (including mutations that are substituted in for an auto-generated mutation using a mutation() callback; that is still considered part of the auto-generation process). If autogeneratedOnly is F, mutations generated in script, such as with addNewMutation(), addNewDrawnMutation(), and reading from files such as VCF, MS, or .trees, will also be logged. The logged information can be obtained later with the loggedData() method. Once logging has been started with enable=T it cannot be modified, only stopped with enable=F; and if logging is subsequently resumed with enable=T, any previously logged data will be discarded. (This can be useful if you wish to limit the size of the in-memory data while continuing to log new data: periodically write the accumulated data to a file and then disable and re-enable logging to discard the old data.) If meanOnly is F (the default), values for each new mutation will be kept separately. Beware: the memory usage entailed by this option can be extremely large! Alternatively, if meanOnly is T, only a running sum, used to compute a mean, will be kept for each type of data; the memory usage for this option will be small and constant, but of course a mean is more useful for some columns of data than others. If per-mutation data is desired for any one column, use meanOnly=F; this option cannot be controlled independently for the various columns of data being logged. Next are parameters that control which mutation properties will be logged: id controls the id property; mutationTypeID controls the id property of the mutation's mutation type (this will be the same for all mutations logged by a given MutationType, it can be useful if you combine datasets from more than one mutation type later); chromosomeID controls the id property of the mutation's associated chromosome; position controls the position property; nucleotideValue controls the nucleotideValue property; originTick controls the originTick property; subpopID controls the subpopID property; and tag controls the tag property. Data columns will be added in the order of these parameters; the id column will be first, if requested, for example. Last come parameters that control the logging of trait-associated data for the new mutations. The trait parameter controls which traits will be logged. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. For each specified trait, the effectSize parameter controls logging of the effect size, the dominance parameter controls the dominance, and the hemizygousDominance parameter controls the hemizygous dominance. Data columns for this trait-associated data will be grouped by trait; for example, if two traits named height and weight are specified, and the effectSize=T and dominance=T flags are specified, then columns heightEffectSize, heightDominance, weightEffectSize, and weightDominance will be added, in that order. Note that logging occurs after all mutation() callbacks have been called, at the point when the new mutation is actually added to the simulation. If addition of a new mutation is prevented, by a mutation() callback or by the current stacking policy, that mutation will not be logged. The information logged will be the mutation's properties at the moment that it is added; a tag value set by a mutation() callback will therefore be captured in the logged data, for example. Changes to mutations made after that point will not be preserved in the log; the log is a snapshot of the moment of each mutation's addition to the simulation.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+logMutationData <- function(enable, autogeneratedOnly = NULL, meanOnly = NULL, id = NULL, mutationTypeID = NULL, chromosomeID = NULL, position = NULL, nucleotideValue = NULL, originTick = NULL, subpopID = NULL, tag = NULL, trait = NULL, effectSize = NULL, dominance = NULL, hemizygousDominance = NULL) {
+  MT$logMutationData(enable, autogeneratedOnly = NULL, meanOnly = NULL, id = NULL, mutationTypeID = NULL, chromosomeID = NULL, position = NULL, nucleotideValue = NULL, originTick = NULL, subpopID = NULL, tag = NULL, trait = NULL, effectSize = NULL, dominance = NULL, hemizygousDominance = NULL)
+}
+
+#' SLiM method setDefaultDominanceForTrait
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{setDefaultDominanceForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param dominance An object of type float.
+#' 
+#' @aliases MutationType$setDefaultDominanceForTrait MT$setDefaultDominanceForTrait
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type void. 
+#' @details \strong{MutationType method:} Set the default dominance coefficient for a specified trait or traits, for the target mutation type. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The value of dominance must either be singleton (in which case it is set as the default dominance for all specified traits), or must match the number of specified traits (in which case one element of defaultDominance is used for each corresponding trait). As for initializeMutationType(), a dominance value of NAN for a given trait configures the mutation type to use "independent dominance" for that trait in new mutations of that type; see the class Trait documentation for discussion of independent dominance. A mutation type may be configured to use independent dominance for some traits and not for others; a mixed configuration is allowed.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setDefaultDominanceForTrait <- function(trait, dominance) {
+  MT$setDefaultDominanceForTrait(trait, dominance)
+}
+
+#' SLiM method setDefaultHemizygousDominanceForTrait
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{setDefaultHemizygousDominanceForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param dominance An object of type float.
+#' 
+#' @aliases MutationType$setDefaultHemizygousDominanceForTrait MT$setDefaultHemizygousDominanceForTrait
+#' @family MutationType
+#' @return \strong{MutationType method:} An object of type void. 
+#' @details \strong{MutationType method:} Set the default hemizygous dominance coefficient for a specified trait or traits, for the target mutation type. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The value of dominance must either be singleton (in which case it is set as the default hemizygous dominance for all specified traits), or must match the number of specified traits (in which case one element of dominance is used for each corresponding trait).
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+setDefaultHemizygousDominanceForTrait <- function(trait, dominance) {
+  MT$setDefaultHemizygousDominanceForTrait(trait, dominance)
+}
+
+#' SLiM method setEffectSizeDistributionForTrait
+#' 
+#' \strong{MutationType method:} Documentation for SLiM function \code{setEffectSizeDistributionForTrait}, which is a method of the SLiM class \code{\link{MutationType}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
 #' @param distributionType An object of type string (singleton).
 #' @param ... An object of type NA.
 #' 
-#' @aliases MutationType$setDistribution MT$setDistribution
+#' @aliases MutationType$setEffectSizeDistributionForTrait MT$setEffectSizeDistributionForTrait
 #' @family MutationType
-#' @return \strong{MutationType method:} An object of type float or void. 
-#' @details \strong{MutationType method:} Set the distribution of fitness effects for a mutation type. The distributionType may be "f", in which case the ellipsis ... should supply a numeric$ fixed selection coefficient; "e", in which case the ellipsis should supply a numeric$ mean selection coefficient for the exponential distribution; "g", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ alpha shape parameter for a gamma distribution; "n", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ sigma (standard deviation) parameter for a normal distribution; "p", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ scale parameter for a Laplace distribution; "w", in which case the ellipsis should supply a numeric$  scale parameter and a numeric$ k shape parameter for a Weibull distribution; or "s", in which case the ellipsis should supply a string$ Eidos script parameter. The DFE for a mutation type is normally a constant in simulations, so be sure you know what you are doing.
+#' @return \strong{MutationType method:} An object of type void. 
+#' @details \strong{MutationType method:} Set the distribution of effect size for a specified trait or traits, for the target mutation type. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species. The distributionType may be "f", in which case the ellipsis ... should supply a numeric$ fixed effect size; "e", in which case the ellipsis should supply a numeric$ mean effect size for the exponential distribution; "g", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ alpha shape parameter for a gamma distribution; "n", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ sigma (standard deviation) parameter for a normal distribution; "p", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ scale parameter for a Laplace distribution; "w", in which case the ellipsis should supply a numeric$  scale parameter and a numeric$ k shape parameter for a Weibull distribution; or "s", in which case the ellipsis should supply a string$ Eidos script parameter. See the MutationType class documentation for discussion of these distributions and their uses. The distribution of effect size for a mutation type is normally a constant in simulations, so be sure you know what you are doing.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-setDistribution <- function(distributionType, ...) {
-  MT$setDistribution(distributionType, ...)
+setEffectSizeDistributionForTrait <- function(trait, distributionType, ...) {
+  MT$setEffectSizeDistributionForTrait(trait, distributionType, ...)
 }
 
 
@@ -3947,7 +4762,7 @@ setDistribution <- function(distributionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -3981,7 +4796,7 @@ plot_abline <- function(a = NULL, b = NULL, h = NULL, v = NULL, color = NULL, lw
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4011,7 +4826,7 @@ plot_addLegend <- function(position = NULL, inset = NULL, labelSize = NULL, line
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4039,13 +4854,13 @@ plot_axis <- function(side, at = NULL, labels = NULL) {
 #' @aliases Plot$image Pl$image
 #' @family Plot
 #' @return \strong{Plot method:} An object of type void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void. 
-#' @details \strong{Plot method:} Adds image data given by image to the plot. The data will be plotted as a raster (bitmap, pixel) image in the rectangle specified by x1, y1, x2, and y2, which must be sorted such that x1 <= x2 and y1 <= y2. When flipped is F (the default), the plotted image is shown in a default orientation that is typically best given the source of the image; if flipped is T the image's orientation is flipped vertically relative to that default. The plotted image will use opacity alpha; alpha values must be in [0.0, 1.0], where 0.0 is fully transparent and 1.0 is fully opaque. The new image data will be plotted on top of any previously added data. The image data may be specified in one of two ways. First, image may be a singleton Image object. In this case, the image is simply plotted inside the rectangle specified by x1/y1/x2/y2, fully displaying all of its pixels (in contrast to how the grid values of a spatial map area displayed, as described below). The image may be either RGB or grayscale. Second, image may be a singleton SpatialMap object. In this case, the grid values of the spatial map are plotted aligned to the corners of the rectangle specified by x1/y1/x2/y2, as the map would be used by SLiM; the edge and corner grid points of the map are therefore only partially displayed. (If desired, the gridValues() or mapImage() methods of SpatialMap could be used to convert the map to a matrix or Image representation that could be plotted differently.) The spatial map's display uses the color scheme that was specified for the map. The map's values are not interpolated, regardless of the map's interpolate property; only the raw grid data of the spatial map is displayed. (If interpolated display is desired, the interpolate() method of SpatialMap can be used to increase the grid resolution of the map prior to display.) This method caches the image data being plotted so that plotting the same SpatialMap or Image object multiple times is more efficient. See the matrix() method of Plot for an alternative way of plotting raster data that may be more suitable in some situations, but that is less efficient because it does not provide such caching.
+#' @details \strong{Plot method:} Adds image data given by image to the plot. The data will be plotted as a raster (bitmap, pixel) image in the rectangle specified by x1, y1, x2, and y2, which must be sorted such that x1 <= x2 and y1 <= y2. When flipped is F (the default), the plotted image is shown in a default orientation that is typically best given the source of the image; if flipped is T the image's orientation is flipped vertically relative to that default. The plotted image will use opacity alpha; alpha values must be in [0.0, 1.0], where 0.0 is fully transparent and 1.0 is fully opaque. The new image data will be plotted on top of any previously added data. The image data may be specified in one of three ways. First, image may be a singleton Image object. In this case, the image is simply plotted inside the rectangle specified by x1/y1/x2/y2, fully displaying all of its pixels (in contrast to how the grid values of a spatial map area displayed, as described below). The image may be either RGB or grayscale. Second, image may be a singleton SpatialMap object. In this case, the grid values of the spatial map are plotted aligned to the corners of the rectangle specified by x1/y1/x2/y2, as the map would be used by SLiM; the edge and corner grid points of the map are therefore only partially displayed. (If desired, the gridValues() or mapImage() methods of SpatialMap could be used to convert the map to a matrix or Image representation that could be plotted differently.) The spatial map's display uses the color scheme that was specified for the map. The map's values are not interpolated, regardless of the map's interpolate property; only the raw grid data of the spatial map is displayed. (If interpolated display is desired, the interpolate() method of SpatialMap can be used to increase the grid resolution of the map prior to display.) Third, image may be a singleton Palette object. In this case, the color gradients of the palette, as generated by interpolation between the palette's nodes, are plotted inside the rectangle specified by x1/y1/x2/y2, for the full range of the palette (as returned by the range property of the palette). The palette is displayed from left to right inside the specified rectangle. Since this rendering is vertically symmetrical, the flipped parameter is ignored. This method caches the image data being plotted so that plotting the same SpatialMap, Image, or Palette object multiple times is more efficient. See the matrix() method of Plot for an alternative way of plotting raster data that may be more suitable in some situations, but that is less efficient because it does not provide such caching.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4075,7 +4890,7 @@ plot_image <- function(image, x1, y1, x2, y2, flipped = NULL, alpha = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4108,7 +4923,7 @@ plot_legendLineEntry <- function(label, color = NULL, lwd = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4137,7 +4952,7 @@ plot_legendPointEntry <- function(label, symbol = NULL, color = NULL, border = N
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4165,7 +4980,7 @@ plot_legendSwatchEntry <- function(label, color = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4197,7 +5012,7 @@ plot_legendTitleEntry <- function(label) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4220,25 +5035,24 @@ plot_lines <- function(x, y, color = NULL, lwd = NULL, alpha = NULL) {
 #' @param x2 An object of type numeric (singleton).
 #' @param y2 An object of type numeric (singleton).
 #' @param flipped An object of type logical (singleton).
-#' @param valueRange An object of type null or integer or float.
-#' @param colors An object of type null or string (singleton).
+#' @param palette An object of type null or Palette object (singleton).
 #' @param alpha An object of type float (singleton).
 #' 
 #' @aliases Plot$matrix Pl$matrix
 #' @family Plot
 #' @return \strong{Plot method:} An object of type void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void or void. 
-#' @details \strong{Plot method:} Adds image data given by matrix to the plot. The image data must be specified as a numeric (i.e., integer or float) matrix, as for example produced by the matrix() function in Eidos. The data will be plotted as a raster (bitmap, pixel) image in the rectangle specified by x1, y1, x2, and y2, which must be sorted such that x1 <= x2 and y1 <= y2. When flipped is F (the default), the plotted image is shown in a default orientation that matches the orientation of the matrix (with row 0 topmost); if flipped is T the image's orientation is flipped vertically relative to that default (with row 0 bottommost). Prior to display, the values in the matrix will be rescaled according to the parameter valueRange. If valueRange is NULL (the default), the values will be left unscaled; this is equivalent to passing c(0,1) for valueRange. Otherwise, valueRange should be a numeric vector containing two elements that define the range of values that will be rescaled to span the interval [0, 1] - the range to which the color scheme will then be applied. After rescaling the given range to [0, 1], the resulting values are clamped to the range [0, 1]. It is legal for valueRange[0] to be greater than valueRange[1]; in this case, the rescaling operation will, in effect, reverse the direction of the color scheme by reversing the ranks of the reordered values. The rescaled and clamped values are then colored according to the color scheme named by colors, which should be one of the named schemes supported by the Eidos function colors(): "cm", "heat", "terrain", "parula", "hot", "jet", "turbo", "gray", "magma", "inferno", "plasma", "viridis", or "cividis". If colors is NULL (the default), the color scheme used is the reverse of the "gray" color scheme, shading from black for 0 up to white for 1. In all cases, the color scheme is applied across the range [0, 1] for the rescaled and clamped values. The plotted image will use opacity alpha; alpha values must be in [0.0, 1.0], where 0.0 is fully transparent and 1.0 is fully opaque. The new image data will be plotted on top of any previously added data. See the image() method of Plot for an alternative way of plotting raster data from SpatialMap and Image objects that may be more suitable in some situations.
+#' @details \strong{Plot method:} Adds image data given by matrix to the plot. The image data must be specified as a numeric (i.e., integer or float) matrix, as for example produced by the matrix() function in Eidos. The data will be plotted as a raster (bitmap, pixel) image in the rectangle specified by x1, y1, x2, and y2, which must be sorted such that x1 <= x2 and y1 <= y2. When flipped is F (the default), the plotted image is shown in a default orientation that matches the orientation of the matrix (with row 0 topmost); if flipped is T the image's orientation is flipped vertically relative to that default (with row 0 bottommost). The colors used to display the matrix are specified by palette, which may be any Palette object. See the class Palette documentation in the Eidos manual for further details. If palette is NULL (the default), the matrix will be displayed with a default color scheme that clamps the values of the matrix to the interval [0, 1] and then maps 0.0 to black, 1.0 to white, and intermediate values to intermediate shades of gray. Note that the previous way of specifying the colors introduced in SLiM 5.1, with valueRange and colors parameters, has been replaced and is no longer available. The plotted image will use opacity alpha; alpha values must be in [0.0, 1.0], where 0.0 is fully transparent and 1.0 is fully opaque. The new image data will be plotted on top of any previously added data. See the image() method of Plot for an alternative way of plotting raster data from SpatialMap and Image objects that may be more suitable in some situations.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
-plot_matrix <- function(matrix, x1, y1, x2, y2, flipped = NULL, valueRange = NULL, colors = NULL, alpha = NULL) {
-  Pl$matrix(matrix, x1, y1, x2, y2, flipped = NULL, valueRange = NULL, colors = NULL, alpha = NULL)
+plot_matrix <- function(matrix, x1, y1, x2, y2, flipped = NULL, palette = NULL, alpha = NULL) {
+  Pl$matrix(matrix, x1, y1, x2, y2, flipped = NULL, palette = NULL, alpha = NULL)
 }
 
 #' SLiM method plot_mtext
@@ -4268,7 +5082,7 @@ plot_matrix <- function(matrix, x1, y1, x2, y2, flipped = NULL, valueRange = NUL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4303,7 +5117,7 @@ plot_mtext <- function(x, y, labels, color = NULL, size = NULL, adj = NULL, alph
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4338,7 +5152,7 @@ plot_points <- function(x, y, symbol = NULL, color = NULL, border = NULL, lwd = 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4372,7 +5186,7 @@ plot_rects <- function(x1, y1, x2, y2, color = NULL, border = NULL, lwd = NULL, 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4403,7 +5217,7 @@ plot_segments <- function(x1, y1, x2, y2, color = NULL, lwd = NULL, alpha = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4438,7 +5252,7 @@ plot_setBorderless <- function(marginLeft = NULL, marginTop = NULL, marginRight 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4466,7 +5280,7 @@ plot_text <- function(x, y, labels, color = NULL, size = NULL, adj = NULL, alpha
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -4507,7 +5321,7 @@ plot_write <- function(filePath) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4516,6 +5330,37 @@ plot_write <- function(filePath) {
 #' 
 createPlot <- function(title, xrange = NULL, yrange = NULL, xlab = NULL, ylab = NULL, width = NULL, height = NULL, horizontalGrid = NULL, verticalGrid = NULL, fullBox = NULL, axisLabelSize = NULL, tickLabelSize = NULL) {
   SG$createPlot(title, xrange = NULL, yrange = NULL, xlab = NULL, ylab = NULL, width = NULL, height = NULL, horizontalGrid = NULL, verticalGrid = NULL, fullBox = NULL, axisLabelSize = NULL, tickLabelSize = NULL)
+}
+
+#' SLiM method defaultPalette
+#' 
+#' \strong{SLiMgui method:} Documentation for SLiM function \code{defaultPalette}, which is a method of the SLiM class \code{\link{SLiMgui}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param name An object of type string (singleton).
+#' 
+#' @aliases SLiMgui$defaultPalette SG$defaultPalette
+#' @family SLiMgui
+#' @return \strong{SLiMgui method:} An object of type null or Palette object. Return will be of length 1 (a singleton)
+#' @details \strong{SLiMgui method:} Returns SLiMgui's default palette with name name. At present, supported names are "fitness", "fitnessEffect", "multiplicativePhenotype", "multiplicativeEffect", "additivePhenotype", "additiveEffect", "logisticPhenotype", and "logisticEffect". If the palette cannot be found (because name is not a recognized default palette name), NULL is returned.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+defaultPalette <- function(name) {
+  SG$defaultPalette(name)
 }
 
 #' SLiM method logFileData
@@ -4539,7 +5384,7 @@ createPlot <- function(title, xrange = NULL, yrange = NULL, xlab = NULL, ylab = 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4570,7 +5415,7 @@ logFileData <- function(logFile, column) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4601,7 +5446,7 @@ openDocument <- function(filePath) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4632,7 +5477,7 @@ pauseExecution <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4665,7 +5510,7 @@ plotWithTitle <- function(title) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4697,7 +5542,7 @@ add <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4717,27 +5562,26 @@ blend <- function(x, xFraction) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
-#' @param valueRange An object of type null or integer or float.
-#' @param colors An object of type null or string.
+#' @param ... An object of type object.
 #' 
 #' @aliases SpatialMap$changeColors SM$changeColors
 #' @family SpatialMap
 #' @return \strong{SpatialMap method:} An object of type void. 
-#' @details \strong{SpatialMap method:} Changes the color scheme for the target spatial map. The meaning of valueRange and colors are identical to their meaning in defineSpatialMap(), but are also described here. The valueRange and colors parameters travel together; either both are NULL, or both are specified. They control how map values will be transformed into colors, by SLiMgui and by the mapColor() method. The valueRange parameter establishes the color-mapped range of spatial map values, as a vector of length two specifying a minimum and maximum; this does not need to match the actual range of values in the map. The colors parameter then establishes the corresponding colors for values within the interval defined by valueRange: values less than or equal to valueRange[0] will map to colors[0], values greater than or equal to valueRange[1] will map to the last colors value, and intermediate values will shade continuously through the specified vector of colors, with interpolation between adjacent colors to produce a continuous spectrum. This is much simpler than it sounds in this description; see the recipes for an illustration of its use. If valueRange and colors are both NULL, a default grayscale color scheme will be used in SLiMgui, but an error will result if mapColor() is called.
+#' @details \strong{SpatialMap method:} variant 1 (a range and colors): [Nif valueRange = NULL], [Ns colors = NULL] variant 2 (Palette object): [No<Palette>$ palette = NULL] Changes the palette used to color the target spatial map. This method supports two call variants, described below. First of all, for either variant one can pass NULL for the ellipsis parameters, or simply omit them (since their default values are NULL). Doing this removes any palette currently configured for the spatial map, reverting to the default grayscale ramp as described further in the documentation for defineSpatialMap(). Assuming that non-NULL values are passed for the ellipsis parameters, then: The first variant takes valueRange and colors parameters that are used to specify the palette. The valueRange parameter must be of length 2, providing the start and end values spanned by the palette; as such, valueRange[0] must be less than valueRange[1]. The colors parameter must be of length 1 or greater, and must be composed of color strings. The palette will be constructed with the first color of colors used for a palette node at valueRange[0], the last color of colors used for a palette node at valueRange[1], and the remaining colors, if any, used for nodes equally spaced between those two endpoints, in the order in which the colors were specified. A transition of "linear" and a blend of "rgb" will be used. This variant is provided for backward compatibility with versions of SLiM prior to the introduction of the Palette class. The second variant simply takes a palette parameter that provides the Palette object for the spatial map to use. The Eidos manual's documentation for the Palette class provides background information on how palettes work, how to create a new Palette object, and so forth. Similarly, the Eidos manual's section on "Colors in Eidos" discusses color strings and related topics.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-changeColors <- function(valueRange = NULL, colors = NULL) {
-  SM$changeColors(valueRange = NULL, colors = NULL)
+changeColors <- function(...) {
+  SM$changeColors(...)
 }
 
 #' SLiM method changeValues
@@ -4754,13 +5598,13 @@ changeColors <- function(valueRange = NULL, colors = NULL) {
 #' @aliases SpatialMap$changeValues SM$changeValues
 #' @family SpatialMap
 #' @return \strong{SpatialMap method:} An object of type void. 
-#' @details \strong{SpatialMap method:} Changes the grid values used for the target spatial map. The parameter x should be either a SpatialMap object from which values are taken directly, or a vector, matrix, or array of numeric values as described in the documentation for defineSpatialMap(). Other characteristics of the spatial map, such as its color mapping (if defined), its spatial bounds, and its spatiality, will remain unchanged. The grid resolution of the spatial map is allowed to change with this method. This method is useful for changing the values of a spatial map over time, such as to implement changes to the landscape's characteristics due to seasonality, climate change, processes such as fire or urbanization, and so forth. As with the original map values provided to defineSpatialMap(), it is often useful to read map values from a PNG image file using the Eidos class Image.
+#' @details \strong{SpatialMap method:} Changes the grid values used for the target spatial map. The parameter x should be either a SpatialMap object from which values are taken directly, or a vector, matrix, or array of numeric values as described in the documentation for defineSpatialMap(). Other characteristics of the spatial map, such as its palette (if defined), its spatial bounds, and its spatiality, will remain unchanged. The grid resolution of the spatial map is allowed to change with this method. This method is useful for changing the values of a spatial map over time, such as to implement changes to the landscape's characteristics due to seasonality, climate change, processes such as fire or urbanization, and so forth. As with the original map values provided to defineSpatialMap(), it is often useful to read map values from a PNG image file using the Eidos class Image.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4791,7 +5635,7 @@ changeValues <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4822,7 +5666,7 @@ divide <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4853,7 +5697,7 @@ exp <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4885,7 +5729,7 @@ gridValues <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4910,13 +5754,13 @@ interpolate <- function(factor, method = NULL) {
 #' @aliases SpatialMap$mapColor SM$mapColor
 #' @family SpatialMap
 #' @return \strong{SpatialMap method:} An object of type string. 
-#' @details \strong{SpatialMap method:} Uses the spatial map's color-translation machinery (as defined by the valueRange and colors parameters to defineSpatialMap()) to translate each element of value into a corresponding color string. If the spatial map does not have color-translation capabilities, an error will result. See the documentation for defineSpatialMap() for information regarding the details of color translation. See the Eidos manual for further information on color strings.
+#' @details \strong{SpatialMap method:} Uses the spatial map's palette to translate each element of value into a corresponding color string. If the spatial map does not have a palette configured (and is thus using the default grayscale ramp), an error will result. See the documentation for defineSpatialMap() and the Palette class for information regarding the details of this color translation. See the Eidos manual for further information on color strings.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4944,13 +5788,13 @@ mapColor <- function(value) {
 #' @aliases SpatialMap$mapImage SM$mapImage
 #' @family SpatialMap
 #' @return \strong{SpatialMap method:} An object of type Image object. Return will be of length 1 (a singleton)
-#' @details \strong{SpatialMap method:} Returns an Image object sampled from the spatial map. The image will be width pixels wide and height pixels tall; the intrinsic size of the spatial map itself will be used if one of these parameters is NULL. The image will be oriented in the same way as it is displayed in SLiMgui (which conceptually entails a transformation from matrix coordinates, which store values by column, to standard image coordinates, which store values by row; see the Eidos manual's documentation of Image for details). This method may only be called for 2D spatial maps at present. The sampling of the spatial map can be done in one of two ways, as controlled by the centers parameter. If centers is T, a (width+1) x (height+1) grid of lines that delineates width x height rectangular pixels will be overlaid on top of the spatial map, and values will be sampled from the spatial map at the center of each of these pixels. If centers is F (the default), a width x height grid of lines will be overlaid on top of the spatial map, and values will be sampled from the spatial map at the vertices of the grid. If interpolation is not enabled for the spatial map, these two options will both recover the original matrix of values used to define the spatial map (assuming, here and below, that width and height are NULL). If interpolation is enabled for the spatial map, however, centers == F will recover the original values, but will not capture the "typical" value of each pixel in the image; centers == T, on the other hand, will not recover the original values, but will capture the "typical" value of each pixel in the image (i.e., the value at the center of each pixel, as produced by interpolation). If color is T (the default), the valueRange and colors parameters supplied to defineSpatialMap() will be used to translate map values to RGB color values as described in the documentation of that method, providing the same appearance as in SLiMgui; of course those parameters must have been supplied, otherwise an error will result. If color is F, on the other hand, a grayscale image will be produced that directly reflects the map values without color translation. In this case, this method needs to translate map values, which can have any float value, into grayscale pixel values that are integers in [0, 255]. To do so, the map values are multiplied by 255.0, clamped to [0.0, 255.0], and then rounded to the nearest integer. This translation scheme essentially assumes that map values are in [0, 1]; for spatial maps that were defined using the floatK channel of a grayscale PNG image, this should recover the original image's pixel values. (If a different translation scheme is desired, color=T with the desired valueRange and colors should be used.)
+#' @details \strong{SpatialMap method:} Returns an Image object sampled from the spatial map. The image will be width pixels wide and height pixels tall; the intrinsic size of the spatial map itself will be used if one of these parameters is NULL. The image will be oriented in the same way as it is displayed in SLiMgui (which conceptually entails a transformation from matrix coordinates, which store values by column, to standard image coordinates, which store values by row; see the Eidos manual's documentation of Image for details). This method may only be called for 2D spatial maps at present. The sampling of the spatial map can be done in one of two ways, as controlled by the centers parameter. If centers is T, a (width+1) x (height+1) grid of lines that delineates width x height rectangular pixels will be overlaid on top of the spatial map, and values will be sampled from the spatial map at the center of each of these pixels. If centers is F (the default), a width x height grid of lines will be overlaid on top of the spatial map, and values will be sampled from the spatial map at the vertices of the grid. If interpolation is not enabled for the spatial map, these two options will both recover the original matrix of values used to define the spatial map (assuming, here and below, that width and height are NULL). If interpolation is enabled for the spatial map, however, centers == F will recover the original values, but will not capture the "typical" value of each pixel in the image; centers == T, on the other hand, will not recover the original values, but will capture the "typical" value of each pixel in the image (i.e., the value at the center of each pixel, as produced by interpolation). If color is T (the default), the spatial map's palette will be used to translate map values to RGB color values in the same way as the mapColor() method, providing the same appearance as in SLiMgui; if no palette has been specified, an error will result. If color is F, on the other hand, a grayscale image will be produced that directly reflects the map values without color translation. In this case, this method needs to translate map values, which can have any float value, into grayscale pixel values that are integers in [0, 255]. To do so, the map values are multiplied by 255.0, clamped to [0.0, 255.0], and then rounded to the nearest integer. This translation scheme essentially assumes that map values are in [0, 1]; for spatial maps that were defined using the floatK channel of a grayscale PNG image, this should recover the original image's pixel values. (If a different translation scheme is desired, color=T should be used with a palette for the spatial map.)
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -4981,7 +5825,7 @@ mapImage <- function(width = NULL, height = NULL, centers = NULL, color = NULL) 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5012,7 +5856,7 @@ mapValue <- function(point) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5043,7 +5887,7 @@ multiply <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5074,7 +5918,7 @@ power <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5106,7 +5950,7 @@ range <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5140,7 +5984,7 @@ rescale <- function(min = NULL, max = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5174,7 +6018,7 @@ sampleImprovedNearbyPoint <- function(point, maxDistance, functionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5207,7 +6051,7 @@ sampleNearbyPoint <- function(point, maxDistance, functionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5238,7 +6082,7 @@ smooth <- function(maxDistance, functionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5274,7 +6118,7 @@ subtract <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5309,7 +6153,7 @@ addPatternForClone <- function(chromosome, pattern, parent, sex = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5342,7 +6186,7 @@ addPatternForCross <- function(chromosome, pattern, parent1, parent2, sex = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5382,7 +6226,7 @@ addPatternForNull <- function(chromosome, pattern, sex = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5416,7 +6260,7 @@ addPatternForRecombinant <- function(chromosome, pattern, strand1, strand2, brea
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5450,7 +6294,7 @@ addSubpop <- function(subpopID, size, sexRatio = NULL, haploid = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5481,7 +6325,7 @@ addSubpopSplit <- function(subpopID, size, sourceSubpop, sexRatio = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5512,7 +6356,7 @@ chromosomesOfType <- function(type) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5543,7 +6387,7 @@ chromosomesWithIDs <- function(ids) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5574,7 +6418,7 @@ chromosomesWithSymbols <- function(symbols) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5583,6 +6427,39 @@ chromosomesWithSymbols <- function(symbols) {
 #' 
 countOfMutationsOfType <- function(mutType) {
   Sp$countOfMutationsOfType(mutType)
+}
+
+#' SLiM method demandPhenotype
+#' 
+#' \strong{Species method:} Documentation for SLiM function \code{demandPhenotype}, which is a method of the SLiM class \code{\link{Species}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param subpops An object of type null or integer or Subpopulation object.
+#' @param trait An object of type null or integer or string or Trait object.
+#' @param forceRecalc An object of type logical (singleton).
+#' 
+#' @aliases Species$demandPhenotype Sp$demandPhenotype
+#' @family Species
+#' @return \strong{Species method:} An object of type void. 
+#' @details \strong{Species method:} Expresses "demand" for the phenotypes (trait values) of the trait(s) specified by trait, for all individuals in the subpopulations specified by subpops. Subpopulations may be supplied either as integer IDs, or as Subpopulation objects; NULL represents all of the subpopulations in the species. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. This triggers the recalculation of those trait values in those subpopulations, as needed. More specifically, if forceRecalc is F (the default), the specified trait values will only be recalculated if their current value is NAN; if they have any other value, they are considered to already be calculated, and will not be recalculated. If forceRecalc is T, the specified trait values will be recalculated regardless of their current value, which can be useful if they are known to be out of date. No value is returned by demandPhenotype(), since assembling that return value would require additional work that would sometimes be wasted; instead, if you want to obtain the new trait values you should fetch them separately afterwards. This method entails significant per-call overhead, so it is much better to call it once for a whole set of traits than to call it separately for each trait in that set. Similarly, it is much better to call it for all subpopulations than to call it separately for each subpopulation. The more work you give this method to do in a single call, the more it will be able to share work and optimize the calculation process. Note that the Individual method demandPhenotypeForIndividuals() allows demand to be expressed for traits in a specific set of individuals, but is significantly less efficient than this method. Note that the fitness recalculation tick cycle stage intrinsically expresses demand for all traits that have a direct effect on fitness, so demandPhenotype() does not usually need to be called explicitly; it is useful primarily for expressing demand for traits that are not directly connected to fitness, but are used in some other way.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+demandPhenotype <- function(subpops, trait = NULL, forceRecalc = NULL) {
+  Sp$demandPhenotype(subpops, trait = NULL, forceRecalc = NULL)
 }
 
 #' SLiM method individualsWithPedigreeIDs
@@ -5606,7 +6483,7 @@ countOfMutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5637,7 +6514,7 @@ individualsWithPedigreeIDs <- function(pedigreeIDs, subpops = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5669,7 +6546,7 @@ killIndividuals <- function(individuals) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5701,7 +6578,7 @@ mutationCounts <- function(subpops, mutations = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5732,7 +6609,7 @@ mutationFrequencies <- function(subpops, mutations = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5765,7 +6642,7 @@ mutationsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5798,13 +6675,13 @@ outputFixedMutations <- function(filePath = NULL, append = NULL, objectTags = NU
 #' @aliases Species$outputFull Sp$outputFull
 #' @family Species
 #' @return \strong{Species method:} An object of type void. 
-#' @details \strong{Species method:} Output the state of the entire population. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. When writing to a file, a logical flag, binary, may be supplied as well. If binary is T, the population state will be written as a binary file instead of a text file (binary data cannot be written to the standard output stream). The binary file is usually smaller, and in any case will be read much faster than the corresponding text file would be read. Binary files are not guaranteed to be portable between platforms; in other words, a binary file written on one machine may not be readable on a different machine (but in practice it usually will be, unless the platforms being used are fairly unusual). If binary is F (the default), a text file will be written. Beginning with SLiM 2.3, the spatialPositions parameter may be used to control the output of the spatial positions of individuals in species for which continuous space has been enabled using the dimensionality option of initializeSLiMOptions(). If spatialPositions is F, the output will not contain spatial positions, and will be identical to the output generated by SLiM 2.1 and later. If spatialPositions is T, spatial position information will be output if it is available. If the species does not have continuous space enabled, the spatialPositions parameter will be ignored. Positional information may be output for all output destinations - the Eidos output stream, a text file, or a binary file. Beginning with SLiM 3.0, the ages parameter may be used to control the output of the ages of individuals in nonWF simulations. If ages is F, the output will not contain ages, preserving backward compatibility with the output format of SLiM 2.1 and later. If ages is T, ages will be output for nonWF models. In WF simulations, the ages parameter will be ignored. Beginning with SLiM 3.3, the ancestralNucleotides parameter may be used to control the output of the ancestral nucleotide sequence in nucleotide-based models. If ancestralNucleotides is F, the output will not contain ancestral nucleotide information, and so the ancestral sequence will not be restored correctly if the saved file is loaded with readPopulationFile(). This option is provided because the ancestral sequence may be quite large, for models with a long chromosome (e.g., 1 GB if the chromosome is 109 bases long, when saved in text format, or 0.25 GB when saved in binary format). If the model is not nucleotide-based (as enabled with the nucleotideBased parameter to initializeSLiMOptions()), the ancestralNucleotides parameter will be ignored. Note that in nucleotide-based models the output format will always include the nucleotides associated with any nucleotide-based mutations; the ancestralNucleotides flag governs only the ancestral sequence. Beginning with SLiM 3.5, the pedigreeIDs parameter may be used to request that pedigree IDs be written out (and read in by readFromPopulationFile(), subsequently). This option is turned off (F) by default, for brevity. This option may only be used if SLiM's optional pedigree tracking has been enabled with initializeSLiMOptions(keepPedigrees=T). Beginning with SLiM 5.0, the objectTags parameter may be used to request that tag values for objects be written out. This option is turned off (F) by default, for brevity; if it turned on (T), the values of all tags for all objects of supported classes (Chromosome, Subpopulation, Individual, Haplosome, Mutation, Substitution) will be written. For individuals, the tag, tagF, tagL0, tagL1, tagL2, tagL3, and tagL4 properties will be written; for chromosomes, subpopulations, haplosomes, and mutations, the tag property will be written. The saved tag information can be read in by readFromPopulationFile(), but only if the output is in binary format (binary=T). Note that if there is other state that you wish you persist, such as tags on objects of other classes, values attached to objects with setValue(), and so forth, you should persist that state in separate files using calls such as writeFile(). Beginning with SLiM 5.0, the substitutions parameter may be used to request that information about Substitution objects in the simulation be written out. This option is turned off (F) by default, for brevity. The saved substitution information can be read in by readFromPopulationFile(), but only if the output is in binary format (binary=T). Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick.
+#' @details \strong{Species method:} Output the state of the entire population. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. When writing to a file, a logical flag, binary, may be supplied as well. If binary is T, the population state will be written as a binary file instead of a text file (binary data cannot be written to the standard output stream). The binary file is usually smaller, and in any case will be read much faster than the corresponding text file would be read. Binary files are not guaranteed to be portable between platforms; in other words, a binary file written on one machine may not be readable on a different machine (but in practice it usually will be, unless the platforms being used are fairly unusual). If binary is F (the default), a text file will be written. Beginning with SLiM 2.3, the spatialPositions parameter may be used to control the output of the spatial positions of individuals in species for which continuous space has been enabled using the dimensionality option of initializeSLiMOptions(). If spatialPositions is F, the output will not contain spatial positions, and will be identical to the output generated by SLiM 2.1 and later. If spatialPositions is T, spatial position information will be output if it is available. If the species does not have continuous space enabled, the spatialPositions parameter will be ignored. Positional information may be output for all output destinations - the Eidos output stream, a text file, or a binary file. Beginning with SLiM 3.0, the ages parameter may be used to control the output of the ages of individuals in nonWF simulations. If ages is F, the output will not contain ages, preserving backward compatibility with the output format of SLiM 2.1 and later. If ages is T, ages will be output for nonWF models. In WF simulations, the ages parameter will be ignored. Beginning with SLiM 3.3, the ancestralNucleotides parameter may be used to control the output of the ancestral nucleotide sequence in nucleotide-based models. If ancestralNucleotides is F, the output will not contain ancestral nucleotide information, and so the ancestral sequence will not be restored correctly if the saved file is loaded with readPopulationFile(). This option is provided because the ancestral sequence may be quite large, for models with a long chromosome (e.g., 1 GB if the chromosome is 109 bases long, when saved in text format, or 0.25 GB when saved in binary format). If the model is not nucleotide-based (as enabled with the nucleotideBased parameter to initializeSLiMOptions()), the ancestralNucleotides parameter will be ignored. Note that in nucleotide-based models the output format will always include the nucleotides associated with any nucleotide-based mutations; the ancestralNucleotides flag governs only the ancestral sequence. Beginning with SLiM 3.5, the pedigreeIDs parameter may be used to request that pedigree IDs be written out (and read in by readFromPopulationFile(), subsequently). This option is turned off (F) by default, for brevity. This option may only be used if SLiM's optional pedigree tracking has been enabled with initializeSLiMOptions(keepPedigrees=T). Beginning with SLiM 5.0, the objectTags parameter may be used to request that tag values for objects be written out. This option is turned off (F) by default, for brevity; if it turned on (T), the values of all tags for all objects of supported classes (Chromosome, Subpopulation, Individual, Haplosome, Mutation, Substitution, and beginning in SLiM 6.0, Trait and Species) will be written. For individuals, the tag, tagF, tagL0, tagL1, tagL2, tagL3, and tagL4 properties will be written; for chromosomes, subpopulations, haplosomes, mutations, and species, the tag property will be written. The saved tag information can be read in by readFromPopulationFile(), but only if the output is in binary format (binary=T). Note that if there is other state that you wish you persist, such as tags on objects of other classes, values attached to objects with setValue(), the values of global variables, and so forth, you should persist that state in separate files using calls such as writeFile(). Beginning with SLiM 5.0, the substitutions parameter may be used to request that information about Substitution objects in the simulation be written out. This option is turned off (F) by default, for brevity. The saved substitution information can be read in by readFromPopulationFile(), but only if the output is in binary format (binary=T). Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick. However, if the output will be read in by readFromPopulationFile() other timing considerations apply, as noted in the documentation for that method.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5838,7 +6715,7 @@ outputFull <- function(filePath = NULL, binary = NULL, append = NULL, spatialPos
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5864,13 +6741,13 @@ outputMutations <- function(mutations, filePath = NULL, append = NULL, objectTag
 #' @aliases Species$readFromPopulationFile Sp$readFromPopulationFile
 #' @family Species
 #' @return \strong{Species method:} An object of type integer. Return will be of length 1 (a singleton)
-#' @details \strong{Species method:} Read from a population file, whether in text or binary format as previously specified to outputFull(), and return the tick counter value represented by the file's contents (i.e., the tick at which the file was generated). Although this is most commonly used to set up initial populations (often in an Eidos event set to run in tick 1, immediately after simulation initialization), it may be called in any early() or late() event; the current state of all populations in the target species will be wiped and replaced by the state in the file at filePath. All Eidos variables that are of type object and have element class Subpopulation, Haplosome, Mutation, Individual, or Substitution will be removed as a side effect of this method if they contain any element that belongs to the target species, because those objects will no longer exist in the SLiM simulation; if you want to preserve any of that state, you should output it or save it to a file prior to this call. New symbols (p1, p2, etc.) will be defined to refer to the new Subpopulation objects loaded from the file. Note that fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so). In SLiM 2.3 and later when using the WF model, calling readFromPopulationFile() from any context other than a late() event causes a warning; calling from a late() event is almost always correct in WF models, so that fitness values can be automatically recalculated by SLiM at the usual time in the tick cycle without the need to force their recalculation (see comments on recalculateFitness()). In SLiM 3.0 when using the nonWF model, calling readFromPopulationFile() from any context other than an early() event causes a warning; calling from an early() event is almost always correct in nonWF models, so that fitness values can be automatically recalculated by SLiM at the usual time in the tick cycle without the need to force their recalculation (see comments on recalculateFitness()). This method changes the tick and cycle counters to the tick and cycle read from the file. If you do not want these counters to be changed, you can change them back after reading, by setting community.tick and sim.cycle to whatever values you wish. Note that restoring a saved past state and running forward again will not yield the same simulation results, because the random number generator's state will not be the same; if you wish to ensure reproducibility from a given time point, setSeed() can be used to establish a new seed value. Any changes made to the structure of the species (mutation types, genomic element types, etc.) will not be wiped and re-established by readFromPopulationFile(); this method loads only the population's state, not the species configuration, so care should be taken to ensure that the species structure meshes coherently with the loaded data. Indeed, state such as the selfing and cloning rates of subpopulations, and values set onto objects with setValue(), will also be lost, since it is not saved out by outputFull(). Only information saved by outputFull() will be restored; all other state associated with the mutations, haplosomes, individuals, and subpopulations in the simulation will be lost, and should be re-established by the model if it is still needed. Note that some state is saved by outputFull() only optionally, such as the tag values of individuals; if a given option is enabled and the corresponding information is saved, then that information will be restored, otherwise it will not be. As of SLiM 2.3, this method will read and restore the spatial positions of individuals if that information is present in the output file and the species has enabled continuous space. If spatial positions are present in the output file but the species has not enabled continuous space (or the number of spatial dimensions does not match), an error will result. If the species has enabled continuous space but spatial positions are not present in the output file, the spatial positions of the individuals read will be undefined, but an error is not raised. As of SLiM 3.0, this method will read and restore the ages of individuals if that information is present in the output file and the simulation is based upon the nonWF model. If ages are present but the simulation uses a WF model, an error will result; the WF model does not use age information. If ages are not present but the simulation uses a nonWF model, an error will also result; the nonWF model requires age information. As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mutations, and will restore the ancestral nucleotide sequence, if that information is present in the output file. Loading an output file that contains nucleotide information in a non-nucleotide-based model, and vice versa, will produce an error. As of SLiM 3.5, this method will read and restore the pedigree IDs of individuals and haplosomes if that information is present in the output file (as requested with outputFull(pedigreeIDs=T)) and if SLiM's optional pedigree tracking has been enabled with initializeSLiMOptions(keepPedigrees=T). As of SLiM 5.0, this method will read and restore tag values for objects of supported classes (Chromosome, Subpopulation, Individual, Haplosome, Mutation, Substitution) if they were saved by outputFull() with its objectTags=T option. This facility is only available when reading binary output from outputFull(), as chosen by its binary=T option; otherwise, an error will result. As of SLiM 5.0, this method will read and restore substitutions if they were saved by outputFull() with its substitutions=T option. This facility is only available when reading binary output from outputFull(), as chosen by its binary=T option; otherwise, an error will result. This method can also be used to read tree-sequence information, in the form of single-chromosome .trees files and multi-chromosome trees archives, as saved by treeSeqOutput() or generated by the Python pyslim package. Note that the user metadata for a tree-sequence file can be read separately with the treeSeqMetadata() function. Beginning with SLiM 4, the subpopMap parameter may be supplied to re-order the populations of the input tree sequence when it is loaded in to SLiM. This parameter must have a value that is a Dictionary; the keys of this dictionary should be SLiM population identifiers as string values (e.g., "p2"), and the values should be indexes of populations in the input tree sequence; a key/value pair of "p2", 4 would mean that the fifth population in the input (the one at zero-based index 4) should become p2 on loading into SLiM. If subpopMap is non-NULL, all populations in the tree sequence must be explicitly mapped, even if their index will not change and even if they will not be used by SLiM; the only exception is for unused slots in the population table, which can be explicitly remapped but do not have to be. For instance, suppose we have a tree sequence in which population 0 is unused, population 1 is not a SLiM population (for example, an ancestral population produced by msprime), and population 2 is a SLiM population, and we want to load this in with population 2 as p0 in SLiM. To do this, we could supply a value of Dictionary("p0", 2, "p1", 1, "p2", 0) for subpopMap, or we could leave out slot 0 since it is unused, with Dictionary("p0", 2, "p1", 1). Although this facility cannot be used to remove populations in the tree sequence, note that it may add populations that will be visible when treeSeqOutput() is called (although these will not be SLiM populations); if, in this example, we had used Dictionary("p0", 0, "p1", 1, "p5", 2) and then we wrote the result out with treeSeqOutput(), the resulting tree sequence would have six populations, although three of them would be empty and would not be used by SLiM. The use of subpopMap makes it easier to load simulation data that was generated in Python, since that typically uses an id of 0. The subpopMap parameter may not be used with file formats other than tree-sequence files, at the present time; setting up the correct subpopulation ids is typically easier when working with those other formats. Note the tskit command-line interface can be used, like python3 -m tskit populations file.trees, to find out the number of subpopulations in a tree-sequence file and their IDs. When loading a tree sequence, a crosscheck of the loaded data will be performed to ensure that the tree sequence was well-formed and was loaded correctly. When running a Release build of SLiM, however, this crosscheck will only occur the first time that readFromPopulationFile() is called to load a tree sequence; subsequent calls will not perform this crosscheck, for greater speed when running models that load saved population state many times (such as models that are conditional on fixation). If you suspect that a tree sequence file might be corrupted, or might be read incorrectly, running a Debug build of SLiM enables crosschecks after every load.
+#' @details \strong{Species method:} Read from a population file, whether in text or binary format as previously specified to outputFull(), and return the tick counter value represented by the file's contents (i.e., the tick at which the file was generated). Although this is most commonly used to set up initial subpopulations (often in an Eidos event set to run in tick 1, immediately after simulation initialization), it may be called in any early() or late() event; the current state of all populations in the target species will be wiped and replaced by the state in the file at filePath. All Eidos variables that are of type object and have element class Subpopulation, Haplosome, Mutation, Individual, or Substitution will be removed as a side effect of this method if they contain any element that belongs to the target species, because those objects will no longer exist in the SLiM simulation; if you want to preserve any of that state, you should output it or save it to a file prior to this call. New symbols (p1, p2, etc.) will be defined to refer to the new Subpopulation objects loaded from the file. Note that phenotypes and fitness values are not calculated as a side effect of this call (because the simulation will often need to evaluate interactions or modify other state prior to doing so). It is therefore a good idea to read state in a late() event in WF models, or in an early() event in nonWF models, so that fitness values can be automatically recalculated by SLiM at the usual time in the tick cycle without the need to force their recalculation. It is also a good idea to write out the state from the same tick cycle stage that it is read into, so that writing and reading happen at corresponding points in time. This method changes the tick and cycle counters to the tick and cycle read from the file. If you do not want these counters to be changed, you can change them back after reading, by setting community.tick and sim.cycle to whatever values you wish. Note that restoring a saved past state and running forward again will not yield the same simulation results, because the random number generator's state will not be the same; if you wish to ensure reproducibility from a given time point, setSeed() can be used to establish a new seed value. Any changes made to the structure of the species (mutation types, genomic element types, traits, etc.) will not be wiped and re-established by readFromPopulationFile(); this method loads only the population's state, not the species configuration, so care should be taken to ensure that the species structure meshes coherently with the loaded data. The species configuration state is not checked for such coherence with the saved state, and mismatches will likely result in incorrect behavior or even a crash. Indeed, state such as the selfing and cloning rates of subpopulations, and values set onto objects with setValue(), will also be lost, since it is not saved out by outputFull(). Only information saved by outputFull() will be restored; all other state associated with the mutations, haplosomes, individuals, and subpopulations in the simulation will be lost, and should be re-established by the model if it is still needed. Note that some state is saved by outputFull() only optionally, such as the tag values of individuals; if a given option is enabled and the corresponding information is saved, then that information will be restored, otherwise it will not be. As of SLiM 2.3, this method will read and restore the spatial positions of individuals if that information is present in the output file and the species has enabled continuous space. If spatial positions are present in the output file but the species has not enabled continuous space (or the number of spatial dimensions does not match), an error will result. If the species has enabled continuous space but spatial positions are not present in the output file, the spatial positions of the individuals read will be undefined, but an error is not raised. As of SLiM 3.0, this method will read and restore the ages of individuals if that information is present in the output file and the simulation is based upon the nonWF model. If ages are present but the simulation uses a WF model, an error will result; the WF model does not use age information. If ages are not present but the simulation uses a nonWF model, an error will also result; the nonWF model requires age information. As of SLiM 3.3, this method will restore the nucleotides of nucleotide-based mutations, and will restore the ancestral nucleotide sequence, if that information is present in the output file. Loading an output file that contains nucleotide information in a non-nucleotide-based model, and vice versa, will produce an error. As of SLiM 3.5, this method will read and restore the pedigree IDs of individuals and haplosomes if that information is present in the output file (as requested with outputFull(pedigreeIDs=T)) and if SLiM's pedigree tracking has been enabled with initializeSLiMOptions(keepPedigrees=T). As of SLiM 5.0, this method will read and restore tag values for objects of supported classes (Chromosome, Subpopulation, Individual, Haplosome, Mutation, Substitution, and beginning in SLiM 6.0, Trait and Species) if they were saved by outputFull() with its objectTags=T option. This facility is only available when reading binary output from outputFull(), as chosen by its binary=T option; otherwise, an error will result. As of SLiM 5.0, this method will read and restore substitutions if they were saved by outputFull() with its substitutions=T option. This facility is only available when reading binary output from outputFull(), as chosen by its binary=T option; otherwise, an error will result. As of SLiM 6.0, this method will read and restore the per-trait information saved by outputFull(), including: Mutation effect sizes, dominances, and hemizygous dominances; Individual offsets; and Trait baseline offsets and substitution offsets. This facility is available for both binary and text output. This method can also be used to read tree-sequence information, in the form of single-chromosome .trees files and multi-chromosome trees archives, as saved by treeSeqOutput() or generated by the Python pyslim package. Note that the user metadata for a tree-sequence file can be read separately with the treeSeqMetadata() function. Beginning with SLiM 4, the subpopMap parameter may be supplied to re-order the populations of the input tree sequence when it is loaded in to SLiM. This parameter must have a value that is a Dictionary; the keys of this dictionary should be SLiM population identifiers as string values (e.g., "p2"), and the values should be indexes of populations in the input tree sequence; a key/value pair of "p2", 4 would mean that the fifth population in the input (the one at zero-based index 4) should become p2 on loading into SLiM. If subpopMap is non-NULL, all populations in the tree sequence must be explicitly mapped, even if their index will not change and even if they will not be used by SLiM; the only exception is for unused slots in the population table, which can be explicitly remapped but do not have to be. For instance, suppose we have a tree sequence in which population 0 is unused, population 1 is not a SLiM population (for example, an ancestral population produced by msprime), and population 2 is a SLiM population, and we want to load this in with population 2 as p0 in SLiM. To do this, we could supply a value of Dictionary("p0", 2, "p1", 1, "p2", 0) for subpopMap, or we could leave out slot 0 since it is unused, with Dictionary("p0", 2, "p1", 1). Although this facility cannot be used to remove populations in the tree sequence, note that it may add populations that will be visible when treeSeqOutput() is called (although these will not be SLiM populations); if, in this example, we had used Dictionary("p0", 0, "p1", 1, "p5", 2) and then we wrote the result out with treeSeqOutput(), the resulting tree sequence would have six populations, although three of them would be empty and would not be used by SLiM. The use of subpopMap makes it easier to load simulation data that was generated in Python, since that typically uses an id of 0. The subpopMap parameter may not be used with file formats other than tree-sequence files, at the present time; setting up the correct subpopulation ids is typically easier when working with those other formats. Note the tskit command-line interface can be used, like python3 -m tskit populations file.trees, to find out the number of subpopulations in a tree-sequence file and their IDs. When loading a tree sequence, a crosscheck of the loaded data will be performed to ensure that the tree sequence was well-formed and was loaded correctly. When running a Release build of SLiM, however, this crosscheck will only occur the first time that readFromPopulationFile() is called to load a tree sequence; subsequent calls will not perform this crosscheck, for greater speed when running models that load saved population state many times (such as models that are conditional on fixation). If you suspect that a tree sequence file might be corrupted, or might be read incorrectly, running a Debug build of SLiM enables crosschecks after every load.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5891,25 +6768,26 @@ readFromPopulationFile <- function(filePath, subpopMap = NULL) {
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
 #' @param tick An object of type null or integer (singleton).
+#' @param forceRecalc An object of type logical (singleton).
 #' 
 #' @aliases Species$recalculateFitness Sp$recalculateFitness
 #' @family Species
 #' @return \strong{Species method:} An object of type void. 
-#' @details \strong{Species method:} Force an immediate recalculation of fitness values for all individuals in all subpopulations. Normally fitness values are calculated at a fixed point in each tick, and those values are cached and used until the next recalculation. If simulation parameters are changed in script in a way that affects fitness calculations, and if you wish those changes to take effect immediately rather than taking effect at the next automatic recalculation, you may call recalculateFitness() to force an immediate recalculation and recache. The optional parameter tick provides the tick for which mutationEffect() and fitnessEffect() callbacks should be selected; if it is NULL (the default), the current tick value for the simulation, community.tick, is used. If you call recalculateFitness() in an early() event in a WF model, you may wish this to be community.tick - 1 in order to utilize the mutationEffect() and fitnessEffect() callbacks for the previous tick, as if the changes that you have made to fitness-influencing parameters were already in effect at the end of the previous tick when the new generation was first created and evaluated (usually it is simpler to just make such changes in a late() event instead, however, in which case calling recalculateFitness() is probably not necessary at all since fitness values will be recalculated immediately afterwards). Regardless of the value supplied for tick here, community.tick inside callbacks will report the true tick number, so if your callbacks consult that parameter in order to create tick-specific fitness effects you will need to handle the discrepancy somehow. (Similar considerations apply for nonWF models that call recalculateFitness() in a late() event, which is also not advisable in general.) After this call, the fitness values used for all purposes in SLiM will be the newly calculated values. Calling this method will trigger the calling of any enabled and applicable mutationEffect() and fitnessEffect() callbacks, so this is quite a heavyweight operation; you should think carefully about what side effects might result (which is why fitness recalculation does not just occur automatically after changes that might affect fitness values).
+#' @details \strong{Species method:} Force an immediate recalculation of fitness values for all individuals in all subpopulations. Normally fitness values are calculated at a fixed point in each tick, and those values are cached and used until the next recalculation. If simulation parameters are changed in script in a way that affects fitness calculations, and if you wish those changes to take effect immediately rather than taking effect at the next automatic recalculation, you may call recalculateFitness() to force an immediate recalculation and recache. The optional parameter tick provides the tick for which mutationEffect() and fitnessEffect() callbacks should be selected; if it is NULL (the default), the current tick value for the simulation, community.tick, is used. If you call recalculateFitness() in an early() event in a WF model, you may wish this to be community.tick - 1 in order to utilize the mutationEffect() and fitnessEffect() callbacks for the previous tick, as if the changes that you have made to fitness-influencing parameters were already in effect at the end of the previous tick when the new generation was first created and evaluated (usually it is simpler to just make such changes in a late() event instead, however, in which case calling recalculateFitness() is probably not necessary at all since fitness values will be recalculated immediately afterwards). Regardless of the value supplied for tick here, community.tick inside callbacks will report the true tick number, so if your callbacks consult that parameter in order to create tick-specific fitness effects you will need to handle the discrepancy somehow. (Similar considerations apply for nonWF models that call recalculateFitness() in a late() event, which is also not advisable in general.) If forceRecalc is T (the default), this method will force the recalculation of all trait values upon which fitness depends. (If a trait does not have a direct effect on fitness, it will not be recalculated even when forceRecalc is T; use demandPhenotype() to force recalculation of such traits.) If forceRecalc is F, trait values will only be recalculated if they are marked as invalid - in other words, if their value is NAN. This option can improve performance by skipping redundant calculations, but can produce out-of-date fitness values if something in the model state has changed such that trait values actually do need to be recalculated even though they are not NAN. This could occur if, for example, if a mutationEffect() callback's activation state has been changed. After this call, the fitness values used for all purposes in SLiM will be the newly calculated values. Calling this method will trigger the calling of any enabled and applicable mutationEffect() and fitnessEffect() callbacks, so this is quite a heavyweight operation; you should think carefully about what side effects might result (which is why fitness recalculation does not just occur automatically after changes that might affect fitness values).
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-recalculateFitness <- function(tick = NULL) {
-  Sp$recalculateFitness(tick = NULL)
+recalculateFitness <- function(tick = NULL, forceRecalc = NULL) {
+  Sp$recalculateFitness(tick = NULL, forceRecalc = NULL)
 }
 
 #' SLiM method registerFitnessEffectCallback
@@ -5936,7 +6814,7 @@ recalculateFitness <- function(tick = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -5971,7 +6849,7 @@ registerFitnessEffectCallback <- function(id, source, subpop = NULL, start = NUL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6006,7 +6884,7 @@ registerMateChoiceCallback <- function(id, source, subpop = NULL, start = NULL, 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6042,7 +6920,7 @@ registerModifyChildCallback <- function(id, source, subpop = NULL, start = NULL,
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6068,25 +6946,26 @@ registerMutationCallback <- function(id, source, mutType = NULL, subpop = NULL, 
 #' @param subpop An object of type null or integer or Subpopulation object (singleton).
 #' @param start An object of type null or integer (singleton).
 #' @param end An object of type null or integer (singleton).
+#' @param trait An object of type null or integer or string or Trait object (singleton).
 #' 
 #' @aliases Species$registerMutationEffectCallback Sp$registerMutationEffectCallback
 #' @family Species
 #' @return \strong{Species method:} An object of type SLiMEidosBlock object. Return will be of length 1 (a singleton)
-#' @details \strong{Species method:} Register a block of Eidos source code, represented as the string singleton source, as an Eidos mutationEffect() callback in the current simulation (specific to the target species), with a required mutation type mutType (which may be an integer mutation type identifier), optional subpopulation subpop (which may also be an integer identifier, or NULL, the default, to indicate all subpopulations), and optional start and end ticks all limiting its applicability. The script block will be given identifier id (specified as an integer, or as a string symbolic name such as "s5"); this may be NULL if there is no need to be able to refer to the block later. The registered callback is added to the end of the list of registered SLiMEidosBlock objects, and is active immediately; it may be eligible to execute in the current tick. The new SLiMEidosBlock will be defined as a global variable immediately by this method, and will also be returned by this method.
+#' @details \strong{Species method:} Register a block of Eidos source code, represented as the string singleton source, as an Eidos mutationEffect() callback in the current simulation (specific to the target species), with a required mutation type mutType (which may be an integer mutation type identifier), optional subpopulation subpop (which may also be an integer identifier, or NULL, the default, to indicate all subpopulations), optional start and end ticks, and optional trait identifier trait (which may be an integer trait index, a string trait name, a Trait object, or NULL if the species has only one defined trait anyway), all limiting its applicability. The script block will be given identifier id (specified as an integer, or as a string symbolic name such as "s5"); this may be NULL if there is no need to be able to refer to the block later. The registered callback is added to the end of the list of registered SLiMEidosBlock objects, and is active immediately; it may be eligible to execute in the current tick. The new SLiMEidosBlock will be defined as a global variable immediately by this method, and will also be returned by this method.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-registerMutationEffectCallback <- function(id, source, mutType, subpop = NULL, start = NULL, end = NULL) {
-  Sp$registerMutationEffectCallback(id, source, mutType, subpop = NULL, start = NULL, end = NULL)
+registerMutationEffectCallback <- function(id, source, mutType, subpop = NULL, start = NULL, end = NULL, trait = NULL) {
+  Sp$registerMutationEffectCallback(id, source, mutType, subpop = NULL, start = NULL, end = NULL, trait = NULL)
 }
 
 #' SLiM method registerRecombinationCallback
@@ -6114,7 +6993,7 @@ registerMutationEffectCallback <- function(id, source, mutType, subpop = NULL, s
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6150,7 +7029,7 @@ registerRecombinationCallback <- function(id, source, subpop = NULL, chromosome 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6185,7 +7064,7 @@ registerReproductionCallback <- function(id, source, subpop = NULL, sex = NULL, 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6216,7 +7095,7 @@ registerSurvivalCallback <- function(id, source, subpop = NULL, start = NULL, en
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6247,7 +7126,7 @@ simulationFinished <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6284,7 +7163,7 @@ skipTick <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6315,7 +7194,7 @@ subsetMutations <- function(exclude = NULL, mutType = NULL, position = NULL, nuc
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6324,6 +7203,68 @@ subsetMutations <- function(exclude = NULL, mutType = NULL, position = NULL, nuc
 #' 
 substitutionsOfType <- function(mutType) {
   Sp$substitutionsOfType(mutType)
+}
+
+#' SLiM method traitsWithIndices
+#' 
+#' \strong{Species method:} Documentation for SLiM function \code{traitsWithIndices}, which is a method of the SLiM class \code{\link{Species}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param indices An object of type integer.
+#' 
+#' @aliases Species$traitsWithIndices Sp$traitsWithIndices
+#' @family Species
+#' @return \strong{Species method:} An object of type Trait object. 
+#' @details \strong{Species method:} Returns a vector of Trait objects corresponding to the trait indices supplied in indices, in the same order. If any index in indices does not correspond to a trait in the target species, an error will be raised. See also traitsWithNames(), and the traits and <trait-name> properties.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+traitsWithIndices <- function(indices) {
+  Sp$traitsWithIndices(indices)
+}
+
+#' SLiM method traitsWithNames
+#' 
+#' \strong{Species method:} Documentation for SLiM function \code{traitsWithNames}, which is a method of the SLiM class \code{\link{Species}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param names An object of type string.
+#' 
+#' @aliases Species$traitsWithNames Sp$traitsWithNames
+#' @family Species
+#' @return \strong{Species method:} An object of type Trait object. 
+#' @details \strong{Species method:} Returns a vector of Trait objects corresponding to the trait names supplied in names, in the same order. If any name in names does not correspond to a trait in the target species, an error will be raised. See also traitsWithIndices(), and the traits and <trait-name> properties.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+traitsWithNames <- function(names) {
+  Sp$traitsWithNames(names)
 }
 
 #' SLiM method treeSeqCoalesced
@@ -6346,7 +7287,7 @@ substitutionsOfType <- function(mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6381,7 +7322,7 @@ treeSeqCoalesced <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6413,7 +7354,7 @@ treeSeqOutput <- function(path, simplify = NULL, includeModel = NULL, metadata =
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6444,7 +7385,7 @@ treeSeqRememberIndividuals <- function(individuals, permanent = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6479,7 +7420,7 @@ treeSeqSimplify <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6514,7 +7455,7 @@ addCloned <- function(parent, count = NULL, defer = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6548,7 +7489,7 @@ addCrossed <- function(parent1, parent2, sex = NULL, count = NULL, defer = NULL)
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6585,7 +7526,7 @@ addEmpty <- function(sex = NULL, haplosome1Null = NULL, haplosome2Null = NULL, c
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6627,7 +7568,7 @@ addMultiRecombinant <- function(pattern, sex = NULL, parent1 = NULL, parent2 = N
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6660,7 +7601,7 @@ addRecombinant <- function(strand1, strand2, breaks1, strand3, strand4, breaks2,
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6691,7 +7632,7 @@ addSelfed <- function(parent, count = NULL, defer = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6711,26 +7652,26 @@ addSpatialMap <- function(map) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
-#' @param indices An object of type null or integer.
+#' @param individuals An object of type null or integer or Individual object.
 #' 
 #' @aliases Subpopulation$cachedFitness P$cachedFitness
 #' @family Subpopulation
 #' @return \strong{Subpopulation method:} An object of type float. 
-#' @details \strong{Subpopulation method:} The fitness values calculated for the individuals at the indices given are returned. If NULL is passed, fitness values for all individuals in the subpopulation are returned. The fitness values returned are cached values; mutationEffect() and fitnessEffect() callbacks are therefore not called as a side effect of this method. It is always an error to call cachedFitness() from inside a mutationEffect() or fitnessEffect() callback, since fitness values are in the middle of being set up. In WF models, it is also an error to call cachedFitness() from a late() event, because fitness values for the new offspring generation have not yet been calculated and are undefined. In nonWF models, the population may be a mixture of new and old individuals, so instead, NAN will be returned as the fitness of any new individuals whose fitness has not yet been calculated. When new subpopulations are first created with addSubpop() or addSubpopSplit(), the fitness of all of the newly created individuals is considered to be 1.0 until fitness values are recalculated.
+#' @details \strong{Subpopulation method:} The fitness values calculated for the individuals specified by individuals are returned. The individuals parameter may be an object vector of class Individual (all elements of which must belong to the target subpopulation), an integer vector of indices of individuals within the target subpopulation, or NULL (the default) to specify all individuals in the target subpopulation. The fitness values returned are cached values; mutationEffect() and fitnessEffect() callbacks are therefore not called as a side effect of this method. It is always an error to call cachedFitness() from inside a mutationEffect() or fitnessEffect() callback, since fitness values are in the middle of being set up. In WF models, it is also an error to call cachedFitness() from a late() event, because fitness values for the new offspring generation have not yet been calculated and are undefined. In nonWF models, the population may be a mixture of new and old individuals, so instead, NAN will be returned as the fitness of any new offspring whose fitness has not yet been calculated. When new subpopulations are first created with addSubpop() or addSubpopSplit(), the fitness of all of the newly created individuals is considered to be 1.0 until fitness values are recalculated. See the cachedFitness property of class Individual for another way to access the cached fitness values for individuals.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-cachedFitness <- function(indices) {
-  P$cachedFitness(indices)
+cachedFitness <- function(individuals = NULL) {
+  P$cachedFitness(individuals = NULL)
 }
 
 #' SLiM method configureDisplay
@@ -6755,7 +7696,7 @@ cachedFitness <- function(indices) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6779,27 +7720,26 @@ configureDisplay <- function(center = NULL, scale = NULL, color = NULL) {
 #' @param spatiality An object of type string (singleton).
 #' @param values An object of type numeric.
 #' @param interpolate An object of type logical (singleton).
-#' @param valueRange An object of type null or integer or float.
-#' @param colors An object of type null or string.
+#' @param ... An object of type NA.
 #' 
 #' @aliases Subpopulation$defineSpatialMap P$defineSpatialMap
 #' @family Subpopulation
 #' @return \strong{Subpopulation method:} An object of type SpatialMap object. Return will be of length 1 (a singleton)
-#' @details \strong{Subpopulation method:} Defines a spatial map for the subpopulation; see the SpatialMap documentation regarding this class. The new map is automatically added to the subpopulation; addSpatialMap() does not need to be called. (That method is for sharing the map with additional subpopulations, beyond the one for which the map was originally defined.) The new SpatialMap object is returned, and may be retained permanently using defineConstant() or defineGlobal() for convenience. The name of the map is given by name, and can be used to identify it. The map uses the spatial dimensions referenced by spatiality, which must be a subset of the dimensions defined for the simulation in initializeSLiMOptions(). Spatiality "x" is permitted for dimensionality "x"; spatiality "x", "y", or "xy" for dimensionality "xy"; and spatiality "x", "y", "z", "xy", "yz", "xz", or "xyz" for dimensionality "xyz". The spatial map is defined by a grid of values supplied in parameter values. That grid of values is aligned with the spatial bounds of the subpopulation, as described in more detail below; the spatial map is therefore coupled to those spatial bounds, and can only be used in subpopulations that match those particular spatial bounds (to avoid stretching or shrinking the map). The remaining optional parameters are described below. Note that the semantics of this method changed in SLiM 3.5; in particular, the gridSize parameter was removed, and the interpretation of the values parameter changed as described below. Existing code written prior to SLiM 3.5 will produce an error, due to the removed gridSize parameter, and must be revised carefully to obtain the same result, even if NULL had been passed for gridSize previously. Beginning in SLiM 3.5, the values parameter must be a vector/matrix/array with the number of dimensions appropriate for the declared spatiality of the map; for example, a map with spatiality "x" would require a (one-dimensional) vector, spatiality "xy" would require a (two-dimensional) matrix, and a map with spatiality of "xyz" would require a three-dimensional array. (See the Eidos manual for discussion of vectors, matrices, and arrays.) The data in values is interpreted in such a way that a two-dimensional matrix of values, with (0, 0) at upper left and values by column, is transformed into the format expected by SLiM, with (0, 0) at lower left and values by row; in other words, the two-dimensional matrix as it prints in the Eidos console will match the appearance of the two-dimensional spatial map as seen in SLiMgui. This is a change in behavior from versions prior to SLiM 3.5; it ensures that images loaded from disk with the Eidos class Image can be used directly as spatial maps, achieving the expected orientation, with no need for transposition or flipping. If the spatial map is a three-dimensional array, it is read as successive z-axis "planes", each of which is a two-dimensional matrix that is treated as described above. Moving on to the other parameters of defineSpatialMap(): if interpolate is F, values across the spatial map are not interpolated; the value at a given point is equal to the nearest value defined by the grid of values specified. If interpolate is T, values across the spatial map will be interpolated (using linear, bilinear, or trilinear interpolation as appropriate) to produce spatially continuous variation in values. In either case, the corners of the value grid are exactly aligned with the corners of the spatial boundaries of the subpopulation as specified by setSpatialBounds(), and the value grid is then stretched across the spatial extent of the subpopulation in such a manner as to produce equal spacing between the values along each dimension. The setting of interpolation only affects how values between these grid points are calculated: by nearest-neighbor, or by linear interpolation. Interpolation of spatial maps with periodic boundaries is not handled specially; to ensure that the edges of a periodic spatial map join smoothly, simply ensure that the grid values at the edges of the map are identical, since they will be coincident after periodic wrapping. Note that cubic/bicubic interpolation is generally smoother than linear/bilinear interpolation, with fewer artifacts, but it is substantially slower to calculate; use the interpolate() method of SpatialMap to precalculate an interpolated map using cubic/bucubic interpolation. The valueRange and colors parameters travel together; either both are unspecified, or both are specified. They control how map values will be transformed into colors, by SLiMgui and by the mapColor() method. The valueRange parameter establishes the color-mapped range of spatial map values, as a vector of length two specifying a minimum and maximum; this does not need to match the actual range of values in the map. The colors parameter then establishes the corresponding colors for values within the interval defined by valueRange: values less than or equal to valueRange[0] will map to colors[0], values greater than or equal to valueRange[1] will map to the last colors value, and intermediate values will shade continuously through the specified vector of colors, with interpolation between adjacent colors to produce a continuous spectrum. This is much simpler than it sounds in this description; see the recipes for an illustration of its use. Note that at present, SLiMgui will only display spatial maps of spatiality "x", "y", or "xy"; the color-mapping parameters will simply be ignored by SLiMgui for other spatiality values (even if the spatiality is a superset of these values; SLiMgui will not attempt to display an "xyz" spatial map, for example, since it has no way to choose which 2D slice through the xyz space it ought to display). The mapColor() method will return translated color strings for any spatial map, however, even if SLiMgui is unable to display the spatial map. If there are multiple spatial maps that SLiMgui is capable of displaying, it choose one for display by default, but other maps may be selected from the action menu on the individuals view (by clicking on the button with the gear icon).
+#' @details \strong{Subpopulation method:} variant 1 (a range and colors): [Nif valueRange = NULL], [Ns colors = NULL] variant 2 (Palette object): [No<Palette>$ palette = NULL] Defines a spatial map for the subpopulation; see the SpatialMap documentation regarding this class. The new map is automatically added to the subpopulation; addSpatialMap() does not need to be called. (That method is for sharing the map with additional subpopulations, beyond the one for which the map was originally defined.) The new SpatialMap object is returned, and may be retained permanently using defineConstant() or defineGlobal() for convenience. This method supports two call variants, described below. The name of the map is given by name, and can be used to identify it. The map uses the spatial dimensions referenced by spatiality, which must be a subset of the dimensions defined for the simulation in initializeSLiMOptions(). Spatiality "x" is permitted for dimensionality "x"; spatiality "x", "y", or "xy" for dimensionality "xy"; and spatiality "x", "y", "z", "xy", "yz", "xz", or "xyz" for dimensionality "xyz". The spatial map is defined by a grid of values supplied in parameter values. That grid of values is aligned with the spatial bounds of the subpopulation, as described in more detail below; the spatial map is therefore coupled to those spatial bounds, and can only be used in subpopulations that match those particular spatial bounds (to avoid stretching or shrinking the map). The remaining optional parameters are described below. Note that the semantics of this method changed in SLiM 3.5; in particular, the gridSize parameter was removed, and the interpretation of the values parameter changed as described below. Existing code written prior to SLiM 3.5 will produce an error, due to the removed gridSize parameter, and must be revised carefully to obtain the same result, even if NULL had been passed for gridSize previously. Beginning in SLiM 3.5, the values parameter must be a vector/matrix/array with the number of dimensions appropriate for the declared spatiality of the map; for example, a map with spatiality "x" would require a (one-dimensional) vector, spatiality "xy" would require a (two-dimensional) matrix, and a map with spatiality of "xyz" would require a three-dimensional array. (See the Eidos manual for discussion of vectors, matrices, and arrays.) The data in values is interpreted in such a way that a two-dimensional matrix of values, with (0, 0) at upper left and values by column, is transformed into the format expected by SLiM, with (0, 0) at lower left and values by row; in other words, the two-dimensional matrix as it prints in the Eidos console will match the appearance of the two-dimensional spatial map as seen in SLiMgui. This is a change in behavior from versions prior to SLiM 3.5; it ensures that images loaded from disk with the Eidos class Image can be used directly as spatial maps, achieving the expected orientation, with no need for transposition or flipping. If the spatial map is a three-dimensional array, it is read as successive z-axis "planes", each of which is a two-dimensional matrix that is treated as described above. Moving on to the other parameters of defineSpatialMap(): if interpolate is F, values across the spatial map are not interpolated; the value at a given point is equal to the nearest value defined by the grid of values specified. If interpolate is T, values across the spatial map will be interpolated (using linear, bilinear, or trilinear interpolation as appropriate) to produce spatially continuous variation in values. In either case, the corners of the value grid are exactly aligned with the corners of the spatial boundaries of the subpopulation as specified by setSpatialBounds(), and the value grid is then stretched across the spatial extent of the subpopulation in such a manner as to produce equal spacing between the values along each dimension. The setting of interpolation only affects how values between these grid points are calculated: by nearest-neighbor, or by linear interpolation. Interpolation of spatial maps with periodic boundaries is not handled specially; to ensure that the edges of a periodic spatial map join smoothly, simply ensure that the grid values at the edges of the map are identical, since they will be coincident after periodic wrapping. Note that cubic/bicubic interpolation is generally smoother than linear/bilinear interpolation, with fewer artifacts, but it is substantially slower to calculate; use the interpolate() method of SpatialMap to precalculate an interpolated map using cubic/bucubic interpolation. The remaining ellipsis parameters should conform to one of the two supported call variants. First of all, for either variant one can pass NULL for the ellipsis parameters, or simply omit them (since their default values are NULL). Doing this does not configure a palette for the spatial map. Instead, it will use the "default grayscale ramp": shades of gray will be used for values in the spatial map, with black representing the smallest (most negative) value in the map and white representing the largest (most positive). Note that this means that if the range of values in the map changes, the specific shade of gray used to represent a given value will also change. Being inconsistent/unreliable for modeling purposes, these shades are therefore for display purposes only, and so methods like mapColor() and mapImage() will produce an error if an attempt is made to use them. The grayscale color ramp is just a convenience for easy SLiMgui display; for more precise and controlled color mapping, you should define a palette for the spatial map. Assuming that non-NULL values are passed for the ellipsis parameters, you can define a palette in one of two ways: The first variant takes valueRange and colors parameters that are used to specify the palette. The valueRange parameter must be of length 2, providing the start and end values spanned by the palette; as such, valueRange[0] must be less than valueRange[1]. The colors parameter must be of length 1 or greater, and must be composed of color strings. The palette will be constructed with the first color of colors used for a palette node at valueRange[0], the last color of colors used for a palette node at valueRange[1], and the remaining colors, if any, used for nodes equally spaced between those two endpoints, in the order in which the colors were specified. A transition of "linear" and a blend of "rgb" will be used. This variant is provided for backward compatibility with versions of SLiM prior to the introduction of the Palette class. The second variant simply takes a palette parameter that provides the Palette object for the spatial map to use. The Eidos manual's documentation for the Palette class provides background information on how palettes work, how to create a new Palette object, and so forth. Similarly, the Eidos manual's section on "Colors in Eidos" discusses color strings and related topics. Note that at present, SLiMgui will only display spatial maps of spatiality "x", "y", or "xy"; the parameters for specifying a palette will simply be ignored by SLiMgui for other spatiality values (even if the spatiality is a superset of these values; SLiMgui will not attempt to display an "xyz" spatial map, for example, since it has no way to choose which 2D slice through the xyz space it ought to display). The mapColor() method will return translated color strings for any spatial map with a palette, however, even if SLiMgui is unable to display the spatial map. If there are multiple spatial maps that SLiMgui is capable of displaying, it chooses one for display by default, but other maps may be selected from the action menu on the individuals view (by clicking on the button with the gear icon).
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
 #' 
 #' 
 #' 
-defineSpatialMap <- function(name, spatiality, values, interpolate = NULL, valueRange = NULL, colors = NULL) {
-  P$defineSpatialMap(name, spatiality, values, interpolate = NULL, valueRange = NULL, colors = NULL)
+defineSpatialMap <- function(name, spatiality, values, interpolate = NULL, ...) {
+  P$defineSpatialMap(name, spatiality, values, interpolate = NULL, ...)
 }
 
 #' SLiM method deviatePositions
@@ -6826,7 +7766,7 @@ defineSpatialMap <- function(name, spatiality, values, interpolate = NULL, value
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6862,7 +7802,7 @@ deviatePositions <- function(individuals, boundary, maxDistance, functionType, .
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6895,7 +7835,7 @@ deviatePositionsWithMap <- function(individuals, boundary, map, maxDistance, fun
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6932,7 +7872,7 @@ haplosomesForChromosomes <- function(chromosomes = NULL, index = NULL, includeNu
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -6968,7 +7908,7 @@ outputMSSample <- function(sampleSize, replace = NULL, requestedSex = NULL, file
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7002,13 +7942,13 @@ outputSample <- function(sampleSize, replace = NULL, requestedSex = NULL, filePa
 #' @aliases Subpopulation$outputVCFSample P$outputVCFSample
 #' @family Subpopulation
 #' @return \strong{Subpopulation method:} An object of type void. 
-#' @details \strong{Subpopulation method:} Output a random sample from the subpopulation in VCF format. A sample of individuals (not haplosomes, note - unlike the outputSample() and outputMSSample() methods) of size sampleSize from the subpopulation will be output. The sample may be done either with or without replacement, as specified by replace; the default is to sample with replacement. A particular sex of individuals may be requested for the sample, for simulations in which sex is enabled, by passing "M" or "F" for requestedSex; passing "*", the default, indicates that individuals should be selected randomly, without respect to sex. If the sampling options provided by this method are not adequate, see the outputHaplosomesToVCF() method of Haplosome for a more flexible low-level option. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. The parameters outputMultiallelics, simplifyNucleotides, outputNonnucleotides, and groupAsIndividuals affect the format of the output produced. The chromosome parameter identifies the chromosome for which haplosomes of the sampled individuals should be output. The default of NULL may be used only in single-chromosome models where the choice of chromosome is unambiguous. In multi-chromosome models, chromosome must be non-NULL; it must specify the chromosome by id (integer), by symbol (string) or by the Chromosome object itself. The symbol property of the chromosome will be output in the CHROM field of call lines in the VCF output. See outputMSSample() and outputSample() for other output formats. Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick.
+#' @details \strong{Subpopulation method:} Output a random sample from the subpopulation in VCF format. A sample of individuals (not haplosomes, note - unlike the outputSample() and outputMSSample() methods) of size sampleSize from the subpopulation will be output. The sample may be done either with or without replacement, as specified by replace; the default is to sample with replacement. A particular sex of individuals may be requested for the sample, for simulations in which sex is enabled, by passing "M" or "F" for requestedSex; passing "*", the default, indicates that individuals should be selected randomly, without respect to sex. If the sampling options provided by this method are not adequate, see the outputHaplosomesToVCF() method of Haplosome for a more flexible low-level option. If the optional parameter filePath is NULL (the default), output will be sent to Eidos's output stream. Otherwise, output will be sent to the filesystem path specified by filePath, overwriting that file if append if F, or appending to the end of it if append is T. The parameters outputMultiallelics, simplifyNucleotides, outputNonnucleotides, and groupAsIndividuals affect the format of the output produced. The chromosome parameter identifies the chromosome for which haplosomes of the sampled individuals should be output. The default of NULL may be used only in single-chromosome models where the choice of chromosome is unambiguous. In multi-chromosome models, chromosome must be non-NULL; it must specify the chromosome by id (integer), by symbol (string) or by the Chromosome object itself. The name property of the chromosome will be output in the CHROM field of call lines in the VCF output. See outputMSSample() and outputSample() for other output formats. Output is generally done in a late() event, so that the output reflects the state of the simulation at the end of a tick.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7044,7 +7984,7 @@ outputVCFSample <- function(sampleSize, replace = NULL, requestedSex = NULL, out
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7075,7 +8015,7 @@ pointDeviated <- function(n, point, boundary, maxDistance, functionType, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7106,7 +8046,7 @@ pointInBounds <- function(point) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7137,7 +8077,7 @@ pointPeriodic <- function(point) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7168,7 +8108,7 @@ pointReflected <- function(point) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7199,7 +8139,7 @@ pointStopped <- function(point) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7231,7 +8171,7 @@ pointUniform <- function(n = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7262,7 +8202,7 @@ pointUniformWithMap <- function(n, map) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7293,7 +8233,7 @@ removeSpatialMap <- function(map) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7336,7 +8276,7 @@ removeSubpopulation <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7367,7 +8307,7 @@ sampleIndividuals <- function(size, replace = NULL, exclude = NULL, sex = NULL, 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7393,13 +8333,13 @@ setCloningRate <- function(rate) {
 #' @aliases Subpopulation$setMigrationRates P$setMigrationRates
 #' @family Subpopulation
 #' @return \strong{Subpopulation method:} An object of type void. 
-#' @details \strong{Subpopulation method:} Set the migration rates to this subpopulation from the subpopulations in sourceSubpops to the corresponding rates specified in rates; in other words, rates gives the expected fractions of the children in this subpopulation that will subsequently be generated from parents in the subpopulations sourceSubpops (see the SLiM manual for further details). This method will only set the migration fractions from the subpopulations given; migration rates from other subpopulations will be left unchanged (explicitly set a zero rate to turn off migration from a given subpopulation). The type of sourceSubpops may be either integer, specifying subpopulations by identifier, or object, specifying subpopulations directly.
+#' @details \strong{Subpopulation method:} Set the migration rates to this subpopulation from the subpopulations in sourceSubpops to the corresponding rates specified in rates; in other words, rates gives the expected fractions of the children in this subpopulation that will subsequently be generated from parents in the subpopulations sourceSubpops. The rates parameter may be a singleton value, in which case that rate is used for all subpopulations in sourceSubpops. This method will only set the migration fractions from the subpopulations given; migration rates from other subpopulations will be left unchanged (explicitly set a zero rate to turn off migration from a given subpopulation). The type of sourceSubpops may be either integer, specifying subpopulations by identifier, or object, specifying subpopulations directly. In general it is illegal to try to set the migration rate into a subpopulation from itself; that rate is, by definition, equal to the remainder after all migration from other subpopulations. As a special case for convenience, it is legal to set a rate of 0.0 for all subpopulations in the species, including the target subpopulation. For example, subpops.setMigrationRates(allSubpops, 0.0) will turn off all migration into the subpopulations in subpops. The given rate of 0.0 from a subpop into itself is simply ignored, for this specific case only.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7430,7 +8370,7 @@ setMigrationRates <- function(sourceSubpops, rates) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7461,7 +8401,7 @@ setSelfingRate <- function(rate) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7492,7 +8432,7 @@ setSexRatio <- function(sexRatio) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7523,7 +8463,7 @@ setSpatialBounds <- function(bounds) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7555,7 +8495,7 @@ setSubpopulationSize <- function(size) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7590,7 +8530,7 @@ spatialMapColor <- function(name, value) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7622,7 +8562,7 @@ spatialMapImage <- function(name, width = NULL, height = NULL, centers = NULL, c
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7663,7 +8603,7 @@ spatialMapValue <- function(map, point) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7694,7 +8634,7 @@ subsetIndividuals <- function(exclude = NULL, sex = NULL, tag = NULL, minAge = N
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' 
@@ -7703,6 +8643,132 @@ subsetIndividuals <- function(exclude = NULL, sex = NULL, tag = NULL, minAge = N
 #' 
 takeMigrants <- function(migrants) {
   P$takeMigrants(migrants)
+}
+
+
+
+#' SLiM method dominanceForTrait
+#' 
+#' \strong{Substitution method:} Documentation for SLiM function \code{dominanceForTrait}, which is a method of the SLiM class \code{\link{Substitution}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Substitution$dominanceForTrait S$dominanceForTrait
+#' @family Substitution
+#' @return \strong{Substitution method:} An object of type float or float or float or logical. 
+#' @details \strong{Substitution method:} Returns the substitution's dominance coefficient for the trait(s) specified by trait, carried over from the original mutation object. For all trait types this is used as the dominance coefficient h. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Dominance coefficients for a given target substitution will be returned consecutively in the order in which the traits are specified by trait. See also the dominance and <trait-value>Dominance properties. Due to internal optimizations, these values may not be exactly equal to the original values that were set.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+dominanceForTrait <- function(trait = NULL) {
+  S$dominanceForTrait(trait = NULL)
+}
+
+#' SLiM method effectSizeForTrait
+#' 
+#' \strong{Substitution method:} Documentation for SLiM function \code{effectSizeForTrait}, which is a method of the SLiM class \code{\link{Substitution}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Substitution$effectSizeForTrait S$effectSizeForTrait
+#' @family Substitution
+#' @return \strong{Substitution method:} An object of type float or float or float or logical. 
+#' @details \strong{Substitution method:} Returns the substitution's effect size for the trait(s) specified by trait, carried over from the original mutation object. For multiplicative traits, this is typically the selection coefficient s, whereas for additive and logistic traits it is typically the additive effect size a. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Effect sizes for a given target substitution will be returned consecutively in the order in which the traits are specified by trait. See also the effectSize and <trait-value>EffectSize properties. Due to internal optimizations, these values may not be exactly equal to the original values that were set.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+effectSizeForTrait <- function(trait = NULL) {
+  S$effectSizeForTrait(trait = NULL)
+}
+
+#' SLiM method hemizygousDominanceForTrait
+#' 
+#' \strong{Substitution method:} Documentation for SLiM function \code{hemizygousDominanceForTrait}, which is a method of the SLiM class \code{\link{Substitution}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Substitution$hemizygousDominanceForTrait S$hemizygousDominanceForTrait
+#' @family Substitution
+#' @return \strong{Substitution method:} An object of type float or float or float or logical. 
+#' @details \strong{Substitution method:} Returns the substitution's hemizygous dominance coefficient for the trait(s) specified by trait, carried over from the original mutation object. For all trait types this is used as the hemizygous dominance coefficient hhemi. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. Hemizygous dominance coefficients for a given target substitution will be returned consecutively in the order in which the traits are specified by trait. See also the hemizygousDominance and <trait-value>HemizygousDominance properties. Due to internal optimizations, these values may not be exactly equal to the original values that were set.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+hemizygousDominanceForTrait <- function(trait = NULL) {
+  S$hemizygousDominanceForTrait(trait = NULL)
+}
+
+#' SLiM method isIndependentDominanceForTrait
+#' 
+#' \strong{Substitution method:} Documentation for SLiM function \code{isIndependentDominanceForTrait}, which is a method of the SLiM class \code{\link{Substitution}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param trait An object of type null or integer or string or Trait object.
+#' 
+#' @aliases Substitution$isIndependentDominanceForTrait S$isIndependentDominanceForTrait
+#' @family Substitution
+#' @return \strong{Substitution method:} An object of type float or float or float or logical. 
+#' @details \strong{Substitution method:} Returns whether the substitution is configured for independent dominance for the trait(s) specified by trait. The traits can be specified as integer indices or string names of traits in the species, or directly as Trait objects; NULL represents all of the traits in the species, in the order in which they were defined. A substitution is configured for independent dominance for a trait if the original mutation inherited a default dominance of NAN for the trait from its mutation type, or if the original mutation's dominance for the trait was subsequently set to NAN with setDominanceForTrait(); see the class Trait documentation for discussion of this feature. Independent dominance flags for a given target substitution will be returned consecutively in the order in which the traits are specified by trait.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' 
+#' 
+#' 
+#' 
+isIndependentDominanceForTrait <- function(trait = NULL) {
+  S$isIndependentDominanceForTrait(trait = NULL)
 }
 
 
@@ -7729,7 +8795,7 @@ takeMigrants <- function(migrants) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7761,7 +8827,7 @@ codonsToAminoAcids <- function(codons, long = NULL, paste = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7792,7 +8858,7 @@ codonsToNucleotides <- function(codons, format = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7817,13 +8883,13 @@ mm16To256 <- function(mutationMatrix16) {
 #' @aliases SLiMBuiltin$mmJukesCantor SB$mmJukesCantor
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. 
-#' @details \strong{SLiMBuiltin method:} Returns a mutation matrix representing a Jukes-Cantor (1969) model with mutation rate alpha to each possible alternative nucleotide at a site. This 2x2 matrix is suitable for use with initializeGenomicElementType(). Note that the actual mutation rate produced by this matrix is 3*alpha.
+#' @details \strong{SLiMBuiltin method:} Returns a mutation matrix representing a Jukes-Cantor (1969) model with mutation rate alpha to each possible alternative nucleotide at a site. This 4x4 matrix is suitable for use with initializeGenomicElementType(). Note that the actual mutation rate produced by this matrix is 3*alpha.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7849,13 +8915,13 @@ mmJukesCantor <- function(alpha) {
 #' @aliases SLiMBuiltin$mmKimura SB$mmKimura
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. 
-#' @details \strong{SLiMBuiltin method:} Returns a mutation matrix representing a Kimura (1980) model with transition rate alpha and transversion rate beta. This 2x2 matrix is suitable for use with initializeGenomicElementType(). Note that the actual mutation rate produced by this model is alpha+2*beta.
+#' @details \strong{SLiMBuiltin method:} Returns a mutation matrix representing a Kimura (1980) model with transition rate alpha and transversion rate beta. This 4x4 matrix is suitable for use with initializeGenomicElementType(). Note that the actual mutation rate produced by this model is alpha+2*beta.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7886,7 +8952,7 @@ mmKimura <- function(alpha, beta) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7917,7 +8983,7 @@ nucleotideCounts <- function(sequence) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7948,7 +9014,7 @@ nucleotideFrequencies <- function(sequence) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -7981,7 +9047,7 @@ nucleotidesToCodons <- function(sequence) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8011,13 +9077,13 @@ randomNucleotides <- function(length, basis = NULL, format = NULL) {
 #' @aliases SLiMBuiltin$calcDxy SB$calcDxy
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{SLiMBuiltin method:} Calculates the estimated Dxy between two Haplosome vectors for the set of mutations given in muts. Dxy is the expected number of differences between two sequences, typically drawn from two different subpopulations whose haplosomes are given in haplosomes1 and haplosomes2. It is therefore a metric of genetic divergence, comparable in some respects to FST; see Cruickshank and Hahn (2014, Molecular Ecology) for a discussion of FST versus Dxy. This method implements Dxy as defined by Nei (1987) in Molecular Evolutionary Genomics (eq. 10.20), with optimizations for computational efficiency based upon an assumption that that multiallelic loci are rare (this is compatible with the infinite-sites model). The calculation can be narrowed to apply to only a window - a subrange of the full haplosomes - by passing the interval bounds [start, end] for the desired window. In this case, the vector of mutations used for the calculation will be subset to include only mutations within the specified window. The default behavior, with start and end of NULL, provides the haplosome-wide Dxy. If normalize is F (the default), the returned float value is simply the expected number of differences, following Nei. Often, however, it will be desirable to normalize that value by dividing by the length of the sequence considered, yielding the expected number of differences per site, a metric that then does not depend upon the sequence length; passing normalize=T will return that normalized value, and that is probably what most users of this function will want. The implementation of calcDxy(), viewable with functionSource(), treats every mutation in muts as independent in its calculations (similar to calcPi()); in other words, if mutations are stacked, the Dxy value calculated is by mutation, not by site. Similarly, if multiple Mutation objects exist in different haplosomes at the same site (whether representing different genetic states, or multiple mutational lineages for the same genetic state), each Mutation object is treated separately for purposes of the calculation, just as if they were at different sites. One could regard these choices as embodying an infinite-sites interpretation of the segregating mutations. In most biologically realistic models, such genetic states will be quite rare, and so the impact of these choices will be negligible; however, in some models these distinctions may be important. See calcPairHeterozygosity() for further discussion. All haplosomes and mutations must be associated with the same chromosome. If muts is NULL (the default), all mutations in the population associated with the same chromosome as the given haplosomes will be used. This function was written by Vitor Sudbrack (currently affiliated with University of Lausanne).
+#' @details \strong{SLiMBuiltin method:} Calculates the estimated Dxy between two Haplosome vectors for the set of mutations given in muts. Dxy is the expected number of differences between two sequences, typically drawn from two different subpopulations whose haplosomes are given in haplosomes1 and haplosomes2. It is therefore a metric of genetic divergence, comparable in some respects to FST; see Cruickshank and Hahn (2014, Molecular Ecology) for a discussion of FST versus Dxy. This method implements Dxy as defined by Nei (1987) in Molecular Evolutionary Genomics (eq. 10.20), with optimizations for computational efficiency based upon an assumption that that multiallelic loci are rare (this is compatible with the infinite-sites model). The calculation can be narrowed to apply to only a window - a subrange of the full haplosomes - by passing the interval bounds [start, end] for the desired window. In this case, the vector of mutations used for the calculation will be subset to include only mutations within the specified window. The default behavior, with start and end of NULL, provides the haplosome-wide Dxy. If normalize is F (the default), the returned float value is simply the expected number of differences, following Nei. Often, however, it will be desirable to normalize that value by dividing by the length of the sequence considered, yielding the expected number of differences per site, a metric that then does not depend upon the sequence length; passing normalize=T will return that normalized value, and that is probably what most users of this function will want. The implementation of calcDxy(), viewable with functionSource(), treats every mutation in muts as independent in its calculations (similar to calcPi()); in other words, if mutations are stacked, the Dxy value calculated is by mutation, not by site. Similarly, if multiple Mutation objects exist in different haplosomes at the same site (whether representing different genetic states, or multiple mutational lineages for the same genetic state), each Mutation object is treated separately for purposes of the calculation, just as if they were at different sites. One could regard these choices as embodying an infinite-sites interpretation of the segregating mutations. In most biologically realistic models, such genetic states will be quite rare, and so the impact of these choices will be negligible; however, in some models these distinctions may be important. See calcPairHeterozygosity() for further discussion. All haplosomes and mutations must be associated with the same chromosome. If muts is NULL (the default), all mutations in the population associated with the same chromosome as the given haplosomes will be used. This function was written by Vitor Sudbrack (then affiliated with the University of Lausanne).
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8052,7 +9118,7 @@ calcDxy <- function(haplosomes1, haplosomes2, muts = NULL, start = NULL, end = N
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8086,7 +9152,7 @@ calcFST <- function(haplosomes1, haplosomes2, muts = NULL, start = NULL, end = N
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8108,25 +9174,26 @@ calcHeterozygosity <- function(haplosomes, muts = NULL, start = NULL, end = NULL
 #' 
 #' @param haplosomes An object of type Haplosome object.
 #' @param mutType An object of type null or integer or MutationType object (singleton).
+#' @param trait An object of type null or integer or string or Trait object (singleton).
 #' 
 #' @aliases SLiMBuiltin$calcInbreedingLoad SB$calcInbreedingLoad
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{SLiMBuiltin method:} Calculates inbreeding load (the haploid number of lethal equivalents, or B) for a vector of haplosomes (containing at least one element) passed in haplosomes. The calculation can be limited to a focal mutation type passed in mutType (which may be either an integer representing the ID of the desired mutation type, or a MutationType object specified directly); if mutType is NULL (the default), all of the mutations for the focal species will be considered. In any case, only deleterious mutations (those with a negative selection coefficient) will be included in the final calculation. The inbreeding load is a measure of the quantity of recessive deleterious variation that is heterozygous in a population and can contribute to fitness declines under inbreeding. This function implements the following equation from Morton et al. (1956), which assumes no epistasis and random mating: B = sum(qs)  sum(q2s)  2sum(q(1q)sh) where q is the frequency of a given deleterious allele, s is the absolute value of the selection coefficient, and h is its dominance coefficient. Note that the implementation, viewable with functionSource(), sets a maximum |s| of 1.0 (i.e., a lethal allele); |s| can sometimes be greater than 1.0 when s is drawn from a distribution, but in practice an allele with s < -1.0 has the same lethal effect as when s = -1.0. Also note that this implementation will not work when the model changes the dominance coefficients of mutations using mutationEffect() callbacks, since it relies on the dominanceCoeff property of MutationType. Finally, note that, to estimate the diploid number of lethal equivalents (2B), the result from this function can simply be multiplied by two. This function was contributed by Chris Kyriazis; thanks, Chris!
+#' @details \strong{SLiMBuiltin method:} Calculates inbreeding load (the haploid number of lethal equivalents, or B) for a vector of haplosomes (containing at least one element) passed in haplosomes. The calculation can be limited to a focal mutation type passed in mutType (which may be either an integer representing the ID of the desired mutation type, or a MutationType object specified directly); if mutType is NULL (the default), all of the mutations for the focal species will be considered. In any case, only deleterious mutations (those with a negative selection coefficient) will be included in the final calculation. Additionally, the calculation can be limited to a focal multiplicative trait passed in trait (which may be either an integer trait index, a string trait name, or a Trait object specified directly); if trait is NULL (the default), all of the multiplicative traits for the focal species will be considered. Only multiplicative traits may be included, because the calculation of inbreeding load involves selection coefficients. The inbreeding load is a measure of the quantity of recessive deleterious variation that is heterozygous in a population and can contribute to fitness declines under inbreeding. This function implements the following equation from Morton et al. (1956), which assumes no epistasis and random mating: B = sum(qs)  sum(q2s)  2sum(q(1q)sh) where q is the frequency of a given deleterious allele, s is the absolute value of the selection coefficient, and h is its dominance coefficient. Note that the implementation, viewable with functionSource(), sets a maximum |s| of 1.0 (i.e., a lethal allele); |s| can sometimes be greater than 1.0 when s is drawn from a distribution, but in practice an allele with s < -1.0 has the same lethal effect as when s = -1.0. Also note that this implementation will not work when the model changes the effect of mutations using mutationEffect() callbacks, since it relies on the effect size and dominance of the mutations themselves. Finally, note that, to estimate the diploid number of lethal equivalents (2B), the result from this function can simply be multiplied by two. This function was contributed by Chris Kyriazis; thanks, Chris!
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 #' @examples
 #' ## This just brings up the documentation:
 #' calcInbreedingLoad()
-calcInbreedingLoad <- function(haplosomes, mutType = NULL) {
-  SB$calcInbreedingLoad(haplosomes, mutType = NULL)
+calcInbreedingLoad <- function(haplosomes, mutType = NULL, trait = NULL) {
+  SB$calcInbreedingLoad(haplosomes, mutType = NULL, trait = NULL)
 }
 
 #' SLiM method calcLD_D
@@ -8145,13 +9212,13 @@ calcInbreedingLoad <- function(haplosomes, mutType = NULL) {
 #' @aliases SLiMBuiltin$calcLD_D SB$calcLD_D
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. 
-#' @details \strong{SLiMBuiltin method:} Calculates the linkage disequilibrium (LD) coefficient D between a focal mutation mut1 and one or more mutations in mut2, evaluated across a set of haplosomes given by haplosomes. The result is a float vector that matches the size and order of mut2. The implementation of this function, viewable with functionSource(), calculates D as defined by Hill and Robertson (1968, p. 226). The coefficient D is within [p(1p), p(1p)], where p is the frequency of the more common mutation (that is, p = max(f1, f2) where f1 and f2 are the frequencies of the two mutations for which D is being calculated); for the normalized LD metric r2, which is within [0, 1], see calcLD_Rsquared(). Departures of D from zero indicate LD; more specifically, D > 0 indicates that the mutations occur together more often than expected by chance (positive linkage), whereas D < 0 indicates they occur together less often than expected by chance (negative linkage). All mutations in mut2 must be associated with the same chromosome as mut1; this function does not currently calculate LD between mutations associated with different chromosomes. If mut2 is NULL (the default), all such mutations in the population (including mut1 itself) will be used. Similarly, all haplosomes must be associated with the same chromosome as mut1. If the haplosomes parameter is NULL (the default), all such haplosomes in the population will be used. This function was written by Vitor Sudbrack (currently affiliated with University of Lausanne).
+#' @details \strong{SLiMBuiltin method:} Calculates the linkage disequilibrium (LD) coefficient D between a focal mutation mut1 and one or more mutations in mut2, evaluated across a set of haplosomes given by haplosomes. The result is a float vector that matches the size and order of mut2. The implementation of this function, viewable with functionSource(), calculates D as defined by Hill and Robertson (1968, p. 226). The coefficient D is within [p(1p), p(1p)], where p is the frequency of the more common mutation (that is, p = max(f1, f2) where f1 and f2 are the frequencies of the two mutations for which D is being calculated); for the normalized LD metric r2, which is within [0, 1], see calcLD_Rsquared(). Departures of D from zero indicate LD; more specifically, D > 0 indicates that the mutations occur together more often than expected by chance (positive linkage), whereas D < 0 indicates they occur together less often than expected by chance (negative linkage). All mutations in mut2 must be associated with the same chromosome as mut1; this function does not currently calculate LD between mutations associated with different chromosomes. If mut2 is NULL (the default), all such mutations in the population (including mut1 itself) will be used. Similarly, all haplosomes must be associated with the same chromosome as mut1. If the haplosomes parameter is NULL (the default), all such haplosomes in the population will be used. This function was written by Vitor Sudbrack (then affiliated with the University of Lausanne).
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8179,13 +9246,13 @@ calcLD_D <- function(mut1, mut2 = NULL, haplosomes = NULL) {
 #' @aliases SLiMBuiltin$calcLD_Rsquared SB$calcLD_Rsquared
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. 
-#' @details \strong{SLiMBuiltin method:} Calculates the linkage disequilibrium (LD) squared correlation coefficient r2 between a focal mutation mut1 and one or more mutations in mut2, evaluated across a set of haplosomes given by haplosomes. The result is a float vector that matches the size and order of mut2. The implementation of this function, viewable with functionSource(), calculates r2 as defined by Hill and Robertson (1968, p. 227). The squared correlation coefficient r2 is a normalized measure of LD within [0, 1] (for the unnormalized LD coefficient D, see calcLD_D()). When r2 = 0, there is no statistical association between the mutations; they co-occur as expected by chance. A value of r2 = 1 indicates complete correlation: the mutations either always appear together or never appear together, depending on the sign of the underlying correlation coefficient r. To obtain the raw (signed) r value instead of r2, you can pass squared=F instead of the default of T. All mutations in mut2 must be associated with the same chromosome as mut1; this function does not currently calculate LD between mutations associated with different chromosomes. If mut2 is NULL (the default), all such mutations in the population (including mut1 itself) will be used. Similarly, all haplosomes must be associated with the same chromosome as mut1. If the haplosomes parameter is NULL (the default), all such haplosomes in the population will be used. This function was written by Vitor Sudbrack (currently affiliated with University of Lausanne).
+#' @details \strong{SLiMBuiltin method:} Calculates the linkage disequilibrium (LD) squared correlation coefficient r2 between a focal mutation mut1 and one or more mutations in mut2, evaluated across a set of haplosomes given by haplosomes. The result is a float vector that matches the size and order of mut2. The implementation of this function, viewable with functionSource(), calculates r2 as defined by Hill and Robertson (1968, p. 227). The squared correlation coefficient r2 is a normalized measure of LD within [0, 1] (for the unnormalized LD coefficient D, see calcLD_D()). When r2 = 0, there is no statistical association between the mutations; they co-occur as expected by chance. A value of r2 = 1 indicates complete correlation: the mutations either always appear together or never appear together, depending on the sign of the underlying correlation coefficient r. To obtain the raw (signed) r value instead of r2, you can pass squared=F instead of the default of T. All mutations in mut2 must be associated with the same chromosome as mut1; this function does not currently calculate LD between mutations associated with different chromosomes. If mut2 is NULL (the default), all such mutations in the population (including mut1 itself) will be used. Similarly, all haplosomes must be associated with the same chromosome as mut1. If the haplosomes parameter is NULL (the default), all such haplosomes in the population will be used. This function was written by Vitor Sudbrack (then affiliated with the University of Lausanne).
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8218,7 +9285,7 @@ calcLD_Rsquared <- function(mut1, mut2 = NULL, haplosomes = NULL, squared = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8253,7 +9320,7 @@ calcMeanFroh <- function(individuals, minimumLength = NULL, chromosome = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8281,13 +9348,13 @@ calcPairHeterozygosity <- function(haplosome1, haplosome2, start = NULL, end = N
 #' @aliases SLiMBuiltin$calcPi SB$calcPi
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{SLiMBuiltin method:} Calculates  (nucleotide diversity, a metric of genetic diversity) for a vector of haplosomes (containing at least two elements), based upon the mutations in the haplosomes.  is computed by calculating the mean number of pairwise differences at each site, summing across all sites, and dividing by the number of sites. Therefore, it is interpretable as the number of differences per site expected between two randomly chosen sequences. The mathematical formulation (as an estimator of the population parameter ) is based on work in Nei and Li (1979), Nei and Tajima (1981), and Tajima (1983; equation A3). The exact formula used here is common in textbooks (e.g., equations 9.1-9.5 in Li 1997, equation 3.3 in Hahn 2018, or equation 2.2 in Coop 2020). Often haplosomes will be all of the haplosomes in a subpopulation, or in the entire population, but any haplosome vector may be used. By default, with muts=NULL, the calculation is based upon all mutations in the simulation; the calculation can instead be based upon a subset of mutations, such as mutations of a specific mutation type, by passing the desired vector of mutations for muts. The calculation can be narrowed to apply to only a window - a subrange of the full chromosome - by passing the interval bounds [start, end] for the desired window. In this case, the vector of mutations used for the calculation will be subset to include only mutations within the specified window. The default behavior, with start and end of NULL, provides the haplosome-wide value of . The implementation of calcPi(), viewable with functionSource(), treats every mutation as independent in the heterozygosity calculations. One could regard this choice as embodying an infinite-sites interpretation of the segregating mutations, as with calcHeterozygosity(). Indeed, finite-sites models of  have been derived (Tajima 1996) though are not used here. In most biologically realistic models, such genetic states will be quite rare, and so the impact of this assumption will be negligible; however, in some models this distinction may be important. See calcPairHeterozygosity() for further discussion. This function was written by Nick Bailey (currently affiliated with CNRS and the Laboratory of Biometry and Evolutionary Biology at University Lyon 1), with helpful input from Peter Ralph and Chase Nelson.
+#' @details \strong{SLiMBuiltin method:} Calculates  (nucleotide diversity, a metric of genetic diversity) for a vector of haplosomes (containing at least two elements), based upon the mutations in the haplosomes.  is computed by calculating the mean number of pairwise differences at each site, summing across all sites, and dividing by the number of sites. Therefore, it is interpretable as the number of differences per site expected between two randomly chosen sequences. The mathematical formulation (as an estimator of the population parameter ) is based on work in Nei and Li (1979), Nei and Tajima (1981), and Tajima (1983; equation A3). The exact formula used here is common in textbooks (e.g., equations 9.1-9.5 in Li 1997, equation 3.3 in Hahn 2018, or equation 2.2 in Coop 2020). Often haplosomes will be all of the haplosomes in a subpopulation, or in the entire population, but any haplosome vector may be used. By default, with muts=NULL, the calculation is based upon all mutations in the simulation; the calculation can instead be based upon a subset of mutations, such as mutations of a specific mutation type, by passing the desired vector of mutations for muts. The calculation can be narrowed to apply to only a window - a subrange of the full chromosome - by passing the interval bounds [start, end] for the desired window. In this case, the vector of mutations used for the calculation will be subset to include only mutations within the specified window. The default behavior, with start and end of NULL, provides the haplosome-wide value of . The implementation of calcPi(), viewable with functionSource(), treats every mutation as independent in the heterozygosity calculations. One could regard this choice as embodying an infinite-sites interpretation of the segregating mutations, as with calcHeterozygosity(). Indeed, finite-sites models of  have been derived (Tajima 1996) though are not used here. In most biologically realistic models, such genetic states will be quite rare, and so the impact of this assumption will be negligible; however, in some models this distinction may be important. See calcPairHeterozygosity() for further discussion. This function was written by Nick Bailey (then affiliated with CNRS and the Laboratory of Biometry and Evolutionary Biology at University Lyon 1), with helpful input from Peter Ralph and Chase Nelson.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8322,7 +9389,7 @@ calcPi <- function(haplosomes, muts = NULL, start = NULL, end = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8350,13 +9417,13 @@ calcSFS <- function(binCount = NULL, haplosomes = NULL, muts = NULL, metric = NU
 #' @aliases SLiMBuiltin$calcTajimasD SB$calcTajimasD
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{SLiMBuiltin method:} Calculates Tajima's D (a test of neutrality based on the allele frequency spectrum) for a vector of haplosomes (containing at least four elements), based upon the mutations in the haplosomes. The mathematical formulation is given in Tajima 1989 (equation 38) and remains unchanged (e.g., equations 2.30 in Durrett 2008, 8.4 in Hahn 2018, and 4.44 in Coop 2020). Often haplosomes will be all of the haplosomes in a subpopulation, or in the entire population, but any haplosome vector may be used. By default, with muts=NULL, the calculation is based upon all mutations in the simulation; the calculation can instead be based upon a subset of mutations, such as mutations of a specific mutation type, by passing the desired vector of mutations for muts. The calculation can be narrowed to apply to only a window - a subrange of the full chromosome - by passing the interval bounds [start, end] for the desired window. In this case, the vector of mutations used for the calculation will be subset to include only mutations within the specified window. The default behavior, with start and end of NULL, provides the haplosome-wide Tajima's D. If the genetic diversity contained within the haplosomes is insufficient for the calculation, calcTajimasD() may return NAN. It is up to the caller to detect this with isNAN() and handle it as necessary. The implementation of calcTajimasD(), viewable with functionSource(), treats every mutation as independent in the heterozygosity calculations. One could regard this choice as embodying an infinite-sites interpretation of the segregating mutations, as with calcHeterozygosity(). Indeed, Tajima's D can be modified with finite-sites models of  and  (Misawa and Tajima 1997) though these are not used here. In most biologically realistic models, such genetic states will be quite rare, and so the impact of this assumption will be negligible; however, in some models this distinction may be important. See calcPairHeterozygosity() for further discussion. This function was written by Nick Bailey (currently affiliated with CNRS and the Laboratory of Biometry and Evolutionary Biology at University Lyon 1), with helpful input from Peter Ralph.
+#' @details \strong{SLiMBuiltin method:} Calculates Tajima's D (a test of neutrality based on the allele frequency spectrum) for a vector of haplosomes (containing at least four elements), based upon the mutations in the haplosomes. The mathematical formulation is given in Tajima 1989 (equation 38) and remains unchanged (e.g., equations 2.30 in Durrett 2008, 8.4 in Hahn 2018, and 4.44 in Coop 2020). Often haplosomes will be all of the haplosomes in a subpopulation, or in the entire population, but any haplosome vector may be used. By default, with muts=NULL, the calculation is based upon all mutations in the simulation; the calculation can instead be based upon a subset of mutations, such as mutations of a specific mutation type, by passing the desired vector of mutations for muts. The calculation can be narrowed to apply to only a window - a subrange of the full chromosome - by passing the interval bounds [start, end] for the desired window. In this case, the vector of mutations used for the calculation will be subset to include only mutations within the specified window. The default behavior, with start and end of NULL, provides the haplosome-wide Tajima's D. If the genetic diversity contained within the haplosomes is insufficient for the calculation, calcTajimasD() may return NAN. It is up to the caller to detect this with isNAN() and handle it as necessary. The implementation of calcTajimasD(), viewable with functionSource(), treats every mutation as independent in the heterozygosity calculations. One could regard this choice as embodying an infinite-sites interpretation of the segregating mutations, as with calcHeterozygosity(). Indeed, Tajima's D can be modified with finite-sites models of  and  (Misawa and Tajima 1997) though these are not used here. In most biologically realistic models, such genetic states will be quite rare, and so the impact of this assumption will be negligible; however, in some models this distinction may be important. See calcPairHeterozygosity() for further discussion. This function was written by Nick Bailey (then affiliated with CNRS and the Laboratory of Biometry and Evolutionary Biology at University Lyon 1), with helpful input from Peter Ralph.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8376,27 +9443,127 @@ calcTajimasD <- function(haplosomes, muts = NULL, start = NULL, end = NULL) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM method.
 #' 
-#' @param individuals An object of type Individual object.
-#' @param mutType An object of type integer or MutationType object (singleton).
+#' @param individuals An object of type null or Individual object.
+#' @param muts An object of type null or Mutation object.
+#' @param traits An object of type null or integer or string or Trait object.
 #' 
 #' @aliases SLiMBuiltin$calcVA SB$calcVA
 #' @family SLiMBuiltin
-#' @return \strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
-#' @details \strong{SLiMBuiltin method:} Calculates VA, the additive genetic variance, among a vector of individuals (containing at least two elements) passed in individuals, in a particular mutation type mutType that represents quantitative trait loci (QTLs) influencing a quantitative phenotypic trait. The mutType parameter may be either an integer representing the ID of the desired mutation type, or a MutationType object specified directly. This function assumes that mutations of type mutType encode their effect size upon the quantitative trait in their selectionCoeff property, as is fairly standard in SLiM. The implementation of calcVA(), which is viewable with functionSource(), is quite simple; if effect sizes are stored elsewhere (such as with setValue()), a new user-defined function following the pattern of calcVA() can easily be written.
+#' @return \strong{SLiMBuiltin method:} An object of type float. 
+#' @details \strong{SLiMBuiltin method:} Calculates VA, the additive genetic variance, among a vector of individuals passed in individuals; all individuals must belong to a single species. If individuals is NULL (the default), all individuals in the simulated species are used; this option is only allowed in single-species models. The calculation can be limited to a set of focal mutations passed in muts; if muts is NULL (the default), all of the mutations for the focal species will be used. Additionally, the calculation can be limited to a focal additive trait or traits passed in traits (which may be either integer trait indices, string trait names, or Trait objects specified directly); if traits is NULL (the default), all additive traits for the focal species will be used. (Only additive traits may be used, because the calculation of additive genetic variance is based upon quantitative-genetics effect sizes.) If a single trait is used, the result is a singleton float providing the additive genetic variance for that trait. If more than one trait is used, the result is a float variance-covariance matrix across the specified traits. The implementation of calcVA() is viewable with functionSource(). See also calcVD(), calcVG(), and calcVP(). This function was written by Vítor Sudbrack (then affiliated with the University of Vienna).
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 #' @examples
 #' ## This just brings up the documentation:
 #' calcVA()
-calcVA <- function(individuals, mutType) {
-  SB$calcVA(individuals, mutType)
+calcVA <- function(individuals = NULL, muts = NULL, traits = NULL) {
+  SB$calcVA(individuals = NULL, muts = NULL, traits = NULL)
+}
+
+#' SLiM method calcVD
+#' 
+#' \strong{SLiMBuiltin method:} Documentation for SLiM function \code{calcVD}, which is a method of the SLiM class \code{\link{SLiMBuiltin}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param individuals An object of type null or Individual object.
+#' @param muts An object of type null or Mutation object.
+#' @param traits An object of type null or integer or string or Trait object.
+#' 
+#' @aliases SLiMBuiltin$calcVD SB$calcVD
+#' @family SLiMBuiltin
+#' @return \strong{SLiMBuiltin method:} An object of type float. 
+#' @details \strong{SLiMBuiltin method:} Calculates VD, the dominance genetic variance, among a vector of individuals passed in individuals; all individuals must belong to a single species. If individuals is NULL (the default), all individuals in the simulated species are used; this option is only allowed in single-species models. The calculation can be limited to a set of focal mutations passed in muts; if muts is NULL (the default), all of the mutations for the focal species will be used. Additionally, the calculation can be limited to a focal additive trait or traits passed in traits (which may be either integer trait indices, string trait names, or Trait objects specified directly); if traits is NULL (the default), all additive traits for the focal species will be used. (Only additive traits may be used, because the calculation of dominance genetic variance is based upon quantitative-genetics effect sizes and dominances, including hemizygous dominances when applicable.) If a single trait is used, the result is a singleton float providing the dominance genetic variance for that trait. If more than one trait is used, the result is a float variance-covariance matrix across the specified traits. The implementation of calcVD() is viewable with functionSource(). See also calcVA(), calcVG(), and calcVP(). This function was written by Vítor Sudbrack (then affiliated with the University of Vienna).
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+#' @examples
+#' ## This just brings up the documentation:
+#' calcVD()
+calcVD <- function(individuals = NULL, muts = NULL, traits = NULL) {
+  SB$calcVD(individuals = NULL, muts = NULL, traits = NULL)
+}
+
+#' SLiM method calcVG
+#' 
+#' \strong{SLiMBuiltin method:} Documentation for SLiM function \code{calcVG}, which is a method of the SLiM class \code{\link{SLiMBuiltin}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param individuals An object of type null or Individual object.
+#' @param muts An object of type null or Mutation object.
+#' @param traits An object of type null or integer or string or Trait object.
+#' 
+#' @aliases SLiMBuiltin$calcVG SB$calcVG
+#' @family SLiMBuiltin
+#' @return \strong{SLiMBuiltin method:} An object of type float. 
+#' @details \strong{SLiMBuiltin method:} Calculates VG, the total genetic variance, among a vector of individuals passed in individuals; all individuals must belong to a single species. If individuals is NULL (the default), all individuals in the simulated species are used; this option is only allowed in single-species models. The calculation can be limited to a set of focal mutations passed in muts; if muts is NULL (the default), all of the mutations for the focal species will be used. Additionally, the calculation can be limited to a focal trait or traits passed in traits (which may be either integer trait indices, string trait names, or Trait objects specified directly); if traits is NULL (the default), all traits for the focal species will be used. (Traits of all types may be used, because the calculation of total genetic variance does not assume quantitative-genetics effect sizes and dominances.) If a single trait is used, the result is a singleton float providing the total genetic variance for that trait. If more than one trait is used, the result is a float variance-covariance matrix across the specified traits. Note that the implementation of calcVG() uses calculatePhenotype() to provide the phenotype data it needs. This function never expresses demand for phenotypes, so if phenotypes for the focal trait(s) have not already been calculated, and if all mutations are being used (i.e., if muts is NULL), it might improve performance to call demandPhenotype() or demandPhenotypeForIndividuals() before calling this function. The implementation of calcVG() is viewable with functionSource(). See also calcVA(), calcVD(), and calcVP(). This function was written by Vítor Sudbrack (then affiliated with the University of Vienna).
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+#' @examples
+#' ## This just brings up the documentation:
+#' calcVG()
+calcVG <- function(individuals = NULL, muts = NULL, traits = NULL) {
+  SB$calcVG(individuals = NULL, muts = NULL, traits = NULL)
+}
+
+#' SLiM method calcVP
+#' 
+#' \strong{SLiMBuiltin method:} Documentation for SLiM function \code{calcVP}, which is a method of the SLiM class \code{\link{SLiMBuiltin}}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM method.
+#' 
+#' @param individuals An object of type null or Individual object.
+#' @param muts An object of type null or Mutation object.
+#' @param traits An object of type null or integer or string or Trait object.
+#' 
+#' @aliases SLiMBuiltin$calcVP SB$calcVP
+#' @family SLiMBuiltin
+#' @return \strong{SLiMBuiltin method:} An object of type float. 
+#' @details \strong{SLiMBuiltin method:} Calculates VP, the phenotypic variance, among a vector of individuals passed in individuals; all individuals must belong to a single species. If individuals is NULL (the default), all individuals in the simulated species are used; this option is only allowed in single-species models. The calculation can be limited to a set of focal mutations passed in muts; if muts is NULL (the default), all of the mutations for the focal species will be used. Additionally, the calculation can be limited to a focal trait or traits passed in traits (which may be either integer trait indices, string trait names, or Trait objects specified directly); if traits is NULL (the default), all traits for the focal species will be used. (Traits of all types may be used, because the calculation of phenotypic variance does not assume quantitative-genetics effect sizes and dominances.) If a single trait is used, the result is a singleton float providing the phenotypic variance for that trait. If more than one trait is used, the result is a float variance-covariance matrix across the specified traits. Note that the implementation of calcVP() uses calculatePhenotype() to provide the phenotype data it needs. This function never expresses demand for phenotypes, so if phenotypes for the focal trait(s) have not already been calculated, and if all mutations are being used (i.e., if muts is NULL), it might improve performance to call demandPhenotype() or demandPhenotypeForIndividuals() before calling this function. The implementation of calcVP() is viewable with functionSource(). See also calcVA(), calcVD(), and calcVG(). This function was written by Vítor Sudbrack (then affiliated with the University of Vienna).
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+#' @examples
+#' ## This just brings up the documentation:
+#' calcVP()
+calcVP <- function(individuals = NULL, muts = NULL, traits = NULL) {
+  SB$calcVP(individuals = NULL, muts = NULL, traits = NULL)
 }
 
 #' SLiM method calcWattersonsTheta
@@ -8422,7 +9589,7 @@ calcVA <- function(individuals, mutType) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8459,7 +9626,7 @@ calcWattersonsTheta <- function(haplosomes, muts = NULL, start = NULL, end = NUL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8485,13 +9652,13 @@ summarizeIndividuals <- function(individuals, dim, spatialBounds, operation, emp
 #' @aliases SLiMBuiltin$treeSeqMetadata SB$treeSeqMetadata
 #' @family SLiMBuiltin
 #' @return \strong{SLiMBuiltin method:} An object of type Dictionary object. Return will be of length 1 (a singleton)
-#' @details \strong{SLiMBuiltin method:} Returns a Dictionary containing top-level metadata from the .trees (tree-sequence) file at filePath. If userData is T (the default), the top-level metadata under the SLiM/user_metadata key is returned; this is the same metadata that can optionally be supplied to treeSeqOutput() in its metadata parameter, so it makes it easy to recover metadata that you attached to the tree sequence when it was saved. If userData is F, the entire top-level metadata Dictionary object is returned; this can be useful for examining the values of other keys under the SLiM key, or values inside the top-level dictionary itself that might have been placed there by msprime or other software. This function can be used to read in parameter values or other saved state (tag property values, for example), in order to resuscitate the complete state of a simulation that was written to a .trees file. It could be used for more esoteric purposes too, such as to search through .trees files in a directory (with the help of the Eidos function filesAtPath()) to find those files that satisfy some metadata criterion.
+#' @details \strong{SLiMBuiltin method:} Returns a Dictionary containing top-level metadata from the .trees (tree-sequence) file at filePath. If userData is T (the default), the top-level metadata under the SLiM/user_metadata key is returned; this is the same metadata that can optionally be supplied to treeSeqOutput() in its metadata parameter, so it makes it easy to recover metadata that you attached to the tree sequence when it was saved. If userData is F, the entire top-level JSON metadata Dictionary object is returned; this can be useful for examining the values of other keys under the SLiM key (see chapter 29), or values inside the top-level dictionary itself that might have been placed there by msprime or other software. (Note that binary top-level metadata is not accessible in SLiM; only JSON metadata is provided.) This function can be used to read in parameter values or other saved state (tag property values, for example), in order to resuscitate the complete state of a simulation that was written to a .trees file. It could be used for more esoteric purposes too, such as to search through .trees files in a directory (with the help of the Eidos function filesAtPath()) to find those files that satisfy some metadata criterion.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8524,7 +9691,7 @@ treeSeqMetadata <- function(filePath, userData = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8552,7 +9719,7 @@ eidos_abs <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8580,7 +9747,7 @@ eidos_acos <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8608,7 +9775,7 @@ eidos_asin <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8637,7 +9804,7 @@ eidos_atan <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8665,7 +9832,7 @@ eidos_atan2 <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8693,7 +9860,7 @@ eidos_ceil <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8721,7 +9888,7 @@ eidos_cos <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8749,7 +9916,7 @@ eidos_cumProduct <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8777,7 +9944,7 @@ eidos_cumSum <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8805,7 +9972,7 @@ eidos_exp <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8834,7 +10001,7 @@ eidos_floor <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8863,7 +10030,7 @@ eidos_integerDiv <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8891,7 +10058,7 @@ eidos_integerMod <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8919,7 +10086,7 @@ eidos_isFinite <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8947,7 +10114,7 @@ eidos_isInfinite <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -8975,7 +10142,7 @@ eidos_isNAN <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9003,7 +10170,7 @@ eidos_log <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9031,7 +10198,7 @@ eidos_log10 <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9059,7 +10226,7 @@ eidos_log2 <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9087,7 +10254,7 @@ eidos_product <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9116,7 +10283,7 @@ eidos_round <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9145,7 +10312,7 @@ eidos_setDifference <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9174,7 +10341,7 @@ eidos_setIntersection <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9203,7 +10370,7 @@ eidos_setSymmetricDifference <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9231,7 +10398,7 @@ eidos_setUnion <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9259,7 +10426,7 @@ eidos_sign <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9287,7 +10454,7 @@ eidos_sin <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9315,7 +10482,7 @@ eidos_sqrt <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9343,7 +10510,7 @@ eidos_sum <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9371,7 +10538,7 @@ eidos_sumExact <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9399,7 +10566,7 @@ eidos_tan <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9428,7 +10595,7 @@ eidos_trunc <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9457,7 +10624,7 @@ eidos_cor <- function(x, y = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9487,7 +10654,7 @@ eidos_cov <- function(x, y = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9516,7 +10683,7 @@ eidos_filter <- function(x, filter, outside = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9544,7 +10711,7 @@ eidos_max <- function(x, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9573,7 +10740,7 @@ eidos_mean <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9602,7 +10769,7 @@ eidos_min <- function(x, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9631,7 +10798,7 @@ eidos_pmax <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9660,7 +10827,7 @@ eidos_pmin <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9689,7 +10856,7 @@ eidos_quantile <- function(x, probs = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9718,7 +10885,7 @@ eidos_range <- function(x, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9746,7 +10913,7 @@ eidos_rank <- function(x, tiesMethod = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9776,7 +10943,7 @@ eidos_sd <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9804,42 +10971,12 @@ eidos_ttest <- function(x, y = NULL, mu = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_var <- function(x) {
   E$var(x)
-}
-
-#' SLiM function dmvnorm
-#' 
-#' \strong{Eidos function:} Documentation for SLiM function \code{dmvnorm}.
-#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
-#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
-#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
-#' 
-#' See \strong{Details} below for complete documentation of this SLiM function.
-#' 
-#' @param x An object of type float or numeric or numeric.
-#' @param mu An object of type float or numeric or numeric.
-#' @param sigma An object of type float or numeric or numeric.
-#' 
-#' @aliases E$dmvnorm
-#' @family Eidos
-#' @return \strong{Eidos function:} An object of type float. 
-#' @details \strong{Eidos function:} Returns a vector of probability densities for a k-dimensional multivariate normal distribution with a length k mean vector mu and a k x k variance-covariance matrix sigma. The mu and sigma parameters are used for all densities. The quantile values, x, should be supplied as a matrix with one row per vector of quantile values and k columns (one column per dimension); for convenience, a single quantile may be supplied as a vector rather than a matrix with just one row. The number of dimensions k must be at least two; for k=1, use dnorm(). Cholesky decomposition of the variance-covariance matrix sigma is involved as an internal step, and this requires that sigma be positive-definite; if it is not, an error will result. When more than one density is needed, it is much more efficient to call dmvnorm() once to generate all of the densities, since the Cholesky decomposition of sigma can then be done just once.
-#' 
-#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
-#' @section Copyright:
-#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
-#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
-#' on the official website: \url{https://messerlab.org/slim/}
-#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
-#' @export
-eidos_dmvnorm <- function(x, mu, sigma) {
-  E$dmvnorm(x, mu, sigma)
 }
 
 #' SLiM function dbeta
@@ -9864,7 +11001,7 @@ eidos_dmvnorm <- function(x, mu, sigma) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9893,7 +11030,7 @@ eidos_dbeta <- function(x, alpha, beta) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9923,12 +11060,42 @@ eidos_dexp <- function(x, mu = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_dgamma <- function(x, mean, shape) {
   E$dgamma(x, mean, shape)
+}
+
+#' SLiM function dmvnorm
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{dmvnorm}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param x An object of type float or numeric or numeric.
+#' @param mu An object of type float or numeric or numeric.
+#' @param sigma An object of type float or numeric or numeric.
+#' 
+#' @aliases E$dmvnorm
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type float. 
+#' @details \strong{Eidos function:} Returns a vector of probability densities for a k-dimensional multivariate normal distribution with a length k mean vector mu and a k x k variance-covariance matrix sigma. The mu and sigma parameters are used for all densities. The quantile values, x, should be supplied as a matrix with one row per vector of quantile values and k columns (one column per dimension); for convenience, a single quantile may be supplied as a vector rather than a matrix with just one row. The number of dimensions k must be at least two; for k=1, use dnorm(). Cholesky decomposition of the variance-covariance matrix sigma is involved as an internal step, and this requires that sigma be positive-definite; if it is not, an error will result. When more than one density is needed, it is much more efficient to call dmvnorm() once to generate all of the densities, since the Cholesky decomposition of sigma can then be done just once.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_dmvnorm <- function(x, mu, sigma) {
+  E$dmvnorm(x, mu, sigma)
 }
 
 #' SLiM function dnorm
@@ -9953,7 +11120,7 @@ eidos_dgamma <- function(x, mean, shape) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -9984,7 +11151,7 @@ eidos_dnorm <- function(x, mean = NULL, sd = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10014,7 +11181,7 @@ eidos_findInterval <- function(x, vec, rightmostClosed = NULL, allInside = NULL)
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10044,7 +11211,7 @@ eidos_pnorm <- function(q, mean = NULL, sd = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10074,7 +11241,7 @@ eidos_qnorm <- function(p, mean = NULL, sd = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10104,7 +11271,7 @@ eidos_rbeta <- function(n, alpha, beta) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10134,12 +11301,41 @@ eidos_rbinom <- function(n, size, prob) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_rcauchy <- function(n, location = NULL, scale = NULL) {
   E$rcauchy(n, location = NULL, scale = NULL)
+}
+
+#' SLiM function rdirichlet
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{rdirichlet}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param n An object of type integer or numeric (singleton).
+#' @param alpha An object of type integer or numeric.
+#' 
+#' @aliases E$rdirichlet
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type float. 
+#' @details \strong{Eidos function:} Returns a matrix of n random draws from a Dirichlet distribution with vector of shape parameters alpha. The Dirichlet distribution is a multidimensional generalization of the beta distribution, sometimes called the multivariate beta distribution; see also rbeta(). All values in alpha must be positive and finite, and alpha must be of length >= 2. The return value is a matrix with n rows and size(alpha) columns, each row containing a single Dirichlet random deviate.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_rdirichlet <- function(n, alpha) {
+  E$rdirichlet(n, alpha)
 }
 
 #' SLiM function rdunif
@@ -10158,18 +11354,46 @@ eidos_rcauchy <- function(n, location = NULL, scale = NULL) {
 #' @aliases E$rdunif
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type integer. 
-#' @details \strong{Eidos function:} Returns a vector of n random draws from a discrete uniform distribution from min to max, inclusive. The min and max parameters may either be singletons, specifying a single value to be used for all of the draws, or they may be vectors of length n, specifying a value for each draw. See runif() for draws from a continuous uniform distribution.
+#' @details \strong{Eidos function:} Returns a vector of n random draws from a discrete uniform distribution from min to max, inclusive. The min and max parameters may either be singletons, specifying a single value to be used for all of the draws, or they may be vectors of length n, specifying a value for each draw. See runif() for draws from a continuous uniform distribution, and rdunif64() for uniform draws from the full 64-bit integer range.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_rdunif <- function(n, min = NULL, max = NULL) {
   E$rdunif(n, min = NULL, max = NULL)
+}
+
+#' SLiM function rdunif64
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{rdunif64}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param n An object of type integer (singleton).
+#' 
+#' @aliases E$rdunif64
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type integer. 
+#' @details \strong{Eidos function:} Returns a vector of n random draws from a discrete uniform distribution spanning the full 64-bit integer range. See rdunif() for draws from a discrete uniform distribution with a specified range.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_rdunif64 <- function(n) {
+  E$rdunif64(n)
 }
 
 #' SLiM function rexp
@@ -10193,7 +11417,7 @@ eidos_rdunif <- function(n, min = NULL, max = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10223,7 +11447,7 @@ eidos_rexp <- function(n, mu = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10253,7 +11477,7 @@ eidos_rf <- function(n, d1, d2) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10276,18 +11500,47 @@ eidos_rgamma <- function(n, mean, shape) {
 #' @aliases E$rgeom
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type integer. 
-#' @details \strong{Eidos function:} Returns a vector of n random draws from a geometric distribution with parameter p. The p parameter may either be a singleton, specifying a single value to be used for all of the draws, or it may be a vector of length n, specifying a value for each draw. Eidos follows R in using the geometric distribution with support on the set (0, 1, 2, &), where the drawn value indicates the number of failures prior to success. There is an alternative definition, based upon the number of trial required to get one success, so beware.
+#' @details \strong{Eidos function:} Returns a vector of n random draws from a geometric distribution with parameter p. The p parameter may either be a singleton, specifying a single value to be used for all of the draws, or it may be a vector of length n, specifying a value for each draw. Eidos follows R in using the geometric distribution with support on the set (0, 1, 2, &), where the drawn value indicates the number of failures prior to success. There is an alternative definition, based upon the number of trials required to get one success, so beware.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_rgeom <- function(n, p) {
   E$rgeom(n, p)
+}
+
+#' SLiM function rlaplace
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{rlaplace}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param n An object of type integer or numeric (singleton).
+#' @param b An object of type integer or numeric.
+#' 
+#' @aliases E$rlaplace
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type float. 
+#' @details \strong{Eidos function:} Returns a vector of n random draws from a Laplace distribution with shape parameter b. The b parameter may either be a singleton, specifying a single value to be used for all of the draws, or it may be a vector of length n, specifying a value for each draw.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_rlaplace <- function(n, b = NULL) {
+  E$rlaplace(n, b = NULL)
 }
 
 #' SLiM function rlnorm
@@ -10312,12 +11565,42 @@ eidos_rgeom <- function(n, p) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_rlnorm <- function(n, meanlog = NULL, sdlog = NULL) {
   E$rlnorm(n, meanlog = NULL, sdlog = NULL)
+}
+
+#' SLiM function rmultinom
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{rmultinom}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param n An object of type integer or integer or numeric (singleton).
+#' @param size An object of type integer or integer or numeric (singleton).
+#' @param prob An object of type integer or integer or numeric.
+#' 
+#' @aliases E$rmultinom
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type integer. 
+#' @details \strong{Eidos function:} Returns a matrix of n random vectors from the specified multinomial distribution. For each random vector drawn from the multinomial distribution, size objects will be put into k boxes, where prob is a vector of probabilities of length k specifying the probability for each box. If prob is not normalized to sum to 1.0, its entries are treated as weights and normalized appropriately. The draws are returned as a matrix with k rows (one row per box) and n columns (one column per drawn random vector).
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_rmultinom <- function(n, size, prob) {
+  E$rmultinom(n, size, prob)
 }
 
 #' SLiM function rmvnorm
@@ -10342,7 +11625,7 @@ eidos_rlnorm <- function(n, meanlog = NULL, sdlog = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10372,7 +11655,7 @@ eidos_rmvnorm <- function(n, mu, sigma) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10402,7 +11685,7 @@ eidos_rnbinom <- function(n, size, prob) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10431,7 +11714,7 @@ eidos_rnorm <- function(n, mean = NULL, sd = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10461,7 +11744,7 @@ eidos_rpois <- function(n, lambda) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10491,7 +11774,7 @@ eidos_runif <- function(n, min = NULL, max = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10520,7 +11803,7 @@ eidos_rweibull <- function(n, lambda, k) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10548,7 +11831,7 @@ eidos_rztpois <- function(n, lambda) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10576,7 +11859,7 @@ eidos_c <- function(...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10607,7 +11890,7 @@ eidos_float <- function(length) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10635,7 +11918,7 @@ eidos_integer <- function(length, fill1 = NULL, fill2 = NULL, fill2Indices = NUL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10663,7 +11946,7 @@ eidos_logical <- function(length) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10692,7 +11975,7 @@ eidos_object <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10721,7 +12004,7 @@ eidos_rep <- function(x, count) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10752,7 +12035,7 @@ eidos_repEach <- function(x, count) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10783,7 +12066,7 @@ eidos_sample <- function(x, size, replace = NULL, weights = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10811,7 +12094,7 @@ eidos_seq <- function(from, to, by = NULL, length = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10839,7 +12122,7 @@ eidos_seqAlong <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10867,7 +12150,7 @@ eidos_seqLen <- function(length) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10896,12 +12179,44 @@ eidos_string <- function(length) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_all <- function(x, ...) {
   E$all(x, ...)
+}
+
+#' SLiM function allClose
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{allClose}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param x An object of type float or float or float or float or logical.
+#' @param y An object of type float or float or float or float or logical.
+#' @param rtol An object of type float or float or float or float or logical (singleton).
+#' @param atol An object of type float or float or float or float or logical (singleton).
+#' @param equalNAN An object of type float or float or float or float or logical (singleton).
+#' 
+#' @aliases E$allClose
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type logical. Return will be of length 1 (a singleton)
+#' @details \strong{Eidos function:} Returns T if all pairs of values between x and y are "close"; if any pair of values is not close, returns F. The definition of "close" matches that used in the isClose() function; see that documentation for all further details, including the way that values in x and y are paired, as well as the meaning of the rtol, atol, and equalNAN parameters. This function is essentially equivalent to all(isClose(x, y, rtol, atol, equalNAN)), but is more efficient.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_allClose <- function(x, y, rtol = NULL, atol = NULL, equalNAN = NULL) {
+  E$allClose(x, y, rtol = NULL, atol = NULL, equalNAN = NULL)
 }
 
 #' SLiM function any
@@ -10925,7 +12240,7 @@ eidos_all <- function(x, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10955,7 +12270,7 @@ eidos_any <- function(x, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -10985,7 +12300,7 @@ eidos_cat <- function(x, sep = NULL, error = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11014,7 +12329,7 @@ eidos_catn <- function(x = NULL, sep = NULL, error = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11031,24 +12346,25 @@ eidos_format <- function(format, x) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM function.
 #' 
-#' @param x An object of type any or any.
-#' @param y An object of type any or any.
+#' @param x An object of type any.
+#' @param y An object of type any.
+#' @param ... An object of type NA.
 #' 
 #' @aliases E$identical
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type logical. Return will be of length 1 (a singleton)
-#' @details \strong{Eidos function:} Returns a logical value indicating whether two values are identical. If x and y have exactly the same type and size, and all of their corresponding elements are exactly the same, and (for matrices and arrays) their dimensions are identical, this will return T, otherwise it will return F. The test here is for exact equality; an integer value of 1 is not considered identical to a float value of 1.0, for example. Elements in object values must be literally the same element, not simply identical in all of their properties. Type promotion is never done. For testing whether two values are the same, this is generally preferable to the use of operator == or operator !=. Note that identical(NULL,NULL) is T.
+#' @details \strong{Eidos function:} Returns a logical value indicating whether two or more values are identical. For two values x and y, this will return T if x and y have exactly the same type and size, and all of their corresponding elements are exactly the same, and (for matrices and arrays) their dimensions are identical; otherwise it will return F. Additional parameters beyond x and y are compared to x in the same manner, and T is returned only if all of the parameters are identical. The test here is for exact equality; an integer value of 1 is not considered identical to a float value of 1.0, for example. Elements in object values must be literally the same element, not simply identical in all of their properties. Type promotion is never done. For testing whether two values are the same, this is generally preferable to the use of operator == or operator !=. Note that identical(NULL,NULL) and identical(NAN, NAN) are both T.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
-eidos_identical <- function(x, y) {
-  E$identical(x, y)
+eidos_identical <- function(x, y, ...) {
+  E$identical(x, y, ...)
 }
 
 #' SLiM function ifelse
@@ -11073,12 +12389,44 @@ eidos_identical <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_ifelse <- function(test, trueValues, falseValues) {
   E$ifelse(test, trueValues, falseValues)
+}
+
+#' SLiM function isClose
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{isClose}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param x An object of type float or float or float or float or logical.
+#' @param y An object of type float or float or float or float or logical.
+#' @param rtol An object of type float or float or float or float or logical (singleton).
+#' @param atol An object of type float or float or float or float or logical (singleton).
+#' @param equalNAN An object of type float or float or float or float or logical (singleton).
+#' 
+#' @aliases E$isClose
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type logical. 
+#' @details \strong{Eidos function:} Returns a logical vector indicating whether each pair of values in x and y are "close"; if any pair of values is not close, returns F. See the allClose() function for an efficient way to test whether all pairs of values in x and y are close. A pair of values a and b is considered "close" according to the following criteria. If both a and b are finite, they are close if abs(a  b) <= (atol + rtol * abs(b)). If both a and b are infinite, they are close if they have the same sign. If both a and b are NAN, they are close if equalNAN is T. In all other cases, a and b are not close. For finite values, rtol thus defines a relative tolerance, and atol an absolute tolerance; the relative difference rtol * abs(b) and the absolute difference atol are added together and compared against the absolute difference between a and b to determine closeness. Note that the default value for atol is not appropriate when comparing numbers with magnitudes much smaller than one; be sure to select atol for the use case at hand, especially for defining the threshold below which a non-zero value a will be considered "close" to a very small or zero value b. Note also that isClose() is not symmetric in a and b; it assumes that b is the reference value for calculating the relative difference. Regarding how values in x and y are paired, three cases are supported. If x and y are the same length, then x and y are paired element-wise; if x is singleton, the single x value is paired with each value in y; or if y is singleton, each value in x is paired with the single y value.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_isClose <- function(x, y, rtol = NULL, atol = NULL, equalNAN = NULL) {
+  E$isClose(x, y, rtol = NULL, atol = NULL, equalNAN = NULL)
 }
 
 #' SLiM function length
@@ -11101,7 +12449,7 @@ eidos_ifelse <- function(test, trueValues, falseValues) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11130,7 +12478,7 @@ eidos_length <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11159,7 +12507,7 @@ eidos_match <- function(x, table) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11188,7 +12536,7 @@ eidos_order <- function(x, ascending = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11216,7 +12564,7 @@ eidos_paste <- function(..., sep = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11245,7 +12593,7 @@ eidos_paste0 <- function(...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11273,7 +12621,7 @@ eidos_print <- function(x, error = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11301,7 +12649,7 @@ eidos_rev <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11330,7 +12678,7 @@ eidos_size <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11354,13 +12702,13 @@ eidos_sort <- function(x, ascending = NULL) {
 #' @aliases E$sortBy
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type . 
-#' @details \strong{Eidos function:} Returns a sorted copy of x: a new vector with the same elements as x, but in sorted order. If the optional logical parameter ascending is T (the default), then the sorted order will be ascending; if it is F, the sorted order will be descending. The ordering is determined according to the same logic as the < and > operators in Eidos. The property argument gives the name of the property within the elements of x according to which sorting should be done. This must be a simple property name; it cannot be a property path. For example, to sort a Mutation vector by the selection coefficients of the mutations, you would simply pass "selectionCoeff", including the quotes, for property. To sort a non-object vector, use sort(). To obtain indices for sorting, use order().
+#' @details \strong{Eidos function:} Returns a sorted copy of x: a new vector with the same elements as x, but in sorted order. If the optional logical parameter ascending is T (the default), then the sorted order will be ascending; if it is F, the sorted order will be descending. The ordering is determined according to the same logic as the < and > operators in Eidos. The property argument gives the name of the property within the elements of x according to which sorting should be done. This must be a simple property name; it cannot be a property path. For example, to sort a Mutation vector by the dominance coefficients of the mutations, you would simply pass "dominance", including the quotes, for property. To sort a non-object vector, use sort(). To obtain indices for sorting, use order().
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11389,7 +12737,7 @@ eidos_sortBy <- function(x, property, ascending = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11418,7 +12766,7 @@ eidos_str <- function(x, error = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11447,7 +12795,7 @@ eidos_tabulate <- function(bin, maxbin = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11475,7 +12823,7 @@ eidos_unique <- function(x, preserveOrder = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11503,7 +12851,7 @@ eidos_which <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11531,7 +12879,7 @@ eidos_whichMax <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11559,7 +12907,7 @@ eidos_whichMin <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11587,7 +12935,7 @@ eidos_asFloat <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11615,7 +12963,7 @@ eidos_asInteger <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11643,7 +12991,7 @@ eidos_asLogical <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11671,7 +13019,7 @@ eidos_asString <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11699,7 +13047,7 @@ eidos_elementType <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11727,7 +13075,7 @@ eidos_isFloat <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11755,7 +13103,7 @@ eidos_isInteger <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11783,7 +13131,7 @@ eidos_isLogical <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11811,7 +13159,7 @@ eidos_isNULL <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11839,7 +13187,7 @@ eidos_isObject <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11867,7 +13215,7 @@ eidos_isString <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11901,7 +13249,7 @@ eidos_type <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11929,7 +13277,7 @@ eidos_grep <- function(pattern, x, ignoreCase = NULL, grammar = NULL, value = NU
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11959,7 +13307,7 @@ eidos_nchar <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -11989,7 +13337,7 @@ eidos_strcontains <- function(x, s, pos = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12018,7 +13366,7 @@ eidos_strfind <- function(x, s, pos = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12047,7 +13395,7 @@ eidos_strprefix <- function(x, s) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12076,7 +13424,7 @@ eidos_strsplit <- function(x, sep = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12106,7 +13454,7 @@ eidos_strsuffix <- function(x, s) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12136,7 +13484,7 @@ eidos_substr <- function(x, first, last = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12165,7 +13513,7 @@ eidos_apply <- function(x, margin, lambdaSource) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12193,7 +13541,7 @@ eidos_array <- function(data, dim) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12221,7 +13569,7 @@ eidos_asVector <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12249,7 +13597,7 @@ eidos_cbind <- function(...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12277,7 +13625,7 @@ eidos_colSums <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12307,7 +13655,7 @@ eidos_det <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12335,7 +13683,7 @@ eidos_diag <- function(x = NULL, nrow = NULL, ncol = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12363,7 +13711,7 @@ eidos_dim <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12391,7 +13739,7 @@ eidos_drop <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12420,7 +13768,7 @@ eidos_inverse <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12451,7 +13799,7 @@ eidos_lowerTri <- function(x, diag = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12480,7 +13828,7 @@ eidos_matrix <- function(data, nrow = NULL, ncol = NULL, byrow = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12509,40 +13857,12 @@ eidos_matrixMult <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_matrixPow <- function(x, power) {
   E$matrixPow(x, power)
-}
-
-#' SLiM function nrow
-#' 
-#' \strong{Eidos function:} Documentation for SLiM function \code{nrow}.
-#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
-#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
-#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
-#' 
-#' See \strong{Details} below for complete documentation of this SLiM function.
-#' 
-#' @param x An object of type any.
-#' 
-#' @aliases E$nrow
-#' @family Eidos
-#' @return \strong{Eidos function:} An object of type integer. Return will be of length 1 (a singleton)
-#' @details \strong{Eidos function:} Returns the number of rows in matrix or array x. For vector x, nrow() returns NULL; size() should be used. An equivalent of R's NROW() function, which treats vectors as 1-column matrices, is not provided but would be trivial to implement as a user-defined function.
-#' 
-#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
-#' @section Copyright:
-#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
-#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
-#' on the official website: \url{https://messerlab.org/slim/}
-#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
-#' @export
-eidos_nrow <- function(x) {
-  E$nrow(x)
 }
 
 #' SLiM function ncol
@@ -12565,12 +13885,40 @@ eidos_nrow <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_ncol <- function(x) {
   E$ncol(x)
+}
+
+#' SLiM function nrow
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{nrow}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param x An object of type any.
+#' 
+#' @aliases E$nrow
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type integer. Return will be of length 1 (a singleton)
+#' @details \strong{Eidos function:} Returns the number of rows in matrix or array x. For vector x, nrow() returns NULL; size() should be used. An equivalent of R's NROW() function, which treats vectors as 1-column matrices, is not provided but would be trivial to implement as a user-defined function.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_nrow <- function(x) {
+  E$nrow(x)
 }
 
 #' SLiM function outerProduct
@@ -12594,7 +13942,7 @@ eidos_ncol <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12622,7 +13970,7 @@ eidos_outerProduct <- function(x, y) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12650,7 +13998,7 @@ eidos_rbind <- function(...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12678,7 +14026,7 @@ eidos_rowSums <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12706,7 +14054,7 @@ eidos_t <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12735,7 +14083,7 @@ eidos_tr <- function(x) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12763,7 +14111,7 @@ eidos_upperTri <- function(x, diag = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12780,18 +14128,18 @@ eidos_createDirectory <- function(path) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM function.
 #' 
-#' @param filePath An object of type string (singleton).
+#' @param filePath An object of type string.
 #' 
 #' @aliases E$deleteFile
 #' @family Eidos
-#' @return \strong{Eidos function:} An object of type logical. Return will be of length 1 (a singleton)
-#' @details \strong{Eidos function:} Deletes the file specified by filePath and returns a logical value indicating if the deletion succeeded (T) or failed (F). This function might also be able to delete a directory at filePath, but only if it is empty (apart from the . and .. directory entries that exist on Un*x filesystems). If other files (including invisible files) exist in the directory, deleteFile() will probably fail as a safety measure, in which case the contained files must be deleted individually first. This is vague because the actual policy regarding deletion of directories will depend upon the operating system, since Eidos achieves the deletion by calling an operating-system function.
+#' @return \strong{Eidos function:} An object of type logical. 
+#' @details \strong{Eidos function:} Deletes the file specified by filePath and returns a logical value indicating if the deletion succeeded (T) or failed (F). If filePath contains more than one file path, deletion is attempted for each path, and a vector of corresponding flags indicating the success or failure of each operation is returned. This function might also be able to delete a directory at filePath, but only if it is empty (apart from the . and .. directory entries that exist on Un*x filesystems). If other files (including invisible files) exist in the directory, deleteFile() will probably fail as a safety measure, in which case the contained files must be deleted individually first. This is vague because the actual policy regarding deletion of directories will depend upon the operating system, since Eidos achieves the deletion by calling an operating-system function.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12808,18 +14156,18 @@ eidos_deleteFile <- function(filePath) {
 #' 
 #' See \strong{Details} below for complete documentation of this SLiM function.
 #' 
-#' @param filePath An object of type string (singleton).
+#' @param filePath An object of type string.
 #' 
 #' @aliases E$fileExists
 #' @family Eidos
-#' @return \strong{Eidos function:} An object of type logical. Return will be of length 1 (a singleton)
-#' @details \strong{Eidos function:} Checks the existence of the file specified by filePath and returns a logical value indicating if it exists (T) or does not exist (F). This also works for directories.
+#' @return \strong{Eidos function:} An object of type logical. 
+#' @details \strong{Eidos function:} Checks the existence of the file specified by filePath and returns a logical value indicating if it exists (T) or does not exist (F). This also works for directories. If filePath contains more than one file path, each path is checked for existence, and a vector of corresponding flags indicating the existence of each path is returned.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12848,7 +14196,7 @@ eidos_fileExists <- function(filePath) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12876,7 +14224,7 @@ eidos_filesAtPath <- function(path, fullPaths = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12904,7 +14252,7 @@ eidos_flushFile <- function(filePath) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12928,22 +14276,23 @@ eidos_getwd <- function(void) {
 #' @param quote An object of type string (singleton).
 #' @param dec An object of type string (singleton).
 #' @param comment An object of type string (singleton).
+#' @param skip An object of type integer (singleton).
 #' 
 #' @aliases E$readCSV
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type DataFrame object. Return will be of length 1 (a singleton)
-#' @details \strong{Eidos function:} Reads data from a CSV or other delimited file specified by filePath and returns a DataFrame object containing the data in a tabular form. CSV (comma-separated value) files use a somewhat standard file format in which a table of data is provided, with values within a row separated by commas, while rows in the table are separated by newlines. Software from R to Excel (and Eidos; see the serialize() method of Dictionary) can export data in CSV format. This function can actually also read files that use a delimiter other than commas; TSV (tab-separated value) files are a popular alternative. Since there is substantial variation in the exact file format for CSV files, this documentation will try to specify the precise format expected by this function. Note that CSV files represent values differently that Eidos usually does, and some of the format options allowed by readCSV(), such as decimal commas, are not otherwise available in Eidos. If colNames is T (the default), the first row of data is taken to be a header, containing the string names of the columns in the data table; those names will be used by the resulting DataFrame. If colNames is F, a header row is not expected and column names are auto-generated as X1, X2, etc. If colNames is a string vector, a header row is not expected and colNames will be used as the column names; if additional columns exist beyond the length of colNames their names will be auto-generated. Duplicate column names will generate a warning and be made unique. If colTypes is NULL (the default), the value type for each column will be guessed from the values it contains, as described below. If colTypes is a singleton string, it should contain single-letter codes indicating the desired type for each column, from left to right. The letters lifs have the same meaning as in Eidos signatures (logical, integer, float, and string); in addition, ? may be used to indicate that the type for that column should be guessed as by default, and _ or - may be used to indicate that that column should be skipped - omitted from the returned DataFrame. Other characters in colTypes will result in an error. If additional columns exist beyond the end of the colTypes string their types will be guessed as by default. The separator between values is supplied by sep; it is a comma by default, but a tab can be used instead by supplying tab ("\\\\t" in Eidos), or another character may also be used. If sep is the empty string "", the separator between values is "whitespace", meaning one or more spaces or tabs. When the separator is whitespace, whitespace at the beginning or the end of a line will be ignored. Similarly, the character used to quote string values is a double quote ('"' in Eidos), by default, but another character may be supplied in quote. When the string delimiter is encountered, all following characters are considered to be part of the string until another string delimiter is encountered, terminating the string; this includes spaces, comment characters, newlines, and everything else. Within a string value, the string delimiter itself is used twice in a row to indicate that the delimiter itself is present within the string; for example, if the string value (shown without the usual surrounding quotes to try to avoid confusion) is she said "hello", and the string delimiter is the double quote as it is by default, then in the CSV file the value would be given as "she said ""hello""". The usual Eidos style of escaping characters using a backslash is not part of the CSV standard followed here. (When a string value is provided without using the string delimiter, all following characters are considered part of the string except a newline, the value separator sep, the quote separator quote, and the comment separator comment; if none of those characters are present in the string value, the quote delimiter may be omitted.) The character used to indicate a decimal delimiter in numbers may be supplied with dec; by default this is "." (and so 10.0 would be ten, written with a decimal point), but "," is common in European data files (and so 10,0 would be ten, written with a decimal comma). Note that dec and sep may not be the same, so that it is unambiguous whether 10,0 is two numbers (10 and 0) or one number (10.0). For this reason, European CSV files that use a decimal comma typically use a semicolon as the value separator, which may be supplied with sep=";" to readCSV(). Finally, the remainder of a line following a comment character will be ignored when the file is read; by default comment is the empty string, "", indicating that comments do not exist at all, but "#" is a popular comment prefix. To translate the CSV data into a DataFrame, it is necessary for Eidos to guess what value type each column is unless a column type is specified by colTypes. Quotes surrounding a value are irrelevant to this guess; for example, 1997 and "1997" are both candidates to be integer values (because some programs generate CSV output in which every value is quoted regardless of type). If every value in a column is either true, false, TRUE, FALSE, T, or F, the column will be taken to be logical. Otherwise, if every value in a column is an integer (here defined as an optional + or -, followed by nothing but decimal digits 0123456789), the column will be taken to be integer. Otherwise, if every value in a column is a floating-point number (here defined as an optional + or -, followed by decimal digits 0123456789, optionally a decimal separator and then optionally more decimal digits, and ending with an optional exponent like e7, E+05, or e-2), the column will be taken to be float; the special values NAN, INF, INFINITY, -INF, and -INFINITY (not case-sensitive) are also candidates to be float (if the rest of the column is also convertible to float), representing the corresponding float constants. Otherwise, the column will be taken to be string. NULL and NA are not recognized by readCSV() in CSV files and will be read as strings. Every line in a CSV file must contain the same number of values (forming a rectangular data table); missing values are not allowed by readCSV() since there is no way to represent them in DataFrame (since Eidos has no equivalent of R's NA value). Spaces are considered part of a data field and are not trimmed, following the RFC 4180 standard. These choices are an attempt to provide optimal behavior for most clients, but given the lack of any universal standard for CSV files, and the lack of any type information in the CSV format, they will not always work as desired; in such cases, it should be reasonably straightforward to preprocess input files using standard Unix text-processing tools like sed and awk.
+#' @details \strong{Eidos function:} Reads data from a CSV or other delimited file specified by filePath and returns a DataFrame object containing the data in a tabular form. CSV (comma-separated value) files use a somewhat standard file format in which a table of data is provided, with values within a row separated by commas, while rows in the table are separated by newlines. Software from R to Excel (and Eidos; see the serialize() method of Dictionary) can export data in CSV format. This function can actually also read files that use a delimiter other than commas; TSV (tab-separated value) files are a popular alternative. Since there is substantial variation in the exact file format for CSV files, this documentation will try to specify the precise format expected by this function. Note that CSV files represent values differently than Eidos usually does, and some of the format options allowed by readCSV(), such as decimal commas, are not otherwise available in Eidos. If skip is 0 (the default), reading data begins immediately at the start of the file (but see the description of colNames, below, regarding the possible presence of a header row at the start of the data). Otherwise (if skip is greater than zero), skip specifies the number of lines to skip before beginning to read data from the file. The lines skipped are not examined or processed in any way. If colNames is T (the default), the first row of data is taken to be a header, containing the string names of the columns in the data table; those names will be used by the resulting DataFrame. If colNames is F, a header row is not expected and column names are auto-generated as X1, X2, etc. If colNames is a string vector, a header row is not expected and colNames will be used as the column names; if additional columns exist beyond the length of colNames their names will be auto-generated. Duplicate column names will generate a warning and be made unique. If colTypes is NULL (the default), the value type for each column will be guessed from the values it contains, as described below. If colTypes is a singleton string, it should contain single-letter codes indicating the desired type for each column, from left to right. The letters lifs have the same meaning as in Eidos signatures (logical, integer, float, and string); in addition, ? may be used to indicate that the type for that column should be guessed as by default, and _ or - may be used to indicate that that column should be skipped - omitted from the returned DataFrame. Other characters in colTypes will result in an error. If additional columns exist beyond the end of the colTypes string their types will be guessed as by default. The separator between values is supplied by sep; it is a comma by default, but a tab can be used instead by supplying tab ("\\\\t" in Eidos), or another character may also be used. If sep is the empty string "", the separator between values is "whitespace", meaning one or more spaces or tabs. When the separator is whitespace, whitespace at the beginning or the end of a line will be ignored. Similarly, the character used to quote string values is a double quote ('"' in Eidos), by default, but another character may be supplied in quote. When the string delimiter is encountered, all following characters are considered to be part of the string until another string delimiter is encountered, terminating the string; this includes spaces, comment characters, newlines, and everything else. Within a string value, the string delimiter itself is used twice in a row to indicate that the delimiter itself is present within the string; for example, if the string value (shown without the usual surrounding quotes to try to avoid confusion) is she said "hello", and the string delimiter is the double quote as it is by default, then in the CSV file the value would be given as "she said ""hello""". The usual Eidos style of escaping characters using a backslash is not part of the CSV standard followed here. (When a string value is provided without using the string delimiter, all following characters are considered part of the string except a newline, the value separator sep, the quote separator quote, and the comment separator comment; if none of those characters are present in the string value, the quote delimiter may be omitted.) The character used to indicate a decimal delimiter in numbers may be supplied with dec; by default this is "." (and so 10.0 would be ten, written with a decimal point), but "," is common in European data files (and so 10,0 would be ten, written with a decimal comma). Note that dec and sep may not be the same, so that it is unambiguous whether 10,0 is two numbers (10 and 0) or one number (10.0). For this reason, European CSV files that use a decimal comma typically use a semicolon as the value separator, which may be supplied with sep=";" to readCSV(). Finally, the remainder of a line following a comment character will be ignored when the file is read; by default comment is the empty string, "", indicating that comments do not exist at all, but "#" is a popular comment prefix. To translate the CSV data into a DataFrame, it is necessary for Eidos to guess what value type each column is unless a column type is specified by colTypes. Quotes surrounding a value are irrelevant to this guess; for example, 1997 and "1997" are both candidates to be integer values (because some programs generate CSV output in which every value is quoted regardless of type). If every value in a column is either true, false, TRUE, FALSE, T, or F, the column will be taken to be logical. Otherwise, if every value in a column is an integer (here defined as an optional + or -, followed by nothing but decimal digits 0123456789), the column will be taken to be integer. Otherwise, if every value in a column is a floating-point number (here defined as an optional + or -, followed by decimal digits 0123456789, optionally a decimal separator and then optionally more decimal digits, and ending with an optional exponent like e7, E+05, or e-2), the column will be taken to be float; the special values NAN, INF, INFINITY, -INF, and -INFINITY (not case-sensitive) are also candidates to be float (if the rest of the column is also convertible to float), representing the corresponding float constants. Otherwise, the column will be taken to be string. NULL and NA are not recognized by readCSV() in CSV files and will be read as strings. Every line in a CSV file must contain the same number of values (forming a rectangular data table); missing values are not allowed by readCSV() since there is no way to represent them in DataFrame (since Eidos has no equivalent of R's NA value). Spaces are considered part of a data field and are not trimmed, following the RFC 4180 standard. These choices are an attempt to provide optimal behavior for most clients, but given the lack of any universal standard for CSV files, and the lack of any type information in the CSV format, they will not always work as desired; in such cases, it should be reasonably straightforward to preprocess input files using standard Unix text-processing tools like sed and awk.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
-eidos_readCSV <- function(filePath, colNames = NULL, colTypes = NULL, sep = NULL, quote = NULL, dec = NULL, comment = NULL) {
-  E$readCSV(filePath, colNames = NULL, colTypes = NULL, sep = NULL, quote = NULL, dec = NULL, comment = NULL)
+eidos_readCSV <- function(filePath, colNames = NULL, colTypes = NULL, sep = NULL, quote = NULL, dec = NULL, comment = NULL, skip = NULL) {
+  E$readCSV(filePath, colNames = NULL, colTypes = NULL, sep = NULL, quote = NULL, dec = NULL, comment = NULL, skip = NULL)
 }
 
 #' SLiM function readFile
@@ -12966,7 +14315,7 @@ eidos_readCSV <- function(filePath, colNames = NULL, colTypes = NULL, sep = NULL
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -12994,7 +14343,7 @@ eidos_readFile <- function(filePath) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13022,7 +14371,7 @@ eidos_setwd <- function(path) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13053,7 +14402,7 @@ eidos_tempdir <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13084,7 +14433,7 @@ eidos_writeFile <- function(filePath, contents, append = NULL, compress = NULL) 
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13112,7 +14461,7 @@ eidos_writeTempFile <- function(prefix, suffix, contents, compress = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13135,13 +14484,13 @@ eidos_cmColors <- function(n) {
 #' @aliases E$colors
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type string. 
-#' @details \strong{Eidos function:} Generate colors in a standard color palette. If x is a singleton integer, the returned vector will contain x color strings representing x colors equidistant along the named palette, spanning its full extent. Alternatively, if x is a float vector of values in [0,1], the returned vector will contain one color string for each value in x, representing the color at the corresponding fraction along the named palette (values outside [0,1] will be clamped to that range). (Note that the function signature states the type of x as numeric, but in this function the integer and float cases have completely different semantic meanings.) The color palette specified by name may be any of the following color palettes based upon color palettes in R: "cm", "heat", and "terrain". It may also be one of the following color palettes based on color palettes in MATLAB (and the Turbo palette from Anton Mikhailov of the Google AI group, based upon the Jet palette provided by MATLAB): "parula", "hot", "jet", "turbo", and "gray". Finally, it may be one of the following color palettes based upon color palettes in Matplotlib, also available in the viridis R package: "magma", "inferno", "plasma", "viridis", and "cividis". These color palettes are designed to be perceptually uniform, changing continuously and linearly. They are also designed to perform well even for users with red-green colorblindness; the "cividis" palette, in particular, is designed to look nearly identical to those with and without red-green colorblindness, to be perceptually uniform in both hue and brightness, and to increase linearly in brightness. This function replaces the deprecated cmColors(), heatColors(), and terrainColors() functions, and adds several several additional color palettes to Eidos. See rainbow() for another color palette function.
+#' @details \strong{Eidos function:} Generate colors in a standard color palette. If x is a singleton integer, the returned vector will contain x color strings representing x colors equidistant along the named palette, spanning its full extent. Alternatively, if x is a float vector of values in [0,1], the returned vector will contain one color string for each value in x, representing the color at the corresponding fraction along the named palette (values outside [0,1] will be clamped to that range). (Note that the function signature states the type of x as numeric, but in this function the integer and float cases have completely different semantic meanings.) The color palette specified by name may be any of the following color palettes based upon color palettes in R: "cm", "heat", and "terrain". It may also be one of the following color palettes based on color palettes in MATLAB (and the Turbo palette from Anton Mikhailov of the Google AI group, based upon the Jet palette provided by MATLAB): "parula", "hot", "jet", "turbo", and "gray". Finally, it may be one of the following color palettes based upon color palettes in Matplotlib, also available in the viridis R package: "magma", "inferno", "plasma", "viridis", and "cividis". These color palettes are designed to be perceptually uniform, changing continuously and linearly. They are also designed to perform well even for users with red-green colorblindness; the "cividis" palette, in particular, is designed to look nearly identical to those with and without red-green colorblindness, to be perceptually uniform in both hue and brightness, and to increase linearly in brightness. This function replaces the deprecated cmColors(), heatColors(), and terrainColors() functions, and adds several several additional color palettes to Eidos. See rainbow() for another color palette function. The Palette class provides the ability to define your own color palettes, in addition to those offered by this function.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13169,7 +14518,7 @@ eidos_colors <- function(x, name) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13197,7 +14546,7 @@ eidos_color2rgb <- function(color) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13225,7 +14574,7 @@ eidos_heatColors <- function(n) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13252,13 +14601,13 @@ eidos_hsv2rgb <- function(hsv) {
 #' @aliases E$rainbow
 #' @family Eidos
 #' @return \strong{Eidos function:} An object of type string. 
-#' @details \strong{Eidos function:} Generate colors in a "rainbow" color palette. The number of colors desired is passed in n, and the returned vector will contain n color strings. Parameters s and v control the saturation and value of the rainbow colors generated. The color sequence begins with the hue start, and ramps to the hue end, in a counter-clockwise direction around the standard HSV color wheel if ccw is T (the default, following R), otherwise in a clockwise direction. If end is NULL (the default), a value of (n-1)/n is used, producing a complete rainbow around the color wheel when start is also the default value of 0.0. See colors() for other color palettes.
+#' @details \strong{Eidos function:} Generate colors in a "rainbow" color palette. The number of colors desired is passed in n, and the returned vector will contain n color strings. Parameters s and v control the saturation and value of the rainbow colors generated. The color sequence begins with the hue start, and ramps to the hue end, in a counter-clockwise direction around the standard HSV color wheel if ccw is T (the default, following R), otherwise in a clockwise direction. If end is NULL (the default), a value of (n-1)/n is used, producing a complete rainbow around the color wheel when start is also the default value of 0.0. See colors() for other color palettes, and the Palette class for the ability to define your own palettes.
 #' 
 #' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13286,7 +14635,7 @@ eidos_rainbow <- function(n, s = NULL, v = NULL, start = NULL, end = NULL, ccw =
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13314,7 +14663,7 @@ eidos_rgb2color <- function(rgb) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13342,7 +14691,7 @@ eidos_rgb2hsv <- function(rgb) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13371,7 +14720,7 @@ eidos_terrainColors <- function(n) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13399,7 +14748,7 @@ eidos_assert <- function(assertions, message = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13427,7 +14776,7 @@ eidos_beep <- function(soundName = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13455,7 +14804,7 @@ eidos_citation <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13483,7 +14832,7 @@ eidos_clock <- function(type = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13511,7 +14860,7 @@ eidos_date <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13540,7 +14889,7 @@ eidos_debugIndent <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13569,7 +14918,7 @@ eidos_defineConstant <- function(symbol, value) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13598,7 +14947,7 @@ eidos_defineGlobal <- function(symbol, value) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13627,7 +14976,7 @@ eidos_doCall <- function(functionName, ...) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13655,7 +15004,7 @@ eidos_executeLambda <- function(lambdaSource, timed = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13683,7 +15032,7 @@ eidos_exists <- function(symbol) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13711,7 +15060,7 @@ eidos_functionSignature <- function(functionName = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13739,7 +15088,7 @@ eidos_functionSource <- function(functionName) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13767,7 +15116,7 @@ eidos_getSeed <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13795,7 +15144,7 @@ eidos_license <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13823,7 +15172,7 @@ eidos_ls <- function(showSymbolTables = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13851,7 +15200,7 @@ eidos_parallelGetNumThreads <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13879,7 +15228,7 @@ eidos_parallelGetMaxThreads <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13907,7 +15256,7 @@ eidos_parallelGetTaskThreadCounts <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13935,12 +15284,40 @@ eidos_parallelSetNumThreads <- function(numThreads = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
 eidos_parallelSetTaskThreadCounts <- function(dict) {
   E$parallelSetTaskThreadCounts(dict)
+}
+
+#' SLiM function readLine
+#' 
+#' \strong{Eidos function:} Documentation for SLiM function \code{readLine}.
+#' Note that the R function is a stub, it does not do anything in R (except bring up this documentation). It will only do
+#' anything useful when used inside a \code{\link{slim_block}} function further nested in a \code{\link{slim_script}}
+#' function call, where it will be translated into valid SLiM code as part of a full SLiM script.
+#' 
+#' See \strong{Details} below for complete documentation of this SLiM function.
+#' 
+#' @param void An object of type object.
+#' 
+#' @aliases E$readLine
+#' @family Eidos
+#' @return \strong{Eidos function:} An object of type string. Return will be of length 1 (a singleton)
+#' @details \strong{Eidos function:} Reads a line of input from the "standard input" file. This function is intended to allow for communication between a running Eidos script (such as a SLiM simulation) and an external process that is sending input to it. It reads one line from the standard input and returns it as a singleton string. This is done with the C++ function std::getline(), using the std::cin file. If that call returns false (typically because the end-of-file was reached or there was a read error of some kind), the empty string "" will be returned. The system() function can also be helpful for related situations. This function will raise an error if called in a GUI environment such as EidosScribe, SLiMgui, or SLiMguiLegacy, since there is no standard input set up for the running script in those environments.
+#' 
+#' Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
+#' @section Copyright:
+#' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
+#' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' on the official website: \url{https://messerlab.org/slim/}
+#' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
+#' @export
+eidos_readLine <- function(void) {
+  E$readLine(void)
 }
 
 #' SLiM function rm
@@ -13963,7 +15340,7 @@ eidos_parallelSetTaskThreadCounts <- function(dict) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -13993,7 +15370,7 @@ eidos_rm <- function(variableNames = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14021,7 +15398,7 @@ eidos_sapply <- function(x, lambdaSource, simplify = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14050,7 +15427,7 @@ eidos_setSeed <- function(seed) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14078,7 +15455,7 @@ eidos_source <- function(filePath, chdir = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14106,7 +15483,7 @@ eidos_stop <- function(message = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14134,7 +15511,7 @@ eidos_suppressWarnings <- function(suppress) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14166,7 +15543,7 @@ eidos_sysinfo <- function(key) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14194,7 +15571,7 @@ eidos_system <- function(command, args = NULL, input = NULL, stderr = NULL, wait
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14222,7 +15599,7 @@ eidos_time <- function(void) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14250,7 +15627,7 @@ eidos_usage <- function(type = NULL) {
 #' @section Copyright:
 #' This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 #' which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-#' Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+#' Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 #' on the official website: \url{https://messerlab.org/slim/}
 #' @author Benjamin C Haller (\email{bhaller@@benhaller.com}) and Philipp W Messer (\email{messer@@cornell.edu})
 #' @export
@@ -14303,6 +15680,8 @@ NULL
 #' This class has the following properties:
 #' \describe{
 #' \item{colorSubstitution}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The color used to display substitutions in SLiMgui when both mutations and substitutions are being displayed in the chromosome view. Outside of SLiMgui, this property still exists, but is not used by SLiM. Colors may be specified by name, or with hexadecimal RGB values of the form "#RRGGBB". If colorSubstitution is the empty string, "", SLiMgui will defer to the color scheme of each MutationType, just as it does when only substitutions are being displayed. The default, "3333FF", causes all substitutions to be shown as dark blue when displayed in conjunction with mutations, to prevent the view from becoming too noisy. Note that when substitutions are displayed without mutations also being displayed, this value is ignored by SLiMgui and the substitutions use the color scheme of each MutationType.}
+#' \item{contigAssembly}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The contig assembly name for this chromosome. This is used in VCF output, to provide the value for the assembly key of the ##contig header line. Otherwise, it is not used by SLiM. The default value for this property is the empty string, "". See also the contigURL and name properties.}
+#' \item{contigURL}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The contig URL for this chromosome. This is used in VCF output, to provide the value for the URL key of the ##contig header line. Otherwise, it is not used by SLiM. The default value for this property is the empty string, "". See also the contigAssembly and name properties.}
 #' \item{geneConversionEnabled}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} When gene conversion has been enabled by calling initializeGeneConversion(), switching to the DSB recombination model, this property is T; otherwise, when using the crossover breakpoints model, it is F.}
 #' \item{geneConversionGCBias}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The gene conversion bias coefficient, which expresses a bias in the resolution of heteroduplex mismatches in complex gene conversion tracts. When gene conversion has not been enabled by calling initializeGeneConversion(), this property will be unavailable.}
 #' \item{geneConversionNonCrossoverFraction}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The fraction of double-stranded breaks that result in non-crossover events. When gene conversion has not been enabled by calling initializeGeneConversion(), this property will be unavailable.}
@@ -14326,7 +15705,7 @@ NULL
 #' \item{mutationRates}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The mutation rate for each of the mutation rate regions specified by mutationEndPositions. When using sex-specific mutation rate maps, this property will be unavailable; see mutationRatesF and mutationRatesM. This property is unavailable in nucleotide-based models.}
 #' \item{mutationRatesF}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The mutation rate for each of the mutation rate regions specified by mutationEndPositionsF, when using sex-specific mutation rate maps; unavailable otherwise. This property is unavailable in nucleotide-based models.}
 #' \item{mutationRatesM}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The mutation rate for each of the mutation rate regions specified by mutationEndPositionsM, when using sex-specific mutation rate maps; unavailable otherwise. This property is unavailable in nucleotide-based models.}
-#' \item{name}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The name of the chromosome, as given to initializeChromosome(). The chromosome name is not used by SLiM, and may be whatever you wish.}
+#' \item{name}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The name of the chromosome, as given to initializeChromosome(); see the documentation for that function. The chromosome name is used by SLiM as a full-length identifier for the chromosome in situations where that is needed; in particular, in VCF output and input it is used as the contig ID and the value of the CHROM column. If it is used for such purposes, it is up to the user to ensure that it obeys any necessary naming restrictions imposed by those uses. See also the contigAssembly and contigURL properties.}
 #' \item{overallMutationRate}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The overall mutation rate across the whole chromosome determining the overall number of mutation events that will occur anywhere in the chromosome, as calculated from the individual mutation ranges and rates as well as the coverage of the chromosome by genomic elements (since mutations are only generated within genomic elements, regardless of the mutation rate map). When using sex-specific mutation rate maps, this property will unavailable; see overallMutationRateF and overallMutationRateM. This property is unavailable in nucleotide-based models.}
 #' \item{overallMutationRateF}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The overall mutation rate for females, when using sex-specific mutation rate maps; unavailable otherwise. See overallMutationRate for further explanation. This property is unavailable in nucleotide-based models.}
 #' \item{overallMutationRateM}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The overall mutation rate for males, when using sex-specific mutation rate maps; unavailable otherwise. See overallMutationRate for further explanation. This property is unavailable in nucleotide-based models.}
@@ -14370,6 +15749,7 @@ NULL
 #' \item{allScriptBlocks}{A property of type SLiMEidosBlock object.  This property is a constant, so it is not modifiable. \strong{Property Description:} All registered SLiMEidosBlock objects in the simulation. These are guaranteed to be in sorted order, by their id property.}
 #' \item{allSpecies}{A property of type Species object.  This property is a constant, so it is not modifiable. \strong{Property Description:} All of the Species objects defined in the simulation (in species declaration order).}
 #' \item{allSubpopulations}{A property of type Subpopulation object.  This property is a constant, so it is not modifiable. \strong{Property Description:} All of the Subpopulation objects defined in the simulation.}
+#' \item{allTraits}{A property of type Trait object.  This property is a constant, so it is not modifiable. \strong{Property Description:} All of the Trait objects defined in the simulation (in species declaration order, primarily, and in order of their index within a species, secondarily).}
 #' \item{cycleStage}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The current cycle stage, as a string. The values of this property essentially mirror the cycle stages of WF and nonWF models. Common values include "first" (during execution of first() events), "early" (during execution of early() events), "reproduction" (during offspring generation), "fitness" (during fitness evaluation), "survival" (while applying selection and mortality in nonWF models), and "late" (during execution of late() events). Other possible values include "begin" (during internal setup before each cycle), "tally" (while tallying mutation reference counts and removing fixed mutations), "swap" (while swapping the offspring generation into the parental generation in WF models), "end" (during internal bookkeeping after each cycle), and "console" (during the in-between-ticks state in which commands in SLiMgui's Eidos console are executed). It would probably be a good idea not to use this latter set of values; they are probably not user-visible during ordinary model execution anyway. During execution of initialize() callbacks, no Community object yet exists and so this property cannot be accessed. To detect this state, use exists("community"); if that is F, community does not exist, and therefore your code is executing during initialize() callbacks (or outside of SLiM entirely, in some other Eidos-based context).}
 #' \item{logFiles}{A property of type LogFile object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The LogFile objects being used in the simulation.}
 #' \item{modelType}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The type of model being simulated, as specified in initializeSLiMModelType(). This will be "WF" for WF models (Wright-Fisher models, the default), or "nonWF" for nonWF models (non-Wright-Fisher models). This must be the same for all species in the community; it is therefore a property on Community, not Species.}
@@ -14474,10 +15854,11 @@ NULL
 #' \describe{
 #' \item{chromosome}{A property of type Chromosome object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The Chromosome object which this haplosome represents; for example, if this haplosome represents the X sex chromosome in a particular individual, then this property provides the Chromosome object that defines the genetic structure of the X sex chromosome in that individual's species.}
 #' \item{chromosomeSubposition}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The position index of the haplosome, within the set of haplosomes associated with the Chromosome object which this haplosome represents. For example, if an individual in a multi-chromosome model has two haplosomes that represent a given chromosome within its haplosomes vector, the first of those haplosomes will have a chromosomeSubposition value of 0, the second will have a chromosomeSubposition value of 1. For an intrinsically diploid chromosome in individuals generated by a standard biparental cross, the first haplosome (at subposition 0) came from its first parent (the female parent, in sexual models), and the second haplosome (at subposition 1) came from its second parent (the male parent, in sexual models).}
-#' \item{haplosomePedigreeID}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T), haplosomePedigreeID is a "semi-unique" non-negative identifier for each haplosome in a simulation, never re-used throughout the duration of the simulation run. The haplosomePedigreeID of a given haplosome will be equal to either (2*pedigreeID) or (2*pedigreeID + 1) of the individual that the haplosome belongs to (the former for a first haplosome of the individual, the latter for a second haplosome of the individual if one exists); this invariant relationship is guaranteed. This value is "semi-unique" in the sense that it is shared by all of the first haplosomes of an individual, or by all of the second haplosomes of an individual. In a single-chromosome model, a given individual will have just one first haplosome, and perhaps (depending on the chromosome type) one second haplosome, and so the value of haplosomePedigreeID for each of those haplosomes will be truly unique. In a multi-chromosome model, however, an individual has a first haplosome for each chromosome, and perhaps (depending on the chromosome types) a second haplosome for each chromosome. In that case, the value of haplosomePedigreeID is unique in the sense that it is different for each individual, but it is not unique in the sense that it will be shared by other haplosomes within the same individual - shared by all the first haplosomes, or shared by all the second haplosomes. This "semi-uniqueness" is intentional; it allows haplosomePedigreeID to be used as a "key" that associates the haplosomes of an individual across disparate datasets, such as across the different tree sequences for each chromosome that are produced by tree-sequence recording in a multi-chromosome model. See sections 1.5.1 and 8.3 for further discussion of multi-chromosome models. If pedigree tracking is not enabled, this property is unavailable.}
+#' \item{haplosomePedigreeID}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T) or tree-sequence recording is turned on with initializeTreeSeq(), haplosomePedigreeID is a "semi-unique" non-negative identifier for each haplosome in a simulation, never re-used throughout the duration of the simulation run. The haplosomePedigreeID of a given haplosome will be equal to either (2*pedigreeID) or (2*pedigreeID + 1) of the individual that the haplosome belongs to (the former for a first haplosome of the individual, the latter for a second haplosome of the individual if one exists); this invariant relationship is guaranteed. This value is "semi-unique" in the sense that it is shared by all of the first haplosomes of an individual, or by all of the second haplosomes of an individual. In a single-chromosome model, a given individual will have just one first haplosome, and perhaps (depending on the chromosome type) one second haplosome, and so the value of haplosomePedigreeID for each of those haplosomes will be truly unique. In a multi-chromosome model, however, an individual has a first haplosome for each chromosome, and perhaps (depending on the chromosome types) a second haplosome for each chromosome. In that case, the value of haplosomePedigreeID is unique in the sense that it is different for each individual, but it is not unique in the sense that it will be shared by other haplosomes within the same individual - shared by all the first haplosomes, or shared by all the second haplosomes. This "semi-uniqueness" is intentional; it allows haplosomePedigreeID to be used as a "key" that associates the haplosomes of an individual across disparate datasets, such as across the different tree sequences for each chromosome that are produced by tree-sequence recording in a multi-chromosome model. If neither pedigree tracking nor tree-sequence recording is enabled, this property is unavailable.}
 #' \item{individual}{A property of type Individual object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The Individual object to which this haplosome belongs.}
 #' \item{isNullHaplosome}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} T if the haplosome is a "null" haplosome, F if it is an ordinary haplosome object. Null haplosomes are used as placeholders when a real haplosome doesn't exist in a particular slot, allowing SLiM's code to operate in the same way across a wide variety of genomic configurations. For example, when simulating chromosome type "X" (an X chromosome), the second haplosome for that chromosome in males will be a null haplosome, preserving a constant number of haplosomes for all individuals even though males have one X while females have two. Null haplosomes should not be accessed or manipulated.}
-#' \item{mutations}{A property of type Mutation object.  This property is a constant, so it is not modifiable. \strong{Property Description:} All of the Mutation objects present in this haplosome.}
+#' \item{mutationCount}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The number of Mutation objects present in this haplosome. This property is provided as a convenience, and for efficiency; the result of haplosome.mutationCount will be equal to size(haplosome.mutations).}
+#' \item{mutations}{A property of type Mutation object.  This property is a constant, so it is not modifiable. \strong{Property Description:} All of the Mutation objects present in this haplosome. If you only need the number of mutations present, use the mutationCount property.}
 #' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use. Note that the Haplosome objects used by SLiM are new with every new individual, so the tag value of each new offspring haplosome generated in each tick will be initially undefined.}
 #' }
 NULL
@@ -14496,11 +15877,12 @@ NULL
 #' @details 5.7.1 Individual properties 5.7 Class Individual
 #' This class has the following methods (functions):
 #' \itemize{
-#' \item{\code{\link{containsMutations}}}
+#' \item{\code{\link{calculateFitness}}}
 #' }
 #' This class has the following properties:
 #' \describe{
 #' \item{age}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The age of the individual, measured in cycles. A newly generated offspring individual will have an age of 0 in the same tick in which it was created. The age of every individual is incremented by one at the same point that its species cycle counter is incremented, at the end of the tick cycle, if and only if its species was active in that tick. The age of individuals may be changed; usually this only makes sense when setting up the initial state of a model, however.}
+#' \item{cachedFitness}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The fitness value calculated for the individual. The fitness value returned is a cached value; mutationEffect() and fitnessEffect() callbacks are therefore not called as a side effect of this method. It is always an error to access cachedFitness from inside a mutationEffect() or fitnessEffect() callback, since fitness values are in the middle of being set up. In WF models, it is also an error to access cachedFitness from a late() event, because fitness values for the new offspring generation have not yet been calculated and are undefined. In nonWF models, the population may be a mixture of new and old individuals, so instead, NAN will be returned as the fitness of any new offspring whose fitness has not yet been calculated. When new subpopulations are first created with addSubpop() or addSubpopSplit(), the fitness of all of the newly created individuals is considered to be 1.0 until fitness values are recalculated. See the cachedFitness() method of class Subpopulation for another way to access the cached fitness values for individuals.}
 #' \item{color}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The color used to display the individual in SLiMgui. Outside of SLiMgui, this property still exists, but is not used by SLiM. Colors may be specified by name, or with hexadecimal RGB values of the form "#RRGGBB" (see the Eidos manual). If color is the empty string, "", SLiMgui's default (fitness-based) color scheme is used; this is the default for new Individual objects. Note that named colors will be converted to RGB internally, so the value of this property will always be a hexadecimal RGB color string (or "").}
 #' \item{fitnessScaling}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A float scaling factor applied to the individual's fitness (i.e., the fitness value computed for the individual will be multiplied by this value). This provides a simple, fast way to modify the fitness of an individual; conceptually it is similar to returning a fitness effect for the individual from a fitnessEffect() callback, but without the complexity and performance overhead of implementing such a callback. To scale the fitness of all individuals in a subpopulation by the same factor, see the fitnessScaling property of Subpopulation. The value of fitnessScaling is reset to 1.0 every tick, so that any scaling factor set lasts for only a single tick. This reset occurs immediately after fitness values are calculated, in both WF and nonWF models.}
 #' \item{haploidGenome1}{A property of type Haplosome object.  This property is a constant, so it is not modifiable. \strong{Property Description:} A vector of all Haplosome objects associated with this individual that are attributed to its first parent (the female parent, in sexual models). This method assumes the individual was generated by the typical method for each chromosome type, as explained below; it does not trace back the true ancestry of each haplosome. The semantics of this are more obvious for some chromosome types than others, depending on the inheritance pattern of the chromosome as described in initializeChromosome(). For chromosomes with two associated haplosomes (types "A", "X", "Z", "H-", and "-Y"), the first haplosome is assumed to be from the first parent, and is thus included, whereas the second haplosome is assumed to be from the second parent and is thus not included. For chromosomes with one associated haplosome that is inherited from the female/first parent in one way or another (types "W", "HF", and "FL"), that haplosome is always included. For type "H", the single haplosome is assumed to have come from the first parent (since clonal inheritance is the common case), and so is included. Other chromosome types ("Y", "HM", "ML") are never included. See also the haploidGenome1NonNull property and the haplosomesForChromosomes() method.}
@@ -14512,7 +15894,7 @@ NULL
 #' \item{index}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The index of the individual in the individuals vector of its Subpopulation.}
 #' \item{meanParentAge}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The average age of the parents of this individual, measured in cycles. Parentless individuals will have a meanParentAge of 0.0. The mean parent age is determined when a new offspring is generated, from the age property of the parent or parents involved in generating the offspring. For addRecombinant() and addMultiRecombinant() that is somewhat complex; see those methods for details.}
 #' \item{migrant}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} Set to T if the individual is a recent migrant, F otherwise. The definition of "recent" depends upon the model type (WF or nonWF). In WF models, this flag is set at the point when a new child is generated if it is a migrant (i.e., if its source subpopulation is not the same as its subpopulation), and remains valid, with the same value, for the rest of the individual's lifetime. In nonWF models, this flag is F for all new individuals, is set to F in all individuals at the end of the reproduction tick cycle stage, and is set to T on all individuals moved to a new subpopulation by takeMigrants() or a survival() callback; the T value set by takeMigrants() or survival() will remain until it is reset at the end of the next reproduction tick cycle stage.}
-#' \item{pedigreeID}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T), pedigreeID is a unique non-negative identifier for each individual in a simulation, never re-used throughout the duration of the simulation run. If pedigree tracking is not enabled, this property is unavailable.}
+#' \item{pedigreeID}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T) or tree-sequence recording is turned on with initializeTreeSeq(), pedigreeID is a unique non-negative identifier for each individual in a simulation, never re-used throughout the duration of the simulation run. If neither pedigree tracking nor tree-sequence recording is enabled, this property is unavailable.}
 #' \item{pedigreeParentIDs}{A property of type integer.  This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T), pedigreeParentIDs contains the values of pedigreeID that were possessed by the parents of an individual; it is thus a vector of two values. If pedigree tracking is not enabled, this property is unavailable. Parental values may be -1 if insufficient ticks have elapsed for that information to be available (because the simulation just started, or because a subpopulation is new).}
 #' \item{pedigreeGrandparentIDs}{A property of type integer.  This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T), pedigreeGrandparentIDs contains the values of pedigreeID that were possessed by the grandparents of an individual; it is thus a vector of four values. If pedigree tracking is not enabled, this property is unavailable. Grandparental values may be -1 if insufficient ticks have elapsed for that information to be available (because the simulation just started, or because a subpopulation is new).}
 #' \item{reproductiveOutput}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} If pedigree tracking is turned on with initializeSLiMOptions(keepPedigrees=T), reproductiveOutput contains the number of offspring for which this individual has been a parent. If pedigree tracking is not enabled, this property is unavailable. If an individual is a parent by cloning or selfing, or as both parents for a biparental mating, this value is incremented by two. Involvement of an individual as a parent for an addRecombinant() or addMultiRecombinant() call does not change this property's value, since the reproductive contribution in that case is unclear; one must conduct separate bookkeeping for that case if necessary, or use tree-sequence recording to infer it from the inheritance record. See also the Subpopulation property lifetimeReproductiveOutput.}
@@ -14603,20 +15985,24 @@ NULL
 #' @details 5.10.1 Mutation properties 5.10 Class Mutation
 #' This class has the following methods (functions):
 #' \itemize{
-#' \item{\code{\link{setMutationType}}}
+#' \item{\code{\link{dominanceForTrait}}}
 #' }
 #' This class has the following properties:
 #' \describe{
 #' \item{chromosome}{A property of type Chromosome object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The Chromosome object with which the mutation is associated.}
+#' \item{dominance}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The dominance coefficient(s) of the mutation, taken from the default dominance coefficient(s) of its MutationType. In a multi-trait model, this property provides the dominance coefficients for all of the traits (in the order in which the traits were defined). For more control, see the dominanceForTrait() method. Also note that a dynamic property named <trait-name>Dominance is defined on Mutation for each trait in the species, providing direct access to the dominance of a mutation for a specific trait. The dominance coefficient(s) of a mutation can be changed with the setDominanceForTrait() method, or through the <trait-name>Dominance property. If the target mutation has been configured to exhibit independent dominance for a given trait by setting its dominance value for that trait to NAN, as discussed in initializeMutationType() and setDominanceForTrait(), this property does not provide that value of NAN; instead, it provides the dominance value that will actually be used by SLiM to implement independent dominance, referred to as the "realized" dominance value (see isIndependentDominanceForTrait() for the way to determine whether independent dominance is configured for a trait). This realized dominance value depends upon the mutation's corresponding effect size, and may change if the effect size changes. The class Trait documentation provides further discussion of independent dominance. Due to internal optimizations, these values may not be exactly equal to the original values that were set.}
+#' \item{effectSize}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The effect size(s) of the mutation, initially drawn from the distribution of effect size of its MutationType. In a multi-trait model, this property provides the effect sizes for all of the traits (in the order in which the traits were defined). For more control, see the effectSizeForTrait() method. Also note that a dynamic property named <trait-name>EffectSize is defined on Mutation for each trait in the species, providing direct access to the effect size of a mutation for a specific trait. The effect sizes of a mutation can be changed with the setEffectSizeForTrait() method, or through the <trait-name>EffectSize property. Due to internal optimizations, these values may not be exactly equal to the original values that were set.}
+#' \item{hemizygousDominance}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The hemizygous dominance coefficient(s) of the mutation, taken from the default hemizygous dominance coefficient(s) of its MutationType. In a multi-trait model, this property provides the hemizygous dominance coefficients for all of the traits (in the order in which the traits were defined). For more control, see the hemizygousDominanceForTrait() method. Also note that a dynamic property named <trait-name>HemizygousDominance is defined for each trait in the model, providing direct access to the hemizygous dominance of a mutation for a specific trait. The coefficient(s) for a mutation can be changed with the setHemizygousDominanceForTrait() method, or through the <trait-name>HemizygousDominance property. Due to internal optimizations, these values may not be exactly equal to the original values that were set.}
 #' \item{id}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The identifier for this mutation. Each mutation created during a run receives an immutable identifier that will be unique across the duration of the run. These identifiers are not re-used during a run, except that if a population file is loaded from disk, the loaded mutations will receive their original identifier values as saved in the population file.}
 #' \item{isFixed}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} T if the mutation has fixed (in the SLiM sense of having been converted to a Substitution object), F otherwise. Since fixed/substituted mutations are removed from the simulation, you will only see this flag be T if you have held onto a mutation beyond its usual lifetime.}
+#' \item{isNeutral}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} T if the mutation is neutral, F otherwise. For a mutation to be considered neutral, it must have an effect size of exactly 0.0 for all traits; its mutation type and dominance are irrelevant to this determination.}
 #' \item{isSegregating}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} T if the mutation is segregating (in the SLiM sense of not having been either lost or converted to a Substitution object), F otherwise. Since both lost and fixed/substituted mutations are removed from the simulation, you will only see this flag be F if you have held onto a mutation beyond its usual lifetime. Note that if isSegregating is F, isFixed will let you determine whether the mutation is no longer segregating because it was lost, or because it fixed.}
 #' \item{mutationType}{A property of type MutationType object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The MutationType from which this mutation was drawn.}
 #' \item{nucleotide}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A string representing the nucleotide associated with this mutation; this will be "A", "C", "G", or "T". If the mutation is not nucleotide-based, this property is unavailable.}
 #' \item{nucleotideValue}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} An integer representing the nucleotide associated with this mutation; this will be 0 (A), 1 (C), 2 (G), or 3 (T). If the mutation is not nucleotide-based, this property is unavailable.}
 #' \item{originTick}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The tick in which this mutation arose.}
 #' \item{position}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The position in the chromosome of this mutation.}
-#' \item{selectionCoeff}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The selection coefficient of the mutation, drawn from the distribution of fitness effects of its MutationType. If a mutation has a selectionCoeff of s, the multiplicative fitness effect of the mutation in a homozygote is 1+s; in a heterozygote it is 1+hs, where h is the dominance coefficient kept by the mutation type. Note that this property has a quirk: it is stored internally in SLiM using a single-precision float, not the double-precision float type normally used by Eidos. This means that if you set a mutation mut's selection coefficient to some number x, mut.selectionCoeff==x may be F due to floating-point rounding error. Comparisons of floating-point numbers for exact equality is often a bad idea, but this is one case where it may fail unexpectedly. Instead, it is recommended to use the id or tag properties to identify particular mutations.}
+#' \item{selectionCoeff}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} This property has been deprecated, and may be removed in a future release of SLiM. In SLiM 6 and later, use the effectSize property, the <trait-name>EffectSize dynamic property, or the effectSizeForTrait() method. For models with one (perhaps implicit) multiplicative trait, this property is identical to the effectSize property, but is provided for backward compatibility. In other models, this property is unavailable.}
 #' \item{subpopID}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The identifier of the subpopulation in which this mutation arose. This property can be used to track the ancestry of mutations through their subpopulation of origin. If you don't care which subpopulation a mutation originated in, the subpopID may be used as an arbitrary integer "tag" value for any purpose you wish; SLiM does not do anything with the value of subpopID except propagate it to Substitution objects and report it in output. (It must still be >= 0, however, since SLiM object identifiers are limited to nonnegative integers).}
 #' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use.}
 #' }
@@ -14636,20 +16022,16 @@ NULL
 #' @details 5.11.1 MutationType properties 5.11 Class MutationType
 #' This class has the following methods (functions):
 #' \itemize{
-#' \item{\code{\link{drawSelectionCoefficient}}}
+#' \item{\code{\link{defaultDominanceForTrait}}}
 #' }
 #' This class has the following properties:
 #' \describe{
-#' \item{color}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The color used to display mutations of this type in SLiMgui. Outside of SLiMgui, this property still exists, but is not used by SLiM. Colors may be specified by name, or with hexadecimal RGB values of the form "#RRGGBB". If color is the empty string, "", SLiMgui's default (selection-coefficient-based) color scheme is used; this is the default for new MutationType objects.}
-#' \item{colorSubstitution}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The color used to display substitutions of this type in SLiMgui (see the discussion for the colorSubstitution property of the Chromosome class for details). Outside of SLiMgui, this property still exists, but is not used by SLiM. Colors may be specified by name, or with hexadecimal RGB values of the form "#RRGGBB". If colorSubstitution is the empty string, "", SLiMgui's default (selection-coefficient-based) color scheme is used; this is the default for new MutationType objects.}
-#' \item{convertToSubstitution}{A property of type logical. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} This property governs whether mutations of this mutation type will be converted to Substitution objects when they reach fixation. In WF models this property is T by default, since conversion to Substitution objects provides large speed benefits; it should be set to F only if necessary, and only on the mutation types for which it is necessary. This might be needed, for example, if you are using a mutationEffect() callback to implement an epistatic relationship between mutations; a mutation epistatically influencing the fitness of other mutations through a mutationEffect() callback would need to continue having that influence even after reaching fixation, but if the simulation were to replace the fixed mutation with a Substitution object the mutation would no longer be considered in fitness calculations (unless the callback explicitly consulted the list of Substitution objects kept by the simulation). Other script-defined behaviors in mutationEffect(), interaction(), mateChoice(), modifyChild(), and recombination() callbacks might also necessitate the disabling of substitution for a given mutation type; this is an important consideration to keep in mind. In contrast, for nonWF models this property is F by default, because even mutations with no epistatis or other indirect fitness effects will continue to influence the survival probabilities of individuals. For nonWF models, only neutral mutation types with no epistasis or other side effects can safely be converted to substitutions upon fixation. When such a pure-neutral mutation type is defined in a nonWF model, this property should be set to T to tell SLiM that substitution is allowed; this may have very large positive effects on performance, so it is important to remember when modeling background neutral mutations. SLiM consults this flag at the end of each tick when deciding whether to substitute each fixed mutation. If this flag is T, all eligible fixed mutations will be converted at the end of the current tick, even if they were previously left unconverted because of the previous value of the flag. Setting this flag to F will prevent future substitutions, but will not cause any existing Substitution objects to be converted back into Mutation objects.}
-#' \item{distributionParams}{A property of type float or string.  This property is a constant, so it is not modifiable. \strong{Property Description:} The parameters that configure the chosen distribution of fitness effects. This will be of type string for DFE type "s", and type float for all other DFE types.}
-#' \item{distributionType}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The type of distribution of fitness effects; one of "f", "g", "e", "n", "w", or "s": "f" - A fixed fitness effect. This DFE type has a single parameter, the selection coefficient s to be used by all mutations of the mutation type. "g" - A gamma-distributed fitness effect. This DFE type is specified by two parameters, a shape parameter and a mean value. The gamma distribution from which mutations are drawn is given by the probability density function P(s | ,) = [()]1exp(s/), where  is the shape parameter, and the specified mean for the distribution is equal to . Note that this parameterization is the same as for the Eidos function rgamma(). A gamma distribution is often used to model deleterious mutations at functional sites. "e" - An exponentially-distributed fitness effect. This DFE type is specified by a single parameter, the mean of the distribution. The exponential distribution from which mutations are drawn is given by the probability density function P(s | ) = 1exp(s/), where  is the specified mean for the distribution. This parameterization is the same as for the Eidos function rexp(). An exponential distribution is often used to model beneficial mutations. "n" - A normally-distributed fitness effect. This DFE type is specified by two parameters, a mean and a standard deviation. The normal distribution from which mutations are drawn is given by the probability density function P(s | ,) = (22)1/2exp((s)2/22), where  is the mean and  is the standard deviation. This parameterization is the same as for the Eidos function rnorm(). A normal distribution is often used to model mutations that can be either beneficial or deleterious, since both tails of the distribution are unbounded. "p" - A Laplace-distributed fitness effect. This DFE type is specified by two parameters, a mean and a scale. The Laplace distribution from which mutations are drawn is given by the probability density function P(s | ,b) = exp(|s|/b)/2b, where  is the mean and b is the scale parameter. A Laplace distribution is sometimes used to model a mix of both deleterious and beneficial mutations. "w" - A Weibull-distributed fitness effect. This DFE type is specified by a scale parameter and a shape parameter. The Weibull distribution from which mutations are drawn is given by the probability density function P(s | ,k) = (k/k)sk1exp((s/)k), where  is the scale parameter and k is the shape parameter. This parameterization is the same as for the Eidos function rweibull(). A Weibull distribution is often used to model mutations following extreme-value theory. "s" - A script-based fitness effect. This DFE type is specified by a script parameter of type string, specifying an Eidos script to be executed to produce each new selection coefficient. For example, the script "return rbinom(1);" could be used to generate selection coefficients drawn from a binomial distribution, using the Eidos function rbinom(), even though that mutational distribution is not supported by SLiM directly. The script must return a singleton float or integer. Note that these distributions can in principle produce selection coefficients smaller than -1.0. In that case, the mutations will be evaluated as "lethal" by SLiM, and the relative fitness of the individual will be set to 0.0.}
-#' \item{dominanceCoeff}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The dominance coefficient used for mutations of this type when heterozygous. Changing this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. Note that the dominance coefficient is not bounded. A dominance coefficient greater than 1.0 may be used to achieve an overdominance effect. By making the selection coefficient very small and the dominance coefficient very large, an overdominance scenario in which both homozygotes have the same fitness may be approximated, to a nearly arbitrary degree of precision. Note that this property has a quirk: it is stored internally in SLiM using a single-precision float, not the double-precision float type normally used by Eidos. This means that if you set a mutation type muttype's dominance coefficient to some number x, muttype.dominanceCoeff==x may be F due to floating-point rounding error. Comparisons of floating-point numbers for exact equality is often a bad idea, but this is one case where it may fail unexpectedly. Instead, it is recommended to use the id or tag properties to identify particular mutation types.}
-#' \item{hemizygousDominanceCoeff}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The dominance coefficient used for mutations of this type when they occur opposite a null haplosome (as can occur in sex-chromosome models and models involving a mix of haploids and diploids). This defaults to 1.0, and is used only in models where null haplosomes are present; the dominanceCoeff property is the dominance coefficient used in most circumstances. Changing this will normally affect the fitness values calculated toward the end of the current tick; if you want current fitness values to be affected, you can call the Species method recalculateFitness() - but see the documentation of that method for caveats. As with the dominanceCoeff property, this is stored internally using a single-precision float; see the documentation for dominanceCoeff for discussion.}
+#' \item{color}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The color used to display mutations of this type in SLiMgui. Outside of SLiMgui, this property still exists, but is not used by SLiM. Colors may be specified by name, or with hexadecimal RGB values of the form "#RRGGBB". If color is the empty string, "", SLiMgui's default (effect-size-based) color scheme is used; this is the default for new MutationType objects.}
+#' \item{colorSubstitution}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The color used to display substitutions of this type in SLiMgui (see the discussion for the colorSubstitution property of the Chromosome class for details). Outside of SLiMgui, this property still exists, but is not used by SLiM. Colors may be specified by name, or with hexadecimal RGB values of the form "#RRGGBB". If colorSubstitution is the empty string, "", SLiMgui's default (effect-size-based) color scheme is used; this is the default for new MutationType objects.}
+#' \item{convertToSubstitution}{A property of type logical. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} This property governs whether mutations of this mutation type will be converted to Substitution objects when they reach fixation. In WF models this property is T by default, since conversion to Substitution objects provides large speed benefits; it should be set to F only if necessary, and only on the mutation types for which it is necessary. This might be needed, for example, if you are using a mutationEffect() callback to implement an epistatic relationship between mutations; a mutation epistatically influencing the fitness of other mutations through a mutationEffect() callback would need to continue having that influence even after reaching fixation, but if the simulation were to replace the fixed mutation with a Substitution object the mutation would no longer be considered in fitness calculations (unless the callback explicitly consulted the list of Substitution objects kept by the simulation). Other script-defined behaviors in mutationEffect(), interaction(), mateChoice(), modifyChild(), and recombination() callbacks might also necessitate the disabling of substitution for a given mutation type; this is an important consideration to keep in mind. In contrast, for nonWF models this property is F by default, because even mutations with no epistatis or other indirect fitness effects will continue to influence the survival probabilities of individuals. For nonWF models, only neutral mutation types with no epistasis or other side effects can safely be converted to substitutions upon fixation. When such a completely neutral mutation type is defined in a nonWF model, this property should be set to T to tell SLiM that substitution is allowed; this may have very large positive effects on performance, so it is important to remember when modeling background neutral mutations. SLiM consults this flag at the end of each tick when deciding whether to substitute each fixed mutation. If this flag is T, all eligible fixed mutations will be converted at the end of the current tick, even if they were previously left unconverted because of the previous value of the flag. Setting this flag to F will prevent future substitutions, but will not cause any existing Substitution objects to be converted back into Mutation objects.}
 #' \item{id}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The identifier for this mutation type; for mutation type m3, for example, this is 3.}
 #' \item{mutationStackGroup}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The group into which this mutation type belongs for purposes of mutation stacking policy. This is equal to the mutation type's id by default. See mutationStackPolicy, below, for discussion. In nucleotide-based models, the stacking group for nucleotide-based mutation types is always -1, and cannot be changed. Non-nucleotide-based mutation types may also be set to share the -1 stacking group, if they should participate in the same stacking policy as nucleotide-based mutations, but that would be quite unusual.}
-#' \item{mutationStackPolicy}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} This property and the mutationStackGroup property together govern whether mutations of this mutation type's stacking group can "stack" - can occupy the same position in a single individual. A set of mutation types with the same value for mutationStackGroup is called a "stacking group", and all mutation types in a given stacking group must have the same mutationStackPolicy value, which defines the stacking behavior of all mutations of the mutation types in the stacking group. In other words, one stacking group might allow its mutations to stack, while another stacking group might not, but the policy within each stacking group must be unambiguous. This property is "s" by default, indicating that mutations in this stacking group should be allowed to stack without restriction. If the policy is set to "f", the first mutation of stacking group at a given site is retained; further mutations of this stacking group at the same site are discarded with no effect. This can be useful for modeling one-way changes; once a gene is disabled by a premature stop codon, for example, you might wish to assume, for simplicity, that further mutations cannot alter that fact. If the policy is set to "l", the last mutation of this stacking group at a given site is retained; earlier mutation of this stacking group at the same site are discarded. This can be useful for modeling an "infinite-alleles" scenario in which every new mutation at a site generates a completely new allele, rather than retaining the previous mutations at the site. The mutation stacking policy applies only within the given mutation type's stacking group; mutations of different stacking groups are always allowed to stack in SLiM. The policy applies to all mutations added to the model after the policy is set, whether those mutations are introduced by calls such as addMutation(), addNewMutation(), or addNewDrawnMutation(), or are added by SLiM's own mutation-generation machinery. However, no attempt is made to enforce the policy for mutations already existing at the time the policy is set; typically, therefore, the policy is set in an initialize() callback so that it applies throughout the simulation. The policy is also not enforced upon the mutations loaded from a file with readFromPopulationFile(); such mutations were governed by whatever stacking policy was in effect when the population file was generated. In nucleotide-based models, the stacking policy for nucleotide-based mutation types is always "l", and cannot be changed. This ensures that new nucleotide mutations always replace the previous nucleotide at a site, and that more than one nucleotide mutation is never present at the same position in a single haplosome.}
+#' \item{mutationStackPolicy}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} This property and the mutationStackGroup property together govern whether mutations of this mutation type's stacking group can "stack" - can occupy the same position in a single individual. A set of mutation types with the same value for mutationStackGroup is called a "stacking group", and all mutation types in a given stacking group must have the same mutationStackPolicy value, which defines the stacking behavior of all mutations of the mutation types in the stacking group. In other words, one stacking group might allow its mutations to stack, while another stacking group might not, but the policy within each stacking group must be unambiguous. This property is "s" by default, indicating that mutations in this stacking group should be allowed to stack without restriction. If the policy is set to "f", the first mutation of stacking group at a given site is retained; further mutations of this stacking group at the same site are discarded with no effect. This can be useful for modeling one-way changes; once a gene is disabled by a premature stop codon, for example, you might wish to assume, for simplicity, that further mutations cannot alter that fact. If the policy is set to "l", the last mutation of this stacking group at a given site is retained; earlier mutation of this stacking group at the same site are discarded. This can be useful for modeling an "infinite-alleles" scenario in which every new mutation at a site generates a completely new allele, rather than retaining the previous mutations at the site. Finally, if the policy is set to "a", the new mutation is kept and previously existing mutations of this stacking group at the mutating site are discarded, as for policy "l", but first, the effects of the previously existing mutations are accumulated into the effect of the new mutation; this approximates the behavior of policy "s", but distills SLiM's state down to a single mutation (within the stacking group) at each site in each haplosome by incorporating the effects of previous mutations into the effects of the new mutations that replace them. The mutation stacking policy applies only within the given mutation type's stacking group; mutations of different stacking groups are always allowed to stack in SLiM. The policy applies to all mutations added to the model after the policy is set, whether those mutations are introduced by calls such as addMutation(), addNewMutation(), or addNewDrawnMutation(), or are added by SLiM's own mutation-generation machinery. However, no attempt is made to enforce the policy for mutations already existing at the time the policy is set; typically, therefore, the policy is set in an initialize() callback so that it applies throughout the simulation. The policy is also not enforced upon the mutations loaded from a file with readFromPopulationFile(); such mutations were governed by whatever stacking policy was in effect when the population file was generated. In nucleotide-based models, the stacking policy for nucleotide-based mutation types is always "l", and cannot be changed. This ensures that new nucleotide mutations always replace the previous nucleotide at a site, and that more than one nucleotide mutation is never present at the same position in a single haplosome.}
 #' \item{nucleotideBased}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} If the mutation type was created with initializeMutationType(), it is not nucleotide-based, and this property is F. If it was created with initializeMutationTypeNuc(), it is nucleotide-based, and this property is T. See those methods for further discussion.}
 #' \item{species}{A property of type Species object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The species to which the target object belongs.}
 #' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use. See also the getValue() and setValue() methods (provided by the Dictionary class; see the Eidos manual), for another way of attaching state to mutation types.}
@@ -14667,7 +16049,7 @@ NULL
 #' @export
 #' @aliases Pl
 #' @family Plot
-#' @details 5.12.1 Plot properties 5.12 Class Plot
+#' @details (No<Plot>$)Plot(string$ title, ifo thing, [Nif$ width = NULL], [Nif$ height = NULL]) The standard way to create a new Plot object (and therefore a new custom plot window in SLiMgui) is with the createPlot() method of the SLiMgui class. The Plot constructor is provided as a convenience function specifically for creating custom plot windows that display a single object or a matrix of values. This is intended as a way to quickly and easily get a visual preview or check of something defined in your script; for more advanced plotting, use createPlot(). The thing to be plotted passed to the constructor through the parameter thing. The parameter title provides the title of the new plot window. The width and height parameters provide the size, in pixels, to be used for the new plot window; if they are both NULL a default size will be chosen by Plot() that fits the thing being plotted (at a reasonable size, preserving any intrinsic aspect ratio, and so forth). See the createPlot() method for further discussion of title, width, and height. At present, thing must be one of four things: a singleton Image object, a singleton SpatialMap object, a singleton Palette object, or an integer or float matrix. Objects of class Image, SpatialMap, and Palette have intrinsic color information, and will be plotted in those colors; see their class documentation for details. When thing is an integer or float matrix, the values of that matrix are scaled to the range [0, 1] and then displayed in grayscale (with zero as black and one as white). In all cases the displayed thing will completely fill the interior of the plot window, which is configured to be borderless; no axes, ticks, or labels will be displayed. The implementation of Plot() is written in Eidos and is viewable with functionSource("Plot"); modifying it might be useful since the simple default functionality it provides might not be exactly what is desired. For some simple modifications, note also that the new Plot object is returned and can be modified by the caller - its properties can be changed and new plot elements can be added, using the methods of class Plot, that will be displayed on top of thing. If further customization is needed, a new function could be defined based upon the function source for Plot(), or the createPlot() method of SLiMgui could be used for complete flexibility. Note that although the Plot class is only available when running under SLiMgui, this Plot() function can be called outside of SLiMgui too; in that case it does nothing and returns NULL. This is intended as a convenience, so one doesn't have to check for the existence of SLiMgui before making a simple preview plot.
 #' This class has the following methods (functions):
 #' \itemize{
 #' \item{\code{\link{abline}}}
@@ -14804,6 +16186,8 @@ NULL
 #' \item{cycle}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The current cycle count for this species. This counter begins at 1, and increments at the end of every tick in which the species is active. In models with non-overlapping generations, particularly WF models, this can be thought of as a generation counter.}
 #' \item{description}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A human-readable string description for the species. By default, this is the empty string, ""; however, it may be set to whatever you wish.}
 #' \item{dimensionality}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The spatial dimensionality of the simulation for this species, as specified in initializeSLiMOptions(). This will be "" (the empty string) for non-spatial simulations (the default), or "x", "xy", or "xyz", for simulations using those spatial dimensions respectively.}
+#' \item{fitnessEffectPalette}{A property of type Palette object. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The Palette object used in SLiMgui to color mutations when "fitness" is selected as the display trait. The homozygous effect of a mutation (1+s or 2a) is looked up in this palette to determine the color of the mutation. Note that the color property of MutationType takes priority for mutation display; if it is set for a given mutation type, it determines the color of mutations of that type regardless of the chosen display trait. The initial value of this property is a default palette provided by SLiMgui (available through the defaultPalette() method of the SLiMgui class). See also the fitnessPalette property of Species, and the individualPhenotypePalette and mutationEffectPalette properties of Trait.}
+#' \item{fitnessPalette}{A property of type Palette object. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The Palette object used in SLiMgui to color individuals when "fitness" is selected as the display trait. The fitness value of an individual, not including any subpopulation fitnessScaling value, is looked up in this palette to determine the color of the individual. Note that the color property of Individual takes priority over this for individual display; if it is set for a given individual, it determines the color of that individual regardless of the chosen display trait. The initial value of this property is a default palette provided by SLiMgui (available through the defaultPalette() method of the SLiMgui class). See also the fitnessEffectPalette property of Species, and the individualPhenotypePalette and mutationEffectPalette properties of Trait.}
 #' \item{genomicElementTypes}{A property of type GenomicElementType object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The GenomicElementType objects being used in the species. These are guaranteed to be in sorted order, by their id property.}
 #' \item{id}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The identifier for this species. Species identifiers are determined by their declaration order in the script; the first declared species is given an id of 0, the second is given an id of 1, and so forth.}
 #' \item{mutationTypes}{A property of type MutationType object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The MutationType objects being used in the species. These are guaranteed to be in sorted order, by their id property.}
@@ -14817,6 +16201,7 @@ NULL
 #' \item{subpopulations}{A property of type Subpopulation object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The Subpopulation instances currently defined in the species. These are guaranteed to be in sorted order, by their id property.}
 #' \item{substitutions}{A property of type Substitution object.  This property is a constant, so it is not modifiable. \strong{Property Description:} A vector of Substitution objects, representing all mutations that have been fixed in this species.}
 #' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use. See also the getValue() and setValue() methods (provided by the Dictionary class; see the Eidos manual), for another way of attaching state to the simulation.}
+#' \item{traits}{A property of type Trait object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The Trait objects defined in the species. These are guaranteed to be in sorted order by their index (i.e., by the order in which they were defined). The traitsWithIndices() and traitsWithNames() methods and the <trait-name> property are also useful for obtaining particular Trait objects from the species.}
 #' }
 NULL
 
@@ -14855,8 +16240,8 @@ NULL
 #' \item{name}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A human-readable string name for the subpopulation. By default, this is the subpopulation's symbol as a string; for subpopulation p3, for example, name defaults to "p3". However, it may be set to whatever you wish except that subpopulation names must be unique across time (two different subpopulations may not both have the name "foo", even if they never exist at the same time). A subpopulation's name may appear as a label in SLiMgui, and it can be useful in generating output, debugging, and other purposes. When tree-sequence recording is enabled, name is persisted in the subpopulation's metadata in tree-sequence output, and can then be used in Python to identify the subpopulation; if you plan to take advantage of that feature, name should follow the syntax of Python identifiers: starting with a letter or underscore [a-zA-Z_], followed by letters, digits, or underscores [a-zA-Z0-9_], without spaces, hyphens, or other characters.}
 #' \item{selfingRate}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The expected value of the fraction of children in the next generation that will be produced by selfing (as opposed to biparental mating). Selfing is only possible in non-sexual (i.e. hermaphroditic) simulations; for sexual simulations this property always has a value of 0.0.}
 #' \item{sexRatio}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} For sexual simulations, the sex ratio for the subpopulation. This is defined, in SLiM, as the fraction of the subpopulation that is male; in other words, it is actually the M:(M+F) ratio. For non-sexual (i.e. hermaphroditic) simulations, this property has an undefined value and should not be used.}
-#' \item{spatialMaps}{A property of type SpatialMap object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The spatial maps that are currently added to the subpopulation.}
 #' \item{spatialBounds}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The spatial boundaries of the subpopulation. The length of the spatialBounds property depends upon the spatial dimensionality declared with initializeSLiMOptions(). If the spatial dimensionality is zero (as it is by default), the value of this property is float(0) (a zero-length float vector). Otherwise, minimums are supplied for each coordinate used by the dimensionality of the simulation, followed by maximums for each. In other words, if the declared dimensionality is "xy", the spatialBounds property will contain values (x0, y0, x1, y1); bounds for the z coordinate will not be included in that case, since that coordinate is not used in the simulation's dimensionality. This property cannot be set, but the setSpatialBounds() method may be used to achieve the same thing.}
+#' \item{spatialMaps}{A property of type SpatialMap object.  This property is a constant, so it is not modifiable. \strong{Property Description:} The spatial maps that are currently added to the subpopulation.}
 #' \item{species}{A property of type Species object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The species to which the target object belongs.}
 #' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use. See also the getValue() and setValue() methods (provided by the Dictionary class; see the Eidos manual), for another way of attaching state to subpopulations.}
 #' }
@@ -14876,20 +16261,66 @@ NULL
 #' @details 5.18.1 Substitution properties 5.18 Class Substitution
 #' This class has the following methods (functions):
 #' \itemize{
+#' \item{\code{\link{dominanceForTrait}}}
+#' }
+#' This class has the following properties:
+#' \describe{
+#' \item{chromosome}{A property of type Chromosome object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The Chromosome object with which the substitution is associated.}
+#' \item{dominance}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The dominance coefficient(s) of the substitution, carried over from the original mutation object. In a multi-trait model, this property provides the dominance coefficients for all of the traits (in the order in which the traits were defined). For more control, see the dominanceForTrait() method. Also note that a dynamic property named <trait-name>Dominance is defined on Substitution for each trait in the model, providing direct access to the dominance of a substitution for a specific trait. Due to internal optimizations, these values may not be exactly equal to the original values that were set.}
+#' \item{effectSize}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The effect size(s) of the substitution, carried over from the original mutation object. In a multi-trait model, this property provides the effect sizes for all of the traits (in the order in which the traits were defined). For more control, see the effectSizeForTrait() method. Also note that a dynamic property named <trait-name>EffectSize is defined on Substitution for each trait in the model, providing direct access to the effect size of a substitution for a specific trait. Due to internal optimizations, these values may not be exactly equal to the original values that were set.}
+#' \item{fixationTick}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The tick in which this substitution fixed.}
+#' \item{hemizygousDominance}{A property of type float.  This property is a constant, so it is not modifiable. \strong{Property Description:} The hemizygous dominance coefficient(s) of the substitution, carried over from the original mutation object. In a multi-trait model, this property provides the hemizygous dominance coefficients for all of the traits (in the order in which the traits were defined). For more control, see the hemizygousDominanceForTrait() method. Also note that a dynamic property named <trait-name>HemizygousDominance is defined on Substitution for each trait in the model, providing direct access to the hemizygous dominance of a substitution for a specific trait. Due to internal optimizations, these values may not be exactly equal to the original values that were set.}
+#' \item{id}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The identifier for this substitution. Each mutation created during a run receives an immutable identifier that will be unique across the duration of the run, and that identifier is carried over to the Substitution object when the mutation fixes.}
+#' \item{isNeutral}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} T if the substitution is neutral, F otherwise. The value of this property is carried over from the original mutation; see the same property on Mutation for further details.}
+#' \item{mutationType}{A property of type MutationType object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The MutationType to which this substitution belongs. The value of this property is carried over from the original mutation.}
+#' \item{nucleotide}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} A string representing the nucleotide associated with this substitution; this will be "A", "C", "G", or "T". If the substitution is not nucleotide-based, this property is unavailable.}
+#' \item{nucleotideValue}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} An integer representing the nucleotide associated with this substitution; this will be 0 (A), 1 (C), 2 (G), or 3 (T). If the substitution is not nucleotide-based, this property is unavailable.}
+#' \item{originTick}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The tick in which the original mutation for this substitution arose.}
+#' \item{position}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The position in the chromosome of this substitution.}
+#' \item{selectionCoeff}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} This property has been deprecated, and may be removed in a future release of SLiM. In SLiM 6 and later, use the effectSize property, the <trait-name>EffectSize dynamic property, or the effectSizeForTrait() method. For models with one (perhaps implicit) multiplicative trait, this property is identical to the effectSize property, but is provided for backward compatibility. In other models, this property is unavailable.}
+#' \item{subpopID}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The identifier of the subpopulation in which the original mutation for this substitution arose. This value is carried over from the Mutation object directly; if a "tag" value was used in the Mutation object, that value will carry over to the corresponding Substitution object. The subpopID in Substitution is a read-write property to allow it to be used as a "tag" in the same way, if the origin subpopulation identifier is not needed.}
+#' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is carried over automatically from the original Mutation object. Apart from that, the value of tag is not used by SLiM; it is free for you to use.}
+#' }
+NULL
+
+
+
+#' Trait
+#' 
+#' Documentation for Trait class from SLiM
+#' 
+#' @name Trait
+#' @rdname Trait_Class
+#' @export
+#' @aliases Tr
+#' @family Trait
+#' @details 5.19.1 Trait properties 5.19 Class Trait
+#' This class has the following methods (functions):
+#' \itemize{
 #' \item{None. This class has no methods.}
 #' }
 #' This class has the following properties:
 #' \describe{
-#' \item{chromosome}{A property of type Chromosome object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The Chromosome object with which the mutation is associated.}
-#' \item{id}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The identifier for this mutation. Each mutation created during a run receives an immutable identifier that will be unique across the duration of the run, and that identifier is carried over to the Substitution object when the mutation fixes.}
-#' \item{fixationTick}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The tick in which this mutation fixed.}
-#' \item{mutationType}{A property of type MutationType object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The MutationType from which this mutation was drawn.}
-#' \item{nucleotide}{A property of type string. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A string representing the nucleotide associated with this mutation; this will be "A", "C", "G", or "T". If the mutation is not nucleotide-based, this property is unavailable.}
-#' \item{nucleotideValue}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} An integer representing the nucleotide associated with this mutation; this will be 0 (A), 1 (C), 2 (G), or 3 (T). If the mutation is not nucleotide-based, this property is unavailable.}
-#' \item{originTick}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The tick in which this mutation arose.}
-#' \item{position}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The position in the chromosome of this mutation.}
-#' \item{selectionCoeff}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The selection coefficient of the mutation, drawn from the distribution of fitness effects of its MutationType.}
-#' \item{subpopID}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The identifier of the subpopulation in which this mutation arose. This value is carried over from the Mutation object directly; if a "tag" value was used in the Mutation object, that value will carry over to the corresponding Substitution object. The subpopID in Substitution is a read-write property to allow it to be used as a "tag" in the same way, if the origin subpopulation identifier is not needed.}
-#' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is carried over automatically from the original Mutation object. Apart from that, the value of tag is not used by SLiM; it is free for you to use.}
+#' \item{allIndependentDominance}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} This property is T if all non-neutral mutations in the species are configured for independent dominance in their effects on the trait, or if any genomic element type utilizes a mutation type with a non-independent default dominance on the trait; it is F otherwise. The dominance of neutral mutations has no effect on this property. This flag is "sticky" at F; once SLiM has determined that non-neutral mutations could have a non-independent-dominance effect on a given trait, it does not revisit that assessment since it would be expensive, in terms of performance, to do so. This flag can be useful for optimizing algorithms that can be simplified in the independent-dominance case.}
+#' \item{baselineOffsetF}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The baseline offset for the trait, for females. This value is combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This provides the baseline trait value, from which individuals will deviate due to mutations and other effects on the trait that they possess. This property defaults to 1.0 for multiplicative traits, 0.0 for additive and logistic traits. This property is read-write, and so can be changed. Doing so usually doesn't make sense, however, because a change to the baseline offset changes the phenotype of all individuals - not only future offspring, but also individuals that are already alive. Most of the time, changing the mean of the individual offset distribution for the trait, with the individualOffsetMean property, makes more biological sense since it only affects the trait values of future offspring, leaving the phenotypes of existing individuals unchanged. Setting this property changes trait values to NAN for this trait in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded; see section 1.5.4. Note that for multiplicative traits, baseline offsets are required to be 0.0 or greater.}
+#' \item{baselineOffsetH}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The baseline offset for the trait, for hermaphrodites. This value is combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This provides the baseline trait value, from which individuals will deviate due to mutations and other effects on the trait that they possess. This property defaults to 1.0 for multiplicative traits, 0.0 for additive and logistic traits. This property is read-write, and so can be changed. Doing so usually doesn't make sense, however, because a change to the baseline offset changes the phenotype of all individuals - not only future offspring, but also individuals that are already alive. Most of the time, changing the mean of the individual offset distribution for the trait, with the individualOffsetMean property, makes more biological sense since it only affects the trait values of future offspring, leaving the phenotypes of existing individuals unchanged. Setting this property changes trait values to NAN for this trait in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded; see section 1.5.4. Note that for multiplicative traits, baseline offsets are required to be 0.0 or greater.}
+#' \item{baselineOffsetM}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The baseline offset for the trait, for males. This value is combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This provides the baseline trait value, from which individuals will deviate due to mutations and other effects on the trait that they possess. This property defaults to 1.0 for multiplicative traits, 0.0 for additive and logistic traits. This property is read-write, and so can be changed. Doing so usually doesn't make sense, however, because a change to the baseline offset changes the phenotype of all individuals - not only future offspring, but also individuals that are already alive. Most of the time, changing the mean of the individual offset distribution for the trait, with the individualOffsetMean property, makes more biological sense since it only affects the trait values of future offspring, leaving the phenotypes of existing individuals unchanged. Setting this property changes trait values to NAN for this trait in all individuals in the species, indicating that those trait values are invalid so that they will be recalculated the next time they are demanded; see section 1.5.4. Note that for multiplicative traits, baseline offsets are required to be 0.0 or greater.}
+#' \item{compositeOffsetF}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The composite offset for the trait, for females. This is a convenience property that provides the combined effect of the baseline offset and substitution offset (multiplied together for multiplicative traits, added together for additive and logistic traits). See also the baselineOffsetF and substitutionOffsetF properties.}
+#' \item{compositeOffsetH}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The composite offset for the trait, for hermaphrodites. This is a convenience property that provides the combined effect of the baseline offset and substitution offset (multiplied together for multiplicative traits, added together for additive and logistic traits). See also the baselineOffsetH and substitutionOffsetH properties.}
+#' \item{compositeOffsetM}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The composite offset for the trait, for males. This is a convenience property that provides the combined effect of the baseline offset and substitution offset (multiplied together for multiplicative traits, added together for additive and logistic traits). See also the baselineOffsetM and substitutionOffsetM properties.}
+#' \item{directFitnessEffect}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} A logical flag indicating whether the trait has a direct fitness effect or not. If T, the trait value for an individual is used as a fitness effect for that individual, implying that the trait should be considered a fitness component. If F, the trait value is not used directly as a fitness effect; in script, one might compute a fitness effect from the trait value (using a "fitness function"), or the trait might have other effects that are not obviously related to fitness at all. This flag is controlled by the defaultFitnessEffect parameter to initializeTrait(); for the default trait, it is always T.}
+#' \item{index}{A property of type integer. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The index of the trait in the vector of traits kept by the species. The first trait defined in a species is at index 0, and subsequent traits count upwards from there. The index of a trait is often used to refer to the trait, so it is important. A global constant is defined for every trait, using each trait's name, that provides the index of each trait, so this property will probably rarely be needed.}
+#' \item{individualOffsetMean}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The mean for the normal distribution from which individual offsets are drawn. (As described in initializeTrait(), for multiplicative traits the drawn values are transformed with exp() before use, so in effect a lognormal distribution is used, and individualOffsetMean is the mean of that lognormal distribution in log space.) Individual offsets are combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This typically provides random variance in trait values among genetically identical individuals that is often termed "environmental variance" or "developmental noise". See also the individualOffsetSD property. The individual offset distribution provided by Trait does not need to be used; if you want to set up individual offsets in your own way, simply set individualOffsetSD to 0.0 (so SLiM doesn't waste time drawing values that won't be used), and set the individual offset value for each new individual yourself. Note also that changing individualOffsetMean does not change the individual offsets of existing individuals, since that would not always be desirable; you can set new offsets on individuals yourself if you wish. See the <trait-name>Offset property and setOffsetForTrait() method of Individual regarding setting individual offset values.}
+#' \item{individualOffsetSD}{A property of type float. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The standard deviation for the normal distribution from which individual offsets are drawn. (As described in initializeTrait(), for multiplicative traits the drawn values are transformed with exp() before use, so in effect a lognormal distribution is used, and individualOffsetSD is the standard deviation of that lognormal distribution in log space.) Individual offsets are combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This typically provides random variance in trait values among genetically identical individuals that is often termed "environmental variance" or "developmental noise". See also the individualOffsetMean property. The individual offset distribution provided by Trait does not need to be used; if you want to set up individual offsets in your own way, simply set individualOffsetSD to 0.0 (so SLiM doesn't waste time drawing values that won't be used), and set the individual offset value for each new individual yourself. Note also that changing individualOffsetMean does not change the individual offsets of existing individuals, since that would not always be desirable; you can set new offsets on individuals yourself if you wish. See the <trait-name>Offset property and setOffsetForTrait() method of Individual regarding setting individual offset values.}
+#' \item{individualPhenotypePalette}{A property of type Palette object. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The Palette object used in SLiMgui to color individuals when this trait is selected as the display trait. The trait value of an individual is looked up in this palette to determine the color of the individual. Note that the color property of Individual takes priority over this for individual display; if it is set for a given individual, it determines the color of that individual regardless of the chosen display trait. The initial value of this property is a default palette provided by SLiMgui (available through the defaultPalette() method of the SLiMgui class). See also the mutationEffectPalette property of Trait, and the fitnessEffectPalette and fitnessPalette properties of Species.}
+#' \item{mutationEffectPalette}{A property of type Palette object. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} The Palette object used in SLiMgui to color mutations when this trait is selected as the display trait. The homozygous effect of a mutation (1+s or 2a) is looked up in this palette to determine the color of the mutation. Note that the color property of MutationType takes priority for mutation display; if it is set for a given mutation type, it determines the color of mutations of that type regardless of the chosen display trait. The initial value of this property is a default palette provided by SLiMgui (available through the defaultPalette() method of the SLiMgui class). See also the individualPhenotypePalette property of Trait, and the fitnessEffectPalette and fitnessPalette properties of Species.}
+#' \item{name}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The name of the trait, as given to initializeTrait(). The default trait that is provided if no trait is explicitly defined has a name that is the name of the species plus a T; so for a single-species model, the default trait will generally be named simT. The name of a trait can sometimes be used to refer to the trait, and is visible in SLiMgui.}
+#' \item{species}{A property of type Species object. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The species to which the target object belongs.}
+#' \item{substitutionAccumulation}{A property of type logical. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} A logical flag indicating whether the trait accumulates the effects of substitutions into its substitution offset or not. This governs what happens when a mutation that has fixed is converted into a Substitution object, as controlled by MutationType's convertToSubstitution property. If substitutionAccumulation is T, the effect of the substituted mutation on this trait is combined (additively or multiplicatively) into the substitution offset of this trait, such that the mutation's effect continues to be present in the simulation even though it has been substituted. If F, this does not occur and so the effect of the substituted mutation on this trait will no longer be present (unless it is handled in script in some way). This flag is controlled by the substitutionAccumulation parameter to initializeTrait(); for the default trait, it is always F.}
+#' \item{substitutionOffsetF}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The substitution offset for the trait, for females. This value is combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This provides the accumulated effects of all substituted mutations, and is updated whenever a mutation fixes and is substituted (if substitution accumulation is enabled). This property defaults to 1.0 for multiplicative traits, 0.0 for additive and logistic traits. See also the baselineOffsetF property.}
+#' \item{substitutionOffsetH}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The substitution offset for the trait, for hermaphrodites. This value is combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This provides the accumulated effects of all substituted mutations, and is updated whenever a mutation fixes and is substituted (if substitution accumulation is enabled). This property defaults to 1.0 for multiplicative traits, 0.0 for additive and logistic traits. See also the baselineOffsetH property.}
+#' \item{substitutionOffsetM}{A property of type float. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The substitution offset for the trait, for males. This value is combined - multiplicatively for multiplicative traits, additively for additive and logistic traits - with all other effects that influence the trait. This provides the accumulated effects of all substituted mutations, and is updated whenever a mutation fixes and is substituted (if substitution accumulation is enabled). This property defaults to 1.0 for multiplicative traits, 0.0 for additive and logistic traits. See also the baselineOffsetM property.}
+#' \item{tag}{A property of type integer. It is of length one (a singleton). This property is a variable, so it is modifiable. \strong{Property Description:} A user-defined integer value. The value of tag is initially undefined, and it is an error to try to read it; if you wish it to have a defined value, you must arrange that yourself by explicitly setting its value prior to using it elsewhere in your code. The value of tag is not used by SLiM; it is free for you to use.}
+#' \item{type}{A property of type string. It is of length one (a singleton). This property is a constant, so it is not modifiable. \strong{Property Description:} The type of the trait, as a string. In the present design, this will be either "multiplicative", "additive", or "logistic".}
 #' }
 NULL

@@ -16,7 +16,7 @@ slim_setup(
 \arguments{
 \item{method}{The method to use to install SLiM. "conda" (the default) installs SLiM via conda
 using the \code{reticulate} package, on Windows, macOS and Linux. "binary" downloaded a precompiled
-SLiM 4.1 executable for Windows in earlier versions of slimr; no SLiM 5 binary is hosted, so it now
+SLiM 4.1 executable for Windows in earlier versions of slimr; no SLiM 6 binary is hosted, so it now
 stops with installation advice.}
 
 \item{verbose}{Whether to print out progress of the installation.}
@@ -33,13 +33,13 @@ so that slimr can find it.}
 SLiM into. If you do not use the default name, then it may take longer for slimr to find SLiM (which may
 increase loading times for the library).}
 
-\item{slim_version}{The version of SLiM to install. Can be "stable" (default, installs SLiM 5.2)
-or a specific SLiM 5.x version string such as "5.0" or "5.1". Other major versions are refused,
-because this version of slimr supports only SLiM 5.x.}
+\item{slim_version}{The version of SLiM to install. Can be "stable" (default, installs SLiM 6.0)
+or a specific SLiM 6.x version string such as "6.0". Other major versions are refused,
+because this version of slimr supports only SLiM 6.x.}
 }
 \description{
 `slim_setup()` installs SLiM from conda-forge into a conda environment, using the
-\code{reticulate} package. This version of slimr supports only SLiM 5.x.
+\code{reticulate} package. This version of slimr supports only SLiM 6.x.
 }
 \examples{
 if(interactive()) {

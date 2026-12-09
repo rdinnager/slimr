@@ -69,9 +69,9 @@ slim_exists <- function(path) {
 
 # The SLiM major version this release of slimr supports. slimr 0.N.x supports
 # only SLiM N.x: 0.4.x is for SLiM 4, 0.5.x for SLiM 5, 0.6.x for SLiM 6.
-.slimr_slim_major <- 5L
+.slimr_slim_major <- 6L
 # The SLiM version slim_setup() installs by default ("stable").
-.slimr_slim_stable <- "5.2"
+.slimr_slim_stable <- "6.0"
 
 slim_major_version <- function(version) {
   suppressWarnings(as.integer(stringr::str_extract(version, "^[0-9]+")))
@@ -146,13 +146,13 @@ download_with_retry <- function(url, destfile, mode = "wb", max_retries = 3, ver
 #' Attempt to install and / or setup SLiM for use with slimr
 #'
 #' `slim_setup()` installs SLiM from conda-forge into a conda environment, using the
-#' \code{reticulate} package. This version of slimr supports only SLiM 5.x.
+#' \code{reticulate} package. This version of slimr supports only SLiM 6.x.
 #'
 #' @importFrom utils download.file
 #'
 #' @param method The method to use to install SLiM. "conda" (the default) installs SLiM via conda
 #' using the \code{reticulate} package, on Windows, macOS and Linux. "binary" downloaded a precompiled
-#' SLiM 4.1 executable for Windows in earlier versions of slimr; no SLiM 5 binary is hosted, so it now
+#' SLiM 4.1 executable for Windows in earlier versions of slimr; no SLiM 6 binary is hosted, so it now
 #' stops with installation advice.
 #' @param verbose Whether to print out progress of the installation.
 #' @param force If \code{FALSE} (the default) \code{slim_setup} will not install SLiM if it is already
@@ -164,9 +164,9 @@ download_with_retry <- function(url, destfile, mode = "wb", max_retries = 3, ver
 #' @param conda_env If \code{method="conda"}, then this is the name of the conda environment to install
 #' SLiM into. If you do not use the default name, then it may take longer for slimr to find SLiM (which may
 #' increase loading times for the library).
-#' @param slim_version The version of SLiM to install. Can be "stable" (default, installs SLiM 5.2)
-#' or a specific SLiM 5.x version string such as "5.0" or "5.1". Other major versions are refused,
-#' because this version of slimr supports only SLiM 5.x.
+#' @param slim_version The version of SLiM to install. Can be "stable" (default, installs SLiM 6.0)
+#' or a specific SLiM 6.x version string such as "6.0". Other major versions are refused,
+#' because this version of slimr supports only SLiM 6.x.
 #'
 #' @export
 #'
@@ -190,7 +190,7 @@ slim_setup <- function(method = c("conda", "binary"),
 
   # Validate slim_version parameter
   if (!is.character(slim_version) || length(slim_version) != 1) {
-    rlang::abort("slim_version must be a single character string (e.g., 'stable', '5.1', '5.2')")
+    rlang::abort("slim_version must be a single character string (e.g., 'stable', '6.0')")
   }
 
   if (slim_version != "stable") {
@@ -470,7 +470,7 @@ assert_slim_installed <- function() {
     rlang::abort("SLiM is not installed or can't be found. Please install using slim_setup() or manually by following the instruction at https://messerlab.org/slim/ . If you are sure SLiM is already installed, you can let slimr know where it is by setting the environmental variable SLIM_PATH, e.g. Sys.setenv(SLIM_PATH = 'slim_path'), where slim_path is the path to your SLiM executable (usually slim or slim.exe)")
   }
 
-  # slimr 0.5.x supports only SLiM 5.x: refuse older SLiM, warn (once) on newer
+  # slimr 0.6.x supports only SLiM 6.x: refuse older SLiM, warn (once) on newer
   version <- get_slim_version_string()
   major_version <- slim_major_version(version)
 
@@ -478,7 +478,7 @@ assert_slim_installed <- function() {
     rlang::abort(c(
       paste0("This version of slimr requires SLiM ", .slimr_slim_major, ".x. You have SLiM ", version, "."),
       "i" = slimr_series_hint(major_version),
-      "i" = "To install SLiM 5: slim_setup(force = TRUE)"
+      "i" = paste0("To install SLiM ", .slimr_slim_major, ": slim_setup(force = TRUE)")
     ))
   }
   if (!is.na(major_version) && major_version > .slimr_slim_major) {

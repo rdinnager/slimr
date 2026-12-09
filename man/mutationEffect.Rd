@@ -4,53 +4,64 @@
 \alias{mutationEffect}
 \title{SLiM mutationEffect() callback}
 \usage{
-mutationEffect(mut_type_id, subpop_id)
+mutationEffect(mut_type_id, subpop_id, trait)
 }
 \arguments{
 \item{mut_type_id}{The id of the mutationType to which this callback should apply. Can be an
 integer 1, 2, etc., or character "m1", "m2", etc.}
 
 \item{subpop_id}{The id(s) of the subpopulation(s) to which this callback should apply. Can
-be an integer 1, 2, etc., or character "p1", "p2", etc.}
+be an integer 1, 2, etc., or character "p1", "p2", etc. Leave it out (or use \code{NULL})
+for all subpopulations.}
+
+\item{trait}{The name of the trait to which this callback should apply, as a string (a bare
+name is turned into one). Leave it out for all traits.}
 }
 \value{
 None
 }
 \description{
-A mutationEffect() callback is called by SLiM when it is determining the fitness effect of a
-mutation carried by an individual. Normally, the fitness effect of a mutation is determined by the
-selection coefficient s of the mutation and the dominance coefficient h of the mutation (the latter
-used only if the individual is heterozygous for the mutation). For details on this callback
-see \href{http://benhaller.com/slim/SLiM_Manual.pdf#page=712}{SLiM Manual: page 712}
+A mutationEffect() callback is called by SLiM when it is determining the effect of a
+mutation carried by an individual on a trait. Normally, the effect of a mutation is determined
+by its effect size and its dominance coefficient for that trait (the latter used only if the
+individual is heterozygous for the mutation). In SLiM 6 a callback can be restricted to one
+trait with \code{trait}; otherwise it applies to every trait. Returning \code{NULL} makes the
+mutation neutral for the focal trait. For details see the SLiM manual, section
+"mutationEffect() callbacks": \url{https://messerlab.org/slim/}
 }
 \details{
 Global variables available in mutationEffect callbacks:
 \describe{
-  \item{mut}{A Mutation object, the mutation whose relative fitness is being evaluated}
+  \item{mut}{A Mutation object, the mutation whose effect is being evaluated}
   \item{homozygous}{A value of T (the mutation is homozygous), F (heterozygous), or NULL (it is paired with a null chromosome, and is thus hemizygous or haploid)}
-  \item{effect}{The default relative fitness value calculated by SLiM}
+  \item{effect}{The default effect value calculated by SLiM}
   \item{individual}{The individual carrying this mutation (an object of class Individual)}
   \item{subpop}{The subpopulation in which that individual lives}
+  \item{trait}{The trait for which the effect is being evaluated (an object of class Trait)}
 }
 }
 \section{Copyright}{
 
 This is documentation for a function in the SLiM software, and has been
 modified from the official manual,
-which can be found here: \url{http://benhaller.com/slim/SLiM_Manual.pdf}. This
+which can be found here: \url{https://messerlab.org/slim/}. This
 documentation is
-Copyright © 2016-2020 Philipp Messer. All rights reserved. More information
+Copyright © 2016-2026 Philipp Messer. All rights reserved. More information
 about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
 \examples{
-slim_block(mutationEffect(), {
+slim_block(mutationEffect(m2), {
   if (homozygous) {
-    return(1.0 + mut.selectionCoeff);
+    return(1.0 + mut.effectSize);
   } else {
-    return(1.0 + mut.mutationType.dominanceCoeff * mut.selectionCoeff);
+    return(1.0 + mut.dominance * mut.effectSize);
   }
+})
+## only for trait "height", in every subpopulation
+slim_block(mutationEffect(m2, trait = "height"), {
+  return(NULL)
 })
 }
 \seealso{

@@ -37,6 +37,7 @@ Other Initialize:
 \code{\link{initializeSLiMOptions}()},
 \code{\link{initializeSex}()},
 \code{\link{initializeSpecies}()},
+\code{\link{initializeTrait}()},
 \code{\link{initializeTreeSeq}()}
 }
 \concept{Initialize}

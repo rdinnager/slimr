@@ -5,17 +5,16 @@
 \alias{slim_recipe_metadata}
 \title{Metadata for SLiM recipes converted to slimr format}
 \format{
-A tibble with 204 rows and 9 variables:
+A tibble with 212 rows and 8 variables:
 \describe{
-  \item{recipe_num}{Character. Recipe number/identifier (e.g., "4.1", "5.2.3", "10.6_I")}
-  \item{recipe_title}{Character. Descriptive title of the recipe}
-  \item{slim_version}{Character. SLiM version the recipe is compatible with (typically "5" for SLiM 5.x)}
-  \item{features}{Character. Comma-separated list of features demonstrated in the recipe}
-  \item{status}{Character. Conversion status (typically "completed")}
-  \item{converted_date}{Date. Date when the recipe was converted to slimr format}
-  \item{tested_date}{Date. Date when the converted recipe was tested}
-  \item{notes}{Character. Notes about the conversion process, including important conversion patterns and caveats}
-  \item{feature_list}{List. List of feature tags for easier filtering}
+  \item{recipe_num}{Character. Recipe number (e.g., "4.1", "5.2.3", "5.4_I"), as in the names of \code{\link{slim_recipes}}}
+  \item{recipe_title}{Character. Title of the recipe}
+  \item{slim_version}{Character. SLiM release the recipe comes from ("6.0")}
+  \item{features}{Character. Comma-separated feature tags, kept from the SLiM 5 conversion where the recipe kept its number and title; otherwise \code{NA}}
+  \item{feature_list}{List. The feature tags as a character vector}
+  \item{converted_date}{Date. When the converted script was generated}
+  \item{test}{Character. How the package tests check the converted script against its original in SLiM: "compare" (same exit status and output), "exit" (same exit status only, because SLiM's output varies between runs with the same seed), "slow" (as "compare", run only with \code{TEST_RECIPES=all}) or "skip"}
+  \item{test_note}{Character. Why a recipe is not compared in full}
 }
 }
 \source{
@@ -25,9 +24,11 @@ Converted from SLiM recipes available at \url{https://github.com/MesserLab/SLiM}
 slim_recipe_metadata
 }
 \description{
-A dataset containing metadata about all SLiM recipes that have been converted
-to slimr format. This includes information about recipe titles, features,
-conversion status, and notes about the conversion process.
+One row per SLiM 6.0 recipe. Each recipe is converted to slimr code by
+\code{\link{as_slimr_script}()}; the converted scripts are installed in
+\code{system.file("extdata/slim_recipes/converted", package = "slimr")} as
+\code{recipe_<id>.R} files defining \code{recipe_<id>_script}, where
+\code{<id>} is the recipe number with its dots replaced by underscores.
 }
 \details{
 The recipes cover a wide range of population genetics concepts including:

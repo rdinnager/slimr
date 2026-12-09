@@ -266,7 +266,7 @@ as.character.slimr_script <- function(x, for_script = FALSE, ...) {
                      " {\n    ",
                      purrr::map_chr(code, ~paste(.x, collapse = "\n    ")),
                      "\n}\n") %>%
-      stringr::str_trim("left")
+      squish_block_header()
 
   } else {
     token <- ifelse(field(x, "callback") %in% c("first()", "early()", "late()"),
@@ -282,7 +282,7 @@ as.character.slimr_script <- function(x, for_script = FALSE, ...) {
                      " {\n    ",
                      purrr::map_chr(code, ~paste(.x, collapse = "\n    ")),
                      "\n}\n") %>%
-      stringr::str_trim("left")
+      squish_block_header()
 
   }
 
@@ -391,6 +391,110 @@ obj_print_footer.slimr_script <- function(x, ...) {
   invisible(template_text)
 }
 
+## Collapse the runs of spaces left in a rendered block header by its empty
+## parts (no block id, no ticks)
+squish_block_header <- function(string) {
+  header <- sub(" \\{\n.*$", "", string)
+  paste0(stringr::str_squish(header), substring(string, nchar(header) + 1L))
+}
+
+## Positions of the characters of x that are outside quotes and parentheses
+top_level <- function(chars) {
+  depth <- 0L; quote <- ""
+  out <- logical(length(chars))
+  for (i in seq_along(chars)) {
+    ch <- chars[i]
+    if (nzchar(quote)) {
+      if (ch == quote && (i == 1L || chars[i - 1L] != "\\")) quote <- ""
+    } else if (ch %in% c("\"", "'")) {
+      quote <- ch
+    } else if (ch %in% c("(", "[")) {
+      depth <- depth + 1L
+    } else if (ch %in% c(")", "]")) {
+      depth <- depth - 1L
+    } else if (depth == 0L) {
+      out[i] <- TRUE
+    }
+  }
+  out
+}
+
+## Split a SLiM script block header,
+## `[s<id>] [species|ticks <name>] [<ticks>[:[<ticks>]]] <callback>(...)`,
+## or `function (<type>)<name>(<params>)`, into its parts. Tick
+## specifications are kept as text: since SLiM 4 they can be expressions
+## (`END`, `20*N`, `seq(10, 5000, by = 10)`) evaluated after initialize().
+parse_block_head <- function(head) {
+  out <- list(block_id = NA_character_, species = NA_character_,
+              start = NA_character_, end = NA_character_, callback = NA_character_)
+  head <- stringr::str_squish(head)
+  if (is.na(head)) {
+    head <- ""
+  }
+  if (grepl("^function\\b", head)) {
+    out$block_id <- "function"
+    out$callback <- sub("^function\\s*", "", head)
+    return(out)
+  }
+  if (grepl("^s[0-9]+\\s", head)) {
+    out$block_id <- sub("^(s[0-9]+)\\s.*$", "\\1", head)
+    head <- sub("^s[0-9]+\\s+", "", head)
+  }
+  if (grepl("^(species|ticks)\\s+\\w+\\s", head)) {
+    out$species <- sub("^(species|ticks)\\s+(\\w+)\\s.*$", "\\2", head)
+    head <- sub("^(species|ticks)\\s+\\w+\\s+", "", head)
+  }
+  ## the callback is the final identifier(...) group
+  chars <- strsplit(head, "")[[1]]
+  n <- length(chars)
+  if (n > 0 && chars[n] == ")") {
+    depth <- 0L
+    for (i in n:1) {
+      if (chars[i] == ")") depth <- depth + 1L
+      if (chars[i] == "(") depth <- depth - 1L
+      if (depth == 0L) break
+    }
+    id_start <- i
+    while (id_start > 1 && grepl("[A-Za-z0-9_]", chars[id_start - 1L])) id_start <- id_start - 1L
+    out$callback <- paste(chars[id_start:n], collapse = "")
+    ticks <- stringr::str_trim(paste(chars[seq_len(id_start - 1L)], collapse = ""))
+  } else {
+    out$callback <- "early()"
+    ticks <- head
+  }
+  if (nzchar(ticks)) {
+    tchars <- strsplit(ticks, "")[[1]]
+    colon <- which(tchars == ":" & top_level(tchars))
+    if (length(colon)) {
+      colon <- colon[1]
+      out$start <- normalise_tick(paste(tchars[seq_len(colon - 1L)], collapse = ""))
+      out$end <- normalise_tick(paste(tchars[-seq_len(colon)], collapse = ""))
+    } else {
+      out$start <- normalise_tick(ticks)
+    }
+  }
+  out
+}
+
+## A tick expression written the way slim_block() writes it, so that converting
+## SLiM code and rebuilding it from R code give the same text (20*N becomes
+## 20 * N, 1e6 becomes 1000000)
+normalise_tick <- function(tick) {
+  tick <- stringr::str_trim(tick)
+  if (!nzchar(tick)) {
+    return(tick)
+  }
+  expr <- tryCatch(parse(text = tick), error = function(e) NULL)
+  if (length(expr) != 1L) {
+    return(tick)
+  }
+  expr <- expr[[1]]
+  if (is.numeric(expr)) {
+    return(tick_text(expr))
+  }
+  unscientific_wholes(rlang::expr_text(expr))
+}
+
 process_code_blocks <- function(slim_script_text) {
 
   if(length(slim_script_text) > 1) {
@@ -417,46 +521,33 @@ process_code_blocks <- function(slim_script_text) {
   blocks <- slimr_code_remove_comments(blocks)
 
   heads <- stringr::str_match(blocks, "([\\S\\s]*?)\\{")[ , 2]
-  heads <- stringr::str_remove_all(heads, stringr::fixed("\n"))
+  heads <- stringr::str_squish(heads)
 
   blocks <- stringr::str_trim(blocks)
   blocks <- stringr::str_remove_all(blocks, "^([\\S\\s]*?)\\{")
   blocks <- stringr::str_remove_all(blocks, "\\}$")
 
-  block_ids <- stringr::str_extract(heads, "^s(\\d+)")
-  heads <- stringr::str_remove_all(heads, "^s(\\d+) ")
-  nams <- stringr::str_match(heads, "^[species|ticks]+[:space:]+(.*?)[:space:]+")[ , 2]
-  nams <- stringr::str_trim(nams)
-  heads <- stringr::str_remove_all(heads, "^[species|ticks]+[:space:]+(.*?)[:space:]+")
-  heads <- stringr::str_trim(heads)
-  start_nums <- stringr::str_match(heads, "^([:digit:]*e?(?!a)[:digit:]*)[[:space:]:]?")[ , 2]
-  start_nums <- stringr::str_trim(start_nums)
-  end_nums <- stringr::str_match(heads, ":(\\d+)")[ , 2]
-  max_num <- max(c(as.numeric(start_nums), as.numeric(end_nums)), na.rm = TRUE)
-  has_colon <- grepl(":", heads, fixed = TRUE)
+  parsed <- lapply(heads, parse_block_head)
+  block_ids <- vapply(parsed, `[[`, "", "block_id")
+  nams <- vapply(parsed, `[[`, "", "species")
+  start_nums <- vapply(parsed, `[[`, "", "start")
+  end_nums <- vapply(parsed, `[[`, "", "end")
+  callbacks <- vapply(parsed, `[[`, "", "callback")
+
+  max_num <- suppressWarnings(max(c(as.numeric(start_nums), as.numeric(end_nums)), na.rm = TRUE))
   if(is.infinite(max_num)) {
     max_num <- ""
   }
-  end_nums <- ifelse(has_colon & is.na(end_nums), as.character(max_num), end_nums)
-  start_nums[start_nums == ""] <- NA
 
   block_names <- paste0("block_", stringr::str_pad(seq_along(blocks),
                                                    nchar(trunc(n_blocks)),
                                                    pad = "0"))
 
-  block_names[heads == "initialize()"] <- paste0("block_init_", stringr::str_pad(seq_along(block_names[heads == "initialize()"]),
+  block_names[callbacks == "initialize()"] <- paste0("block_init_", stringr::str_pad(seq_along(block_names[callbacks == "initialize()"]),
                                                    nchar(trunc(n_blocks)),
                                                    pad = "0"))
 
   blocks <- stringr::str_trim(blocks)
-
-  callbacks <- stringr::str_remove_all(heads, "^([:digit:]*e?(?!a)[:digit:]*)")
-  callbacks <- stringr::str_remove_all(callbacks, ":(\\d+)")
-  callbacks <- stringr::str_remove_all(callbacks, "^:")
-
-  callbacks <- stringr::str_trim(callbacks)
-
-  callbacks[callbacks == ""] <- "early()"
 
   list(block_names = block_names,
        block_ids = block_ids,
@@ -856,41 +947,64 @@ reconstruct <- function(x, ...) {
 #'reconstruct(script)
 reconstruct.slimr_script <- function(x, ...) {
 
-  atts <- attributes(x)
-
-  if(is.null(atts$species)) {
-    code <- paste0("    slim_block(",
-                   ifelse(is.na(field(x, "block_id")), "", paste0(field(x, "block_id"), ", ")),
-                   ifelse(is.na(field(x, "start_gen")), "", paste0(field(x, "start_gen"), ", ")),
-                   ifelse(is.na(field(x, "end_gen")), "", ifelse(field(x, "end_gen") == "", ".., ",
-                                                                 paste0(field(x, "end_gen"), ", "))),
-                   field(x, "callback"), ", ",
-                   " {\n    ",
-                   purrr::map_chr(field(x, "code"), ~paste(paste0("    ", .x),
-                                                           collapse = "\n    ")),
-                   "\n    })")
-    code <- paste0("slim_script(\n\n",
-                   paste(code, collapse = ",\n\n"),
-                   "\n)")
-  } else {
-
-    code <- paste0("    slim_block(", atts$species, " = ",
-                   ifelse(is.na(field(x, "block_id")), "", paste0(field(x, "block_id"), ", ")),
-                   ifelse(is.na(field(x, "start_gen")), "", paste0(field(x, "start_gen"), ", ")),
-                   ifelse(is.na(field(x, "end_gen")), "", ifelse(field(x, "end_gen") == "", ".., ",
-                                                                 paste0(field(x, "end_gen"), ", "))),
-                   field(x, "callback"), ", ",
-                   " {\n    ",
-                   purrr::map_chr(field(x, "code"), ~paste(paste0("    ", .x),
-                                                           collapse = "\n    ")),
-                   "\n    })")
-    code <- paste0("slim_script(\n\n",
-                   paste(code, collapse = ",\n\n"),
-                   "\n)")
-
+  species <- attr(x, "species")
+  if(is.null(species)) {
+    species <- rep(NA_character_, length(x))
   }
+  species <- unlist(species)
 
-  code
+  block_id <- field(x, "block_id")
+  start_gen <- field(x, "start_gen")
+  end_gen <- field(x, "end_gen")
+  callback <- field(x, "callback")
+  code <- purrr::map_chr(field(x, "code"), ~paste(paste0("    ", .x),
+                                                 collapse = "\n    "))
+
+  blocks <- purrr::map_chr(seq_along(callback), function(i) {
+    if(isTRUE(block_id[i] == "function")) {
+      return(reconstruct_function(callback[i], code[i]))
+    }
+    args <- c(
+      if(!is.na(block_id[i])) paste0("\"", block_id[i], "\""),
+      if(!is.na(start_gen[i])) start_gen[i],
+      if(!is.na(end_gen[i])) {
+        ## an open range (`1000: late()`) is end tick Inf
+        if(end_gen[i] == "") "Inf" else end_gen[i]
+      },
+      callback[i]
+    )
+    if(!is.na(species[i])) {
+      args[1] <- paste0(species[i], " = ", args[1])
+    }
+    paste0("    slim_block(", paste(args, collapse = ", "), ", {\n    ",
+           code[i], "\n    })")
+  })
+
+  paste0("slim_script(\n\n",
+         paste(blocks, collapse = ",\n\n"),
+         "\n)")
+}
+
+## slim_function() call for a SLiM function block whose header was
+## `function (<return type>)<name>(<params>)`
+reconstruct_function <- function(signature, code) {
+  return_type <- sub("^\\(([^)]*)\\).*$", "\\1", signature)
+  rest <- sub("^\\([^)]*\\)\\s*", "", signature)
+  name <- sub("^([A-Za-z0-9_]+)\\(.*$", "\\1", rest)
+  params <- sub("^[A-Za-z0-9_]+\\((.*)\\)$", "\\1", rest)
+  chars <- strsplit(params, "")[[1]]
+  commas <- which(chars == "," & top_level(chars))
+  params <- if(length(commas)) {
+    stringr::str_trim(substring(params, c(1, commas + 1), c(commas - 1, nchar(params))))
+  } else {
+    stringr::str_trim(params)
+  }
+  params <- params[nzchar(params)]
+  args <- c(if(length(params)) paste0("\"", gsub("\"", "\\\\\"", params), "\""),
+            paste0("name = \"", name, "\""),
+            paste0("return_type = \"", return_type, "\""))
+  paste0("    slim_function(", paste(args, collapse = ", "), ", body = {\n    ",
+         code, "\n    })")
 }
 
 

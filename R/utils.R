@@ -137,17 +137,53 @@ fix_integers <- function(code) {
   purrr::map(code,
              ~stringr::str_replace_all(.x,
              "([:digit:]+)L([^\\.[:alnum:]])",
-             "\\1\\2"))
+             "\\1\\2") %>%
+               ## asFloat() of a plain whole number (put there by the converter,
+               ## or written by hand) is a float literal: write it as one
+               purrr::map_chr(~replace_outside_strings(.x,
+                                                       "(?<![[:alnum:]_.])asFloat\\(([[:digit:]]+)\\)",
+                                                       "\\1.0")))
 
+}
+
+## R deparses whole numbers such as 100000 as 1e+05; write them out in full
+## (outside strings), as they would appear in SLiM code
+unscientific_wholes <- function(text) {
+  purrr::map_chr(text, function(line) {
+    replace_outside_strings(line,
+                            "(?<![[:alnum:]_.])[[:digit:]]+(\\.[[:digit:]]+)?e\\+[[:digit:]]+(?![[:alnum:]_.])",
+                            function(x) {
+                              vapply(x, function(tok) {
+                                value <- as.numeric(tok)
+                                if (value == round(value) && value < 1e15) {
+                                  format(value, scientific = FALSE, trim = TRUE)
+                                } else {
+                                  tok
+                                }
+                              }, "", USE.NAMES = FALSE)
+                            })
+  })
 }
 
 expr_deparse_fast <- function(expr) {
   ini <- rlang::expr_text(expr, width = 500L) %>%
+    unscientific_wholes() %>%
     stringr::str_replace_all("[^[:alnum:]](if[:blank:]*\\((.*?)\\)[:blank:]*)\n[:blank:]*",
                              " \\1") %>%
     stringr::str_replace_all("\n[:blank:]*(else[:blank:]*(.*?)\n[:blank:]*)",
                              " \\1")
-  stringr::str_split(ini, "\n")[[1]]
+  lines <- stringr::str_split(ini, "\n")[[1]]
+  ## a line starting with else can't stand alone (R reads each block's lines
+  ## at top level), so join it to the line before; this covers else-if chains
+  out <- character()
+  for (ln in lines) {
+    if (length(out) && grepl("^[[:blank:]]*else\\b", ln)) {
+      out[length(out)] <- paste(out[length(out)], stringr::str_trim(ln))
+    } else {
+      out <- c(out, ln)
+    }
+  }
+  out
 }
 
 

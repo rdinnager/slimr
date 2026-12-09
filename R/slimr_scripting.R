@@ -220,7 +220,7 @@ slim_block <- function(...) {
     # slimr_code_replace_dollars()
 
   if(code[1] == "{") {
-    code <- code[2:(length(code) - 1L)]
+    code <- code[-c(1L, length(code))]
   }
 
   #code <- SLiMify(code)
@@ -239,12 +239,12 @@ slim_block <- function(...) {
       other_args[[which(ddots)]] <- ".."
     }
 
-    args_eval <- lapply(other_args, eval, envir = callbacks)
+    args_eval <- lapply(other_args, eval_block_arg)
     if(sum(ddots) == 1) {
       class(args_eval[[which(ddots)]]) <- "na"
     }
     arg_signature <- lapply(args_eval, class)
-    arg_signature <- lapply(arg_signature, function(x) ifelse(x == "integer", "numeric", x))
+    arg_signature <- lapply(arg_signature, function(x) ifelse(x %in% c("integer", "slimr_ticks"), "numeric", x))
 
     if(any(unlist(arg_signature) == "name")) {
       if(any(unlist(arg_signature)[unlist(arg_signature) == "name"] != "")) {
@@ -260,93 +260,92 @@ slim_block <- function(...) {
     block_row <- switch(
       arg_signature,
       chnunuca = list(block_id = args_eval[[1]],
-                      start_gen = as.character(args_eval[[2]]),
-                      end_gen = as.character(args_eval[[3]]),
+                      start_gen = tick_text(args_eval[[2]]),
+                      end_gen = tick_text(args_eval[[3]]),
                       callback = args_eval[[4]],
                       code = code),
 
       chnunaca = list(block_id = args_eval[[1]],
-                      start_gen = as.character(args_eval[[2]]),
+                      start_gen = tick_text(args_eval[[2]]),
                       end_gen = "{end_gen}",
                       callback = args_eval[[4]],
                       code = code),
 
       nunuca = list(block_id = NA_character_,
-                    start_gen = as.character(args_eval[[1]]),
-                    end_gen = as.character(args_eval[[2]]),
+                    start_gen = tick_text(args_eval[[1]]),
+                    end_gen = tick_text(args_eval[[2]]),
                     callback = args_eval[[3]],
                     code = code),
 
       nunaca = list(block_id = NA_character_,
-                    start_gen = as.character(args_eval[[1]]),
+                    start_gen = tick_text(args_eval[[1]]),
                     end_gen = "{end_gen}",
                     callback = args_eval[[3]],
                     code = code),
 
       chnuca = list(block_id = args_eval[[1]],
-                    start_gen = as.character(args_eval[[2]]),
+                    start_gen = tick_text(args_eval[[2]]),
                     end_gen = NA_character_,
                     callback = args_eval[[3]],
                     code = code),
 
       chnunu = list(block_id = args_eval[[1]],
-                    start_gen = as.character(args_eval[[2]]),
-                    end_gen = as.character(args_eval[[3]]),
+                    start_gen = tick_text(args_eval[[2]]),
+                    end_gen = tick_text(args_eval[[3]]),
                     callback = "early()",
                     code = code),
 
       chnuna = list(block_id = args_eval[[1]],
-                    start_gen = as.character(args_eval[[2]]),
+                    start_gen = tick_text(args_eval[[2]]),
                     end_gen = "{end_gen}",
                     callback = "early()",
                     code = code),
 
       nunu = list(block_id = NA_character_,
-                  start_gen = as.character(args_eval[[1]]),
-                  end_gen = as.character(args_eval[[2]]),
+                  start_gen = tick_text(args_eval[[1]]),
+                  end_gen = tick_text(args_eval[[2]]),
                   callback = callbacks$early(),
                   code = code),
 
       nuna = list(block_id = NA_character_,
-                  start_gen = as.character(args_eval[[1]]),
+                  start_gen = tick_text(args_eval[[1]]),
                   end_gen = "{end_gen}",
                   callback = callbacks$early(),
                   code = code),
 
       chnu = list(block_id = args_eval[[1]],
-                  start_gen = as.character(args_eval[[2]]),
+                  start_gen = tick_text(args_eval[[2]]),
                   end_gen = NA_character_,
                   callback = callbacks$early(),
                   code = code),
 
       chca = list(block_id = args_eval[[1]],
-                  start_gen = "1",
-                  end_gen = "{end_gen}",
+                  start_gen = NA_character_,
+                  end_gen = NA_character_,
                   callback = args_eval[[2]],
                   code = code),
 
       nuca = list(block_id = NA_character_,
-                  start_gen = as.character(args_eval[[1]]),
+                  start_gen = tick_text(args_eval[[1]]),
                   end_gen = NA_character_,
                   callback = args_eval[[2]],
                   code = code),
 
       ch = list(block_id = args_eval[[1]],
-                start_gen = "1",
-                colon = ":",
-                end_gen = "{end_gen}",
+                start_gen = NA_character_,
+                end_gen = NA_character_,
                 callback = callbacks$early(),
                 code = code),
 
       nu = list(block_id = NA_character_,
-                start_gen = as.character(args_eval[[1]]),
+                start_gen = tick_text(args_eval[[1]]),
                 end_gen = NA_character_,
                 callback = callbacks$early(),
                 code = code),
 
       ca = list(block_id = NA_character_,
-                start_gen = "1",
-                end_gen = "{end_gen}",
+                start_gen = NA_character_,
+                end_gen = NA_character_,
                 callback = args_eval[[1]],
                 code = code),
 
@@ -359,9 +358,10 @@ slim_block <- function(...) {
 
   } else {
 
-    block_row <- list(block_id = "",
-                      start_gen = "1",
-                      end_gen = "{end_gen}",
+    ## no ticks given: the block runs in every tick
+    block_row <- list(block_id = NA_character_,
+                      start_gen = NA_character_,
+                      end_gen = NA_character_,
                       callback = "early()",
                       code = code)
 
@@ -369,6 +369,11 @@ slim_block <- function(...) {
 
   if(all(sapply(block_row, is.na))) {
     rlang::abort("You have input an invalid combination of arguments, please see documentation of slim_block for details on how to specify its arguments.")
+  }
+
+  ## an end tick of Inf leaves the range open (`1000: late()` in SLiM)
+  if(identical(block_row$end_gen, "Inf")) {
+    block_row$end_gen <- ""
   }
 
   if(block_row$callback == "initialize()") {
@@ -421,10 +426,17 @@ slim_block <- function(...) {
 slim_function <- function(..., name, return_type = "f$", body) {
   args <- list(...)
 
-  if(inherits(body, "function")) {
+  ## body is SLiM code: capture it unevaluated, whether it is given as
+  ## `{ ... }`, a `function(...) { ... }` expression or a function object
+  body_expr <- rlang::enexpr(body)
+  if(rlang::is_call(body_expr, "function")) {
+    body <- body_expr[[3]]
+  } else if(rlang::is_call(body_expr, "{")) {
+    body <- body_expr
+  } else if(inherits(body, "function")) {
     body <- rlang::fn_body(body)
   } else {
-    body <- rlang::enexpr(body)
+    body <- body_expr
   }
 
   if(!is.call(body)) {
@@ -434,7 +446,7 @@ slim_function <- function(..., name, return_type = "f$", body) {
   code <- deparse(body, width.cutoff = 500, control = NULL)
 
   if(code[1] == "{") {
-    code <- code[2:(length(code) - 1L)]
+    code <- code[-c(1L, length(code))]
   }
 
   code <- new_slimr_code(list(code))
@@ -812,6 +824,34 @@ reprocess_script <- function(script, env = rlang::global_env()) {
 print.slimr_block <- function(x, ...) {
   cat("A slimr_block:\n")
   print(suppressWarnings(slim_script(x)))
+}
+
+## Evaluate a non-code argument of slim_block(): callbacks such as early(),
+## block ids and tick numbers. A tick argument that R can't reduce to one
+## number (a SLiM constant like END, `20 * N`, `seq(10, 5000, by = 10)`) is
+## kept as SLiM code, which SLiM evaluates after initialize().
+## A tick as SLiM text: numbers without scientific notation (100000, not
+## 1e+05), expressions as written
+tick_text <- function(x) {
+  if(is.numeric(x) && length(x) == 1L && is.finite(x) && x == round(x)) {
+    return(format(x, scientific = FALSE, trim = TRUE))
+  }
+  as.character(x)
+}
+
+eval_block_arg <- function(arg) {
+  val <- tryCatch(eval(arg, envir = callbacks), error = function(e) {
+    ## an unknown function is most likely a misspelt callback
+    if(grepl("could not find function", conditionMessage(e), fixed = TRUE)) {
+      rlang::abort(conditionMessage(e))
+    }
+    NULL
+  })
+  if(is.character(val) || inherits(val, "callback") ||
+     (is.numeric(val) && length(val) == 1L)) {
+    return(val)
+  }
+  structure(rlang::expr_text(arg), class = "slimr_ticks")
 }
 
 ## The environment each block's r_inline() calls are evaluated in: the one

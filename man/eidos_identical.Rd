@@ -5,12 +5,14 @@
 \alias{E$identical}
 \title{SLiM function identical}
 \usage{
-eidos_identical(x, y)
+eidos_identical(x, y, ...)
 }
 \arguments{
-\item{x}{An object of type any or any.}
+\item{x}{An object of type any.}
 
-\item{y}{An object of type any or any.}
+\item{y}{An object of type any.}
+
+\item{...}{An object of type NA.}
 }
 \value{
 \strong{Eidos function:} An object of type logical. Return will be of length 1 (a singleton)
@@ -24,7 +26,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM function.
 
-\strong{Eidos function:} Returns a logical value indicating whether two values are identical. If x and y have exactly the same type and size, and all of their corresponding elements are exactly the same, and (for matrices and arrays) their dimensions are identical, this will return T, otherwise it will return F. The test here is for exact equality; an integer value of 1 is not considered identical to a float value of 1.0, for example. Elements in object values must be literally the same element, not simply identical in all of their properties. Type promotion is never done. For testing whether two values are the same, this is generally preferable to the use of operator == or operator !=. Note that identical(NULL,NULL) is T.
+\strong{Eidos function:} Returns a logical value indicating whether two or more values are identical. For two values x and y, this will return T if x and y have exactly the same type and size, and all of their corresponding elements are exactly the same, and (for matrices and arrays) their dimensions are identical; otherwise it will return F. Additional parameters beyond x and y are compared to x in the same manner, and T is returned only if all of the parameters are identical. The test here is for exact equality; an integer value of 1 is not considered identical to a float value of 1.0, for example. Elements in object values must be literally the same element, not simply identical in all of their properties. Type promotion is never done. For testing whether two values are the same, this is generally preferable to the use of operator == or operator !=. Note that identical(NULL,NULL) and identical(NAN, NAN) are both T.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -32,7 +34,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -42,6 +44,7 @@ Other Eidos:
 \code{\link{eidos_abs}()},
 \code{\link{eidos_acos}()},
 \code{\link{eidos_all}()},
+\code{\link{eidos_allClose}()},
 \code{\link{eidos_any}()},
 \code{\link{eidos_apply}()},
 \code{\link{eidos_array}()},
@@ -111,6 +114,7 @@ Other Eidos:
 \code{\link{eidos_integerDiv}()},
 \code{\link{eidos_integerMod}()},
 \code{\link{eidos_inverse}()},
+\code{\link{eidos_isClose}()},
 \code{\link{eidos_isFinite}()},
 \code{\link{eidos_isFloat}()},
 \code{\link{eidos_isInfinite}()},
@@ -162,9 +166,12 @@ Other Eidos:
 \code{\link{eidos_rbind}()},
 \code{\link{eidos_rbinom}()},
 \code{\link{eidos_rcauchy}()},
+\code{\link{eidos_rdirichlet}()},
 \code{\link{eidos_rdunif}()},
+\code{\link{eidos_rdunif64}()},
 \code{\link{eidos_readCSV}()},
 \code{\link{eidos_readFile}()},
+\code{\link{eidos_readLine}()},
 \code{\link{eidos_rep}()},
 \code{\link{eidos_repEach}()},
 \code{\link{eidos_rev}()},
@@ -174,8 +181,10 @@ Other Eidos:
 \code{\link{eidos_rgb2color}()},
 \code{\link{eidos_rgb2hsv}()},
 \code{\link{eidos_rgeom}()},
+\code{\link{eidos_rlaplace}()},
 \code{\link{eidos_rlnorm}()},
 \code{\link{eidos_rm}()},
+\code{\link{eidos_rmultinom}()},
 \code{\link{eidos_rmvnorm}()},
 \code{\link{eidos_rnbinom}()},
 \code{\link{eidos_rnorm}()},

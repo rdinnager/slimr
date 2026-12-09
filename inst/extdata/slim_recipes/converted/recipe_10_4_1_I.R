@@ -1,0 +1,29 @@
+## SLiM 6.0 recipe 10.4.1: Fitness as a function of population composition, Frequency-dependent selection I
+## Generated from the original recipe by as_slimr_script() in data-raw/slim_recipes.R.
+## Do not edit by hand.
+
+recipe_10_4_1_I_script <- slim_script(
+
+    slim_block(initialize(), {
+        initializeMutationRate(1e-07)
+        initializeMutationType("m1", 0.5, "f", asFloat(0))
+        initializeMutationType("m2", 0.5, "f", 0.1)
+        initializeGenomicElementType("g1", c(m1, m2), c(999, 1))
+        initializeGenomicElement(g1, 0, 99999)
+        initializeRecombinationRate(1e-08)
+    }),
+
+    slim_block(1, early(), {
+        sim.addSubpop("p1", 500)
+    }),
+
+    slim_block(10000, early(), {
+        sim.simulationFinished()
+    }),
+
+    slim_block(mutationEffect(m2), {
+        return(1.5 - sim.mutationFrequencies(p1, mut))
+    })
+)
+
+attr(recipe_10_4_1_I_script, "original_slim") <- slimr::slim_get_recipe("10.4.1_I")

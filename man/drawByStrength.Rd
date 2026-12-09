@@ -6,7 +6,13 @@
 \alias{IT$drawByStrength}
 \title{SLiM method drawByStrength}
 \usage{
-drawByStrength(receiver, count = NULL, exerterSubpop = NULL, returnDict = NULL)
+drawByStrength(
+  receiver,
+  count = NULL,
+  exerterSubpop = NULL,
+  returnDict = NULL,
+  failureScaling = NULL
+)
 }
 \arguments{
 \item{receiver}{An object of type Individual object.}
@@ -16,6 +22,8 @@ drawByStrength(receiver, count = NULL, exerterSubpop = NULL, returnDict = NULL)
 \item{exerterSubpop}{An object of type null or Subpopulation object (singleton).}
 
 \item{returnDict}{An object of type logical (singleton).}
+
+\item{failureScaling}{An object of type float (singleton).}
 }
 \value{
 \strong{InteractionType method:} An object of type .
@@ -29,7 +37,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{InteractionType method:} Returns an object<Individual> vector containing up to count individuals drawn from exerterSubpop, or if that is NULL (the default), then from the subpopulation of receiver, which must be singleton in the default mode of operation (but see below). The probability of drawing particular individuals is proportional to the strength of interaction they exert upon receiver (which is zero for receiver itself). All exerters must belong to a single subpopulation (but not necessarily the same subpopulation as receiver). The evaluate() method must have been previously called for the receiver and exerter subpopulations, and positions saved at evaluation time will be used. This method may be used with either spatial or non-spatial interactions, but will be more efficient with spatial interactions that set a short maximum interaction distance. Draws are done with replacement, so the same individual may be drawn more than once; sometimes using unique() on the result of this call is therefore desirable. If more than one draw will be needed, it is much more efficient to use a single call to drawByStrength(), rather than drawing individuals one at a time. Note that if no individuals exert a non-zero interaction strength upon receiver, the vector returned will be zero-length; it is important to consider this possibility. Beginning in SLiM 4.1, this method has a vectorized mode of operation in which the receiver parameter may be non-singleton. To switch the method to this mode, pass T for returnDict, rather than the default of F (the operation of which is described above). In this mode, the return value is a Dictionary object instead of a vector of Individual objects. This dictionary uses integer keys that range from 0 to N-1, where N is the number of individuals passed in receiver; these keys thus correspond directly to the indices of the individuals in receiver, and there is one entry in the dictionary for each receiver. The value in the dictionary, for a given integer key, is an object<Individual> vector with the individuals drawn for the corresponding receiver, exactly as described above for the non-vectorized case. The results for each receiver can therefore be obtained from the returned dictionary with getValue(), passing the index of the receiver. The speed of this mode of operation will probably be similar to the speed of making N separate non-vectorized calls to drawByStrength(), when running single-threaded. When running multi-threaded, however, a substantial performance improvement may be realized by using the vectorized version of this method, since the queries can then be executed in parallel. In this mode of operation, all receivers must belong to the same subpopulation.
+\strong{InteractionType method:} Returns an object<Individual> vector containing up to count individuals drawn from exerterSubpop, or if that is NULL (the default), then from the subpopulation of receiver, which must be singleton in the default mode of operation (but see below). The probability of drawing particular individuals is proportional to the strength of interaction they exert upon receiver (which is zero for receiver itself). All exerters must belong to a single subpopulation (but not necessarily the same subpopulation as receiver). The evaluate() method must have been previously called for the receiver and exerter subpopulations, and positions saved at evaluation time will be used. This method may be used with either spatial or non-spatial interactions, but will be more efficient with spatial interactions that set a short maximum interaction distance. Draws are done with replacement, so the same individual may be drawn more than once; sometimes using unique() on the result of this call is therefore desirable. If more than one draw will be needed, it is much more efficient to use a single call to drawByStrength(), rather than drawing individuals one at a time. Note that if no individuals exert a non-zero interaction strength upon receiver, the vector returned will be zero-length; it is important to consider this possibility. Beginning in SLiM 6.0, the failureScaling parameter expresses a scaling factor that controls the probability of failure to find an interacting exerter. More specifically: the probability of finding an interacting exerter is equal to failureScaling times the total of all interaction strengths upon receiver (not the population density, to be clear, but the total interaction strength). If this product is greater than 1.0, the probability is 1.0; if the product is zero or negative, the probability is 0.0 and failure is guaranteed. This can be used, for example, in a mate search algorithm to provide some probability that a plant will self rather than outcross, even when pollen from other flowers is available in its environment. Using failureScaling provides a simple and efficient way for that probability of selfing to depend upon the total availability of pollen in the plant's vicinity. Beginning in SLiM 4.1, this method has a vectorized mode of operation in which the receiver parameter may be non-singleton. To switch the method to this mode, pass T for returnDict, rather than the default of F (the operation of which is described above). In this mode, the return value is a Dictionary object instead of a vector of Individual objects. This dictionary uses integer keys that range from 0 to N-1, where N is the number of individuals passed in receiver; these keys thus correspond directly to the indices of the individuals in receiver, and there is one entry in the dictionary for each receiver. The value in the dictionary, for a given integer key, is an object<Individual> vector with the individuals drawn for the corresponding receiver, exactly as described above for the non-vectorized case. The results for each receiver can therefore be obtained from the returned dictionary with getValue(), passing the index of the receiver. The speed of this mode of operation will probably be similar to the speed of making N separate non-vectorized calls to drawByStrength(), when running single-threaded. When running multi-threaded, however, a substantial performance improvement may be realized by using the vectorized version of this method, since the queries can then be executed in parallel. In this mode of operation, all receivers must belong to the same subpopulation.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -37,7 +45,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 

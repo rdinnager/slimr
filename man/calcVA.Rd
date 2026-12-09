@@ -6,15 +6,17 @@
 \alias{SB$calcVA}
 \title{SLiM method calcVA}
 \usage{
-calcVA(individuals, mutType)
+calcVA(individuals = NULL, muts = NULL, traits = NULL)
 }
 \arguments{
-\item{individuals}{An object of type Individual object.}
+\item{individuals}{An object of type null or Individual object.}
 
-\item{mutType}{An object of type integer or MutationType object (singleton).}
+\item{muts}{An object of type null or Mutation object.}
+
+\item{traits}{An object of type null or integer or string or Trait object.}
 }
 \value{
-\strong{SLiMBuiltin method:} An object of type float. Return will be of length 1 (a singleton)
+\strong{SLiMBuiltin method:} An object of type float.
 }
 \description{
 \strong{SLiMBuiltin method:} Documentation for SLiM function \code{calcVA}, which is a method of the SLiM class \code{\link{SLiMBuiltin}}.
@@ -25,7 +27,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{SLiMBuiltin method:} Calculates VA, the additive genetic variance, among a vector of individuals (containing at least two elements) passed in individuals, in a particular mutation type mutType that represents quantitative trait loci (QTLs) influencing a quantitative phenotypic trait. The mutType parameter may be either an integer representing the ID of the desired mutation type, or a MutationType object specified directly. This function assumes that mutations of type mutType encode their effect size upon the quantitative trait in their selectionCoeff property, as is fairly standard in SLiM. The implementation of calcVA(), which is viewable with functionSource(), is quite simple; if effect sizes are stored elsewhere (such as with setValue()), a new user-defined function following the pattern of calcVA() can easily be written.
+\strong{SLiMBuiltin method:} Calculates VA, the additive genetic variance, among a vector of individuals passed in individuals; all individuals must belong to a single species. If individuals is NULL (the default), all individuals in the simulated species are used; this option is only allowed in single-species models. The calculation can be limited to a set of focal mutations passed in muts; if muts is NULL (the default), all of the mutations for the focal species will be used. Additionally, the calculation can be limited to a focal additive trait or traits passed in traits (which may be either integer trait indices, string trait names, or Trait objects specified directly); if traits is NULL (the default), all additive traits for the focal species will be used. (Only additive traits may be used, because the calculation of additive genetic variance is based upon quantitative-genetics effect sizes.) If a single trait is used, the result is a singleton float providing the additive genetic variance for that trait. If more than one trait is used, the result is a float variance-covariance matrix across the specified traits. The implementation of calcVA() is viewable with functionSource(). See also calcVD(), calcVG(), and calcVP(). This function was written by Vítor Sudbrack (then affiliated with the University of Vienna).
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -33,7 +35,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -55,6 +57,9 @@ Other SLiMBuiltin:
 \code{\link{calcPi}()},
 \code{\link{calcSFS}()},
 \code{\link{calcTajimasD}()},
+\code{\link{calcVD}()},
+\code{\link{calcVG}()},
+\code{\link{calcVP}()},
 \code{\link{calcWattersonsTheta}()},
 \code{\link{codonsToAminoAcids}()},
 \code{\link{codonsToNucleotides}()},

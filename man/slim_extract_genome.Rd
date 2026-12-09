@@ -2,33 +2,41 @@
 % Please edit documentation in R/slim_extract.R
 \name{slim_extract_genome}
 \alias{slim_extract_genome}
-\title{Extract Elements from SLiM's output() for genomes}
+\title{Extract Elements from SLiM's outputHaplosomes()}
 \usage{
 slim_extract_genome(
   output,
-  type = c("mutations", "genomes", "full"),
+  type = c("mutations", "genomes", "haplosomes", "full"),
   join = TRUE,
   expand_mutations = FALSE
 )
 }
 \arguments{
-\item{output}{A character vector where each element is the result of a
-call to \code{genomes.output()} in SLiM}
+\item{output}{A tibble of output data, as in the \code{output_data} element of a
+\code{slimr_results} object, whose \code{data} column holds the results of calls to
+\code{outputHaplosomes()} in SLiM 6.}
 
-\item{type}{Which type of data to return: "mutations", or "genomes" or
-both.}
+\item{type}{Which type of data to return: "mutations", "genomes" (or its synonym
+"haplosomes"), or "full" for both.}
 
-\item{join}{If asking for multiple output type, should they be joined into one tibble (\code{join = TRUE})
-or left as separate tibbles returned in a list (\code{join = FALSE})?}
+\item{join}{If asking for both, should they be joined into one tibble (\code{join = TRUE})
+or left as separate tibbles returned in a list (\code{join = FALSE})? Joining needs
+\code{expand_mutations = TRUE}, which is switched on automatically.}
 
-\item{expand_mutations}{If asking for "genomes" output, should mutations be expanded into their own column (\code{expand_mutations = TRUE})
-or left as a vector of mutation ids in a list column (\code{expand_mutations = FALSE})?}
+\item{expand_mutations}{Should each mutation carried by a haplosome get its own row
+(\code{expand_mutations = TRUE}) or be left as a vector of mutation ids in a list column
+(\code{expand_mutations = FALSE})?}
 }
 \value{
-A tibble
+A tibble, or a list of tibbles.
 }
 \description{
-Extract Elements from SLiM's output() for genomes
+Extract Elements from SLiM's outputHaplosomes()
+}
+\details{
+Haplosomes are identified by the individual they belong to (\code{unique_ind_id})
+and their position within it (\code{haplosome}). See \code{\link{slim_extract_full}} for the
+mutation columns.
 }
 \examples{
 if(slim_is_avail()) {
@@ -36,7 +44,7 @@ if(slim_is_avail()) {
     slim_block_init_minimal(mutation_rate = 1e-6),
     slim_block_add_subpops(1, 100),
     slim_block(1, 20, late(), {
-      r_output(sim.outputFull(), "out", do_every = 10)
+      r_output(p1.individuals.haplosomes.outputHaplosomes(), "out", do_every = 10)
     })
   ) \%>\%
     slim_run()

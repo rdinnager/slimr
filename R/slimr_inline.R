@@ -58,23 +58,21 @@ r_inline <- function(object, delay = FALSE) {
 
   if(!is.array(object)) {
     object <- unname(unclass(object))
-    code_for_display <- utils::capture.output(utils::str(as.vector(object)))
     if(length(object) > 1) {
       code_for_slim <- rlang::expr(c(!!!object))
-      code_for_display <- paste0("c(", paste(stringr::str_split(code_for_display, " ")[[1]][c(-1:-3)], collapse = ", "), ")")
+      code_for_display <- paste0("c(", inline_display_values(object), ")")
     } else {
       code_for_slim <- rlang::expr(!!object)
       code_for_display <- rlang::expr_text(code_for_slim)
     }
   } else {
-    code_for_display <- utils::capture.output(utils::str(as.vector(object)))
     if(is.matrix(object)) {
       code_for_slim <- rlang::expr(matrix(!!as.vector(object), nrow = !!nrow(object), ncol = !!ncol(object)))
-      code_for_display <- paste0("matrix(c(", paste(stringr::str_split(code_for_display, " ")[[1]][c(-1:-3)], collapse = ", "),
+      code_for_display <- paste0("matrix(c(", inline_display_values(object),
                                  "), nrow = ", nrow(object), ", ncol = ", ncol(object), ")")
     } else {
       code_for_slim <- rlang::expr(array(!!as.vector(object), dim = !!dim(object)))
-      code_for_display <- paste0("array(c(", paste(stringr::str_split(code_for_display, " ")[[1]][c(-1:-3)], collapse = ", "),
+      code_for_display <- paste0("array(c(", inline_display_values(object),
                                  "), dim = c(", paste(dim(object), collapse = ", "), "))")
     }
   }
@@ -97,6 +95,14 @@ r_inline <- function(object, delay = FALSE) {
 
 }
 
+## The values of an inlined object, as str() abbreviates them, for display
+inline_display_values <- function(object) {
+  disp <- utils::capture.output(utils::str(as.vector(object)))[1]
+  ## drop the type and any [1:n] dimension prefix str() writes
+  disp <- sub("^\\s*\\S+\\s+(\\[[^]]*\\]\\s+)?", "", disp)
+  paste(strsplit(disp, " ", fixed = TRUE)[[1]], collapse = ", ")
+}
+
 #' @rdname r_inline
 #' @export
 slimr_inline <- r_inline
@@ -105,13 +111,13 @@ sinln <- function(object) {
   slimr_inline(object)
 }
 
-inline_replace <- function(code) {
+inline_replace <- function(code, env = rlang::global_env()) {
   code <- stringr::str_replace_all(code, "slimr_inline", "!!slimr_inline")
   code <- stringr::str_replace_all(code, "([^m])r_inline", "\\1!!r_inline") ## probably a better solution..
   code <- stringr::str_replace_all(code, "^r_inline", "!!r_inline") ## deals with special case
   code <- stringr::str_replace_all(code, "sinln", "!!sinln")
   code_expr <- rlang::parse_exprs(paste(code, collapse = "\n"))
-  code <- purrr::map(code_expr, ~rlang::expr_interp(.x)) %>%
+  code <- purrr::map(code_expr, ~rlang::expr_interp(.x, env)) %>%
     unlist()
   code <- purrr::map(code,
                      ~expr_deparse_fast(.x))
@@ -123,23 +129,28 @@ inline_replace <- function(code) {
   code
 }
 
-gather_inline_one <- function(code_one, slimr_inline_attr) {
+gather_inline_one <- function(code_one, slimr_inline_attr, env = rlang::global_env()) {
   .resources$temp_slimr_inline$code_for_slim <- stats::na.omit(slimr_inline_attr$code_for_slim)
   .resources$temp_slimr_inline$code_for_display <- stats::na.omit(slimr_inline_attr$code_for_display)
 
-  code_one <- inline_replace(code_one)
+  code_one <- inline_replace(code_one, env)
   inline_info <- list(code_for_slim = stats::na.omit(.resources$temp_slimr_inline$code_for_slim),
                       code_for_display = stats::na.omit(.resources$temp_slimr_inline$code_for_display))
   list(new_code = code_one, inline_info = inline_info)
 }
 
-gather_inline <- function(code, slimr_inline_attr) {
-  res <- purrr::map2(code, slimr_inline_attr,
-                    ~gather_inline_one(.x, .y))
+gather_inline <- function(code, slimr_inline_attr, envs) {
+  res <- purrr::pmap(list(code, slimr_inline_attr, envs),
+                     gather_inline_one)
   res
 }
 
-process_inline <- function(code, block_names, slimr_inline_attr) {
+process_inline <- function(code, block_names, slimr_inline_attr,
+                           envs = rlang::global_env()) {
+
+  if(is.environment(envs)) {
+    envs <- rep(list(envs), length(block_names))
+  }
 
   slimr_inline_attr <- slimr_inline_attr %>%
     dplyr::group_by(.data$block_name)
@@ -154,7 +165,8 @@ process_inline <- function(code, block_names, slimr_inline_attr) {
   slimr_inline_attr_blocks <- slimr_inline_attr_blocks[block_names]
 
   inline_processed <- gather_inline(as.character(code),
-                                    slimr_inline_attr_blocks) %>%
+                                    slimr_inline_attr_blocks,
+                                    envs) %>%
     purrr::transpose()
 
   slimr_inline_attr <- purrr::transpose(inline_processed$inline_info) %>%

@@ -53,19 +53,19 @@ jobs:
            mingw-w64-x86_64-toolchain
            mingw-w64-x86_64-cmake
 
-      # Download SLiM 5.2 (slimr 0.5.x supports only SLiM 5.x)
+      # Download SLiM 6.0 (slimr 0.6.x supports only SLiM 6.x)
       - name: Download SLiM on Windows
         if: runner.os == 'Windows' && matrix.config.slim == 'yes'
         shell: msys2 {0}
         run: |
           cd /d/a
-          wget https://github.com/MesserLab/SLiM/releases/download/v5.2/SLiM.zip
+          wget https://github.com/MesserLab/SLiM/releases/download/v6.0/SLiM.zip
 
       - name: Download SLiM on non-Windows
         if: runner.os != 'Windows' && matrix.config.slim == 'yes'
         run: |
           cd ${{ github.workspace }}
-          wget https://github.com/MesserLab/SLiM/releases/download/v5.2/SLiM.zip
+          wget https://github.com/MesserLab/SLiM/releases/download/v6.0/SLiM.zip
 
       # - name: Cache SLiM on Windows
       #   id: cache-slim-win
@@ -96,10 +96,6 @@ jobs:
         run: |
           cd /d/a
           unzip -o SLiM.zip
-          # SLiM 5.2 does not link with GCC >= 16 (MesserLab/SLiM#627, fixed after 5.2):
-          # compile core/main.cpp in the gnulib namespace, as upstream commit 724b1ca3 does
-          sed -i 's|set(GNULIB_NAMESPACE_SOURCES |set(GNULIB_NAMESPACE_SOURCES "${PROJECT_SOURCE_DIR}/core/main.cpp" |' SLiM/CMakeLists.txt
-          grep -q 'core/main.cpp" "' SLiM/CMakeLists.txt
           cd SLiM/windows_compat/gnulib
           touch --date="`date`" aclocal.m4 Makefile.am configure configure.ac config.h.in Makefile.in
           cd ../../..

@@ -6,14 +6,14 @@
 \alias{Init$initializeMutationTypeNuc}
 \title{SLiM method initializeMutationTypeNuc}
 \usage{
-initializeMutationTypeNuc(id, dominanceCoeff, distributionType, ...)
+initializeMutationTypeNuc(id, defaultDominance, distributionType = NULL, ...)
 }
 \arguments{
 \item{id}{An object of type integer or string (singleton).}
 
-\item{dominanceCoeff}{An object of type numeric (singleton).}
+\item{defaultDominance}{An object of type numeric (singleton).}
 
-\item{distributionType}{An object of type string (singleton).}
+\item{distributionType}{An object of type null or string (singleton).}
 
 \item{...}{An object of type NA.}
 }
@@ -37,7 +37,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -64,6 +64,7 @@ Other Initialize:
 \code{\link{initializeSLiMOptions}()},
 \code{\link{initializeSex}()},
 \code{\link{initializeSpecies}()},
+\code{\link{initializeTrait}()},
 \code{\link{initializeTreeSeq}()}
 }
 \author{

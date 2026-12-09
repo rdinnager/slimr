@@ -6,14 +6,14 @@
 \alias{Init$initializeMutationType}
 \title{SLiM method initializeMutationType}
 \usage{
-initializeMutationType(id, dominanceCoeff, distributionType, ...)
+initializeMutationType(id, defaultDominance, distributionType = NULL, ...)
 }
 \arguments{
 \item{id}{An object of type integer or string (singleton).}
 
-\item{dominanceCoeff}{An object of type numeric (singleton).}
+\item{defaultDominance}{An object of type numeric (singleton).}
 
-\item{distributionType}{An object of type string (singleton).}
+\item{distributionType}{An object of type null or string (singleton).}
 
 \item{...}{An object of type NA.}
 }
@@ -29,7 +29,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Initialize method:} Add a mutation type at initialization time. The id must not already be used for any mutation type in the simulation. The id parameter may be either an integer giving the ID of the new mutation type, or a string giving the name of the new mutation type (such as "m5" to specify an ID of 5). The dominanceCoeff parameter supplies the dominance coefficient for the mutation type; 0.0 produces no dominance, 1.0 complete dominance, and values greater than 1.0, overdominance. The distributionType may be "f", in which case the ellipsis ... should supply a numeric$ fixed selection coefficient; "e", in which case the ellipsis should supply a numeric$ mean selection coefficient for an exponential distribution; "g", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ alpha shape parameter for a gamma distribution; "n", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ sigma (standard deviation) parameter for a normal distribution; "p", in which case the ellipsis should supply a numeric$ mean selection coefficient and a numeric$ scale parameter for a Laplace distribution; "w", in which case the ellipsis should supply a numeric$  scale parameter and a numeric$ k shape parameter for a Weibull distribution; or "s", in which case the ellipsis should supply a string$ Eidos script parameter. The global symbol for the new mutation type is immediately available; the return value also provides the new object. Note that by default in WF models, all mutations of a given mutation type will be converted into Substitution objects when they reach fixation, for efficiency reasons. If you need to disable this conversion, to keep mutations of a given type active in the simulation even after they have fixed, you can do so by setting the convertToSubstitution property of MutationType to F. In contrast, by default in nonWF models mutations will not be converted into Substitution objects when they reach fixation; convertToSubstitution is F by default in nonWF models. To enable conversion in nonWF models for neutral mutation types with no indirect fitness effects, you should therefore set convertToSubstitution to T.
+\strong{Initialize method:} Add a mutation type at initialization time. The id must not already be used for any mutation type in the simulation. The id parameter may be either an integer giving the ID of the new mutation type, or a string giving the name of the new mutation type (such as "m5" to specify an ID of 5). The global symbol for the new mutation type, such as m5, is immediately available; the return value also provides the new object. The defaultDominance parameter supplies the default dominance coefficient for the mutation type, for all traits; 0.0 produces no dominance, 1.0 complete dominance, and values greater than 1.0, overdominance. A defaultDominance value of NAN configures the mutation type to use "independent dominance" for new mutations of that type, for all traits; see the class Trait documentation for discussion of independent dominance. The default dominance coefficient for the mutation type for a specific trait can subsequently be configured with the setDefaultDominanceForTrait() method if desired. Note that the mutation type's default hemizygous dominance coefficient is not supplied to this function; it always defaults to 1.0, but the setDefaultHemizygousDominanceForTrait() method can configure it subsequently if desired. The distributionType and the ellipsis parameters together define the distribution of effect size (DES) for the mutation type, for all traits. The DES for the mutation type for a specific trait can subsequently be separately configured with the setEffectSizeDistributionForTrait() method if desired. The distributionType parameter may be "f", in which case the ellipsis ... should supply a numeric$ fixed effect size; "e", in which case the ellipsis should supply a numeric$ mean effect size for an exponential distribution; "g", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ alpha shape parameter for a gamma distribution; "n", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ sigma (standard deviation) parameter for a normal distribution; "p", in which case the ellipsis should supply a numeric$ mean effect size and a numeric$ scale parameter for a Laplace distribution; "w", in which case the ellipsis should supply a numeric$  scale parameter and a numeric$ k shape parameter for a Weibull distribution; or "s", in which case the ellipsis should supply a string$ Eidos script parameter. If distributionType is NULL (the default), a fixed effect size of 0.0 is used, representing a neutral DES; this is equivalent to type "f" except that the value 0.0 is assumed and must not be supplied. See the MutationType class documentation for discussion of the various DESs and their uses. Note that by default in WF models, all mutations of a given mutation type will be converted into Substitution objects when they reach fixation, for efficiency reasons. If you need to disable this conversion, to keep mutations of a given type active in the simulation even after they have fixed, you can do so by setting the convertToSubstitution property of MutationType to F. In contrast, by default in nonWF models mutations will not be converted into Substitution objects when they reach fixation; convertToSubstitution is F by default in nonWF models. To enable conversion in nonWF models for neutral mutation types with no indirect fitness effects, you should therefore set convertToSubstitution to T.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -37,7 +37,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -64,6 +64,7 @@ Other Initialize:
 \code{\link{initializeSLiMOptions}()},
 \code{\link{initializeSex}()},
 \code{\link{initializeSpecies}()},
+\code{\link{initializeTrait}()},
 \code{\link{initializeTreeSeq}()}
 }
 \author{

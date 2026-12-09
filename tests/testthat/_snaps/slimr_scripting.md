@@ -8,7 +8,7 @@
           initializeMutationRate(1e-07);
           initializeMutationType("m1", 0.5, "f", 0);
           initializeGenomicElementType("g1", m1, 1);
-          initializeGenomicElement(g1, 0, 1e+05 - 1);
+          initializeGenomicElement(g1, 0, 100000 - 1);
           initializeRecombinationRate(1e-08);
       }
       

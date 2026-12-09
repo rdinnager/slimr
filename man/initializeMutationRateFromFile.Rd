@@ -11,19 +11,25 @@ initializeMutationRateFromFile(
   lastPosition,
   scale = NULL,
   sep = NULL,
-  dec = NULL
+  dec = NULL,
+  sex = NULL,
+  skip = NULL
 )
 }
 \arguments{
-\item{path}{An object of type string or integer or float or string or string (singleton).}
+\item{path}{An object of type string or integer or float or string or string or string or integer (singleton).}
 
-\item{lastPosition}{An object of type string or integer or float or string or string (singleton).}
+\item{lastPosition}{An object of type string or integer or float or string or string or string or integer (singleton).}
 
-\item{scale}{An object of type string or integer or float or string or string (singleton).}
+\item{scale}{An object of type string or integer or float or string or string or string or integer (singleton).}
 
-\item{sep}{An object of type string or integer or float or string or string (singleton).}
+\item{sep}{An object of type string or integer or float or string or string or string or integer (singleton).}
 
-\item{dec}{An object of type string or integer or float or string or string (singleton).}
+\item{dec}{An object of type string or integer or float or string or string or string or integer (singleton).}
+
+\item{sex}{An object of type string or integer or float or string or string or string or integer (singleton).}
+
+\item{skip}{An object of type string or integer or float or string or string or string or integer (singleton).}
 }
 \value{
 \strong{Initialize method:} An object of type void.
@@ -37,7 +43,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Initialize method:} Set a mutation rate map from data read from the file at path. This function is essentially a wrapper for initializeMutationRate() that uses readCSV() and passes the data through. The file is expected to contain two columns of data. The first column must be integer start positions for rate map regions; the first region should start at position 0 if the map's positions are 0-based, or at position 1 if the map's positions are 1-based; in the latter case, 1 will be subtracted from every position since SLiM uses 0-based positions. The second column must be float rates, relative to the scaling factor specified in scale; for example, if a given rate is 1.2 and scale is 1e-8 (the default), the rate used will be 1.2e-8. No column header line should be present; the file should start immediately with numerical data. The expected separator between columns is a tab character by default, but may be passed in sep; the expected decimal separator is a period by default, but may be passed in dec. Once read, the map is converted into a rate map specified with end positions, rather than start positions, and the position given by lastPosition is used as the end of the last rate region; it should be the last position of the chromosome. See readCSV() for further details on sep and dec, which are passed through to it; and see initializeMutationRate() for details on how the rate map is validated and used. This function is written in Eidos, and its source code can be viewed with functionSource(), so you can copy and modify its code if you need to modify its functionality.
+\strong{Initialize method:} Set a mutation rate map from data read from the file at path. This function is essentially a wrapper for initializeMutationRate() that uses readCSV() and passes the data through. The file is expected to contain two columns of data. The first column must be integer start positions for rate map regions; the first region should start at position 0 if the map's positions are 0-based, or at position 1 if the map's positions are 1-based; in the latter case, 1 will be subtracted from every position since SLiM uses 0-based positions. The second column must be float rates, relative to the scaling factor specified in scale; for example, if a given rate is 1.2 and scale is 1e-8 (the default), the rate used will be 1.2e-8. If skip is 0, no column header line should be present (the file should start immediately with numerical data); otherwise (if skip is greater than zero), skip lines are skipped prior to reading the numerical data. The expected separator between columns is a tab character by default, but may be passed in sep; the expected decimal separator is a period by default, but may be passed in dec. Once read, the map is converted into a rate map specified with end positions, rather than start positions, and the position given by lastPosition is used as the end of the last rate region; it should be the last position of the chromosome. See section 8.2.2 for an example of the input format expected. See readCSV() for further details on sep, dec, and skip, which are passed through to it; and see initializeMutationRate() for details on how the rate map is validated and used, and how the sex parameter is used. This function is written in Eidos, and its source code can be viewed with functionSource(), so you can copy and modify its code if you need to modify its functionality.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -45,7 +51,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -72,6 +78,7 @@ Other Initialize:
 \code{\link{initializeSLiMOptions}()},
 \code{\link{initializeSex}()},
 \code{\link{initializeSpecies}()},
+\code{\link{initializeTrait}()},
 \code{\link{initializeTreeSeq}()}
 }
 \author{

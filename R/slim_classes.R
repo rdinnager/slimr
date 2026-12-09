@@ -3,7 +3,7 @@
 #' A data.frame containing the name of the SLiM classes and an abbreviation that can be
 #' used to refer to them in R.
 #'
-#' @format A data frame with 15 rows and 2 variables:
+#' @format A data frame with 21 rows and 3 variables:
 #' \describe{
 #'   \item{class_name}{The name of SLiM class}
 #'   \item{class_internal}{The name used internally by `slimr` for the class.
@@ -52,6 +52,8 @@ Subpopulation <- new.env()
 P <- Subpopulation
 Substitution <- new.env()
 S <- Substitution
+Trait <- new.env()
+Tr <- Trait
 
 #'@name Init
 #'@rdname Initialize_Class
@@ -152,5 +154,10 @@ NULL
 
 #'@name S
 #'@rdname Substitution_Class
+#'@export
+NULL
+
+#'@name Tr
+#'@rdname Trait_Class
 #'@export
 NULL

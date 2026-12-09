@@ -192,7 +192,20 @@ test_that("slim_extract_genlight works as expected", {
   gl <- slim_extract_genlight(test_sim, "output")
 
   expect_s4_class(gl, "genlight")
-  expect_identical(dim(gl), c(500L, 497L))
+  # 100 individuals at each of 5 ticks; one locus per mutation SLiM reported
+  muts <- slim_extract_full(test_sim$output_data, "mutations")
+  expect_identical(adegenet::nInd(gl), 500L)
+  expect_identical(adegenet::nLoc(gl), length(unique(muts$unique_mut_id)))
+  # within each tick, the copies of each mutation equal SLiM's own prevalence
+  m <- as.matrix(gl)
+  tick <- as.integer(gsub("[^0-9].*$", "", sub("^generation_", "", rownames(m))))
+  for(g in unique(tick)) {
+    counts <- colSums(m[tick == g, , drop = FALSE])
+    mg <- muts[muts$generation == g, ]
+    prev <- mg$prevalence[match(colnames(m), mg$unique_mut_id)]
+    prev[is.na(prev)] <- 0L
+    expect_equal(unname(counts), prev)
+  }
 
   #expect_snapshot(print(gl))
 

@@ -355,7 +355,7 @@ Now, can we think of a reason why this pattern might occur? We have a hypothesis
 
 ## A simple simulation
 
-To begin setup a simple simulation that captures some of the features of the system we are studying. We will simulate three subpopulations, as we have in our data, and allow migration between them at equal rates. We will include evolutionary processes such as mutation, selection, sexual reproduction, and recombination as additional processes happening in our simulation. Our initial question is simply, can we observe Fst values that change through time in a manner consistent with our observed changes using combinations of just these processes? Thanks to `slimr`, we can continue and write out the logic of our proposed simulation directly in R, using syntax very similar to SLiM (>3.0). We can additionally make the simulation code easy to update with different parameter combinations to try out.
+To begin setup a simple simulation that captures some of the features of the system we are studying. We will simulate three subpopulations, as we have in our data, and allow migration between them at equal rates. We will include evolutionary processes such as mutation, selection, sexual reproduction, and recombination as additional processes happening in our simulation. Our initial question is simply, can we observe Fst values that change through time in a manner consistent with our observed changes using combinations of just these processes? Thanks to `slimr`, we can continue and write out the logic of our proposed simulation directly in R, using syntax very similar to SLiM's. We can additionally make the simulation code easy to update with different parameter combinations to try out.
 
 We will use the following parameters in our simulation:
 
@@ -592,9 +592,8 @@ slim_make_pop_input(snp_mat, starting_pop, ## filename
                     sim_gen = 1, ## set generation to first generation
                     ind_pops = gen_2008@other$ind.metrics$three_pop, ## use subpops
                     ind_sex = sexes, ## set sexes
-                    ## random positions:
-                    mut_pos = sample.int(default_genome_size - 1, nLoc(gen_2008)),
-                    version = 3)
+                    ## random positions (SLiM positions start at 0):
+                    mut_pos = sample.int(default_genome_size, nLoc(gen_2008)) - 1L)
 
 ## look at the first 50 line to see if it worked:
 read_lines(starting_pop) %>%

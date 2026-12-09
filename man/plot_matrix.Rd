@@ -13,8 +13,7 @@ plot_matrix(
   x2,
   y2,
   flipped = NULL,
-  valueRange = NULL,
-  colors = NULL,
+  palette = NULL,
   alpha = NULL
 )
 }
@@ -31,9 +30,7 @@ plot_matrix(
 
 \item{flipped}{An object of type logical (singleton).}
 
-\item{valueRange}{An object of type null or integer or float.}
-
-\item{colors}{An object of type null or string (singleton).}
+\item{palette}{An object of type null or Palette object (singleton).}
 
 \item{alpha}{An object of type float (singleton).}
 }
@@ -49,7 +46,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Plot method:} Adds image data given by matrix to the plot. The image data must be specified as a numeric (i.e., integer or float) matrix, as for example produced by the matrix() function in Eidos. The data will be plotted as a raster (bitmap, pixel) image in the rectangle specified by x1, y1, x2, and y2, which must be sorted such that x1 <= x2 and y1 <= y2. When flipped is F (the default), the plotted image is shown in a default orientation that matches the orientation of the matrix (with row 0 topmost); if flipped is T the image's orientation is flipped vertically relative to that default (with row 0 bottommost). Prior to display, the values in the matrix will be rescaled according to the parameter valueRange. If valueRange is NULL (the default), the values will be left unscaled; this is equivalent to passing c(0,1) for valueRange. Otherwise, valueRange should be a numeric vector containing two elements that define the range of values that will be rescaled to span the interval [0, 1] - the range to which the color scheme will then be applied. After rescaling the given range to [0, 1], the resulting values are clamped to the range [0, 1]. It is legal for valueRange[0] to be greater than valueRange[1]; in this case, the rescaling operation will, in effect, reverse the direction of the color scheme by reversing the ranks of the reordered values. The rescaled and clamped values are then colored according to the color scheme named by colors, which should be one of the named schemes supported by the Eidos function colors(): "cm", "heat", "terrain", "parula", "hot", "jet", "turbo", "gray", "magma", "inferno", "plasma", "viridis", or "cividis". If colors is NULL (the default), the color scheme used is the reverse of the "gray" color scheme, shading from black for 0 up to white for 1. In all cases, the color scheme is applied across the range [0, 1] for the rescaled and clamped values. The plotted image will use opacity alpha; alpha values must be in [0.0, 1.0], where 0.0 is fully transparent and 1.0 is fully opaque. The new image data will be plotted on top of any previously added data. See the image() method of Plot for an alternative way of plotting raster data from SpatialMap and Image objects that may be more suitable in some situations.
+\strong{Plot method:} Adds image data given by matrix to the plot. The image data must be specified as a numeric (i.e., integer or float) matrix, as for example produced by the matrix() function in Eidos. The data will be plotted as a raster (bitmap, pixel) image in the rectangle specified by x1, y1, x2, and y2, which must be sorted such that x1 <= x2 and y1 <= y2. When flipped is F (the default), the plotted image is shown in a default orientation that matches the orientation of the matrix (with row 0 topmost); if flipped is T the image's orientation is flipped vertically relative to that default (with row 0 bottommost). The colors used to display the matrix are specified by palette, which may be any Palette object. See the class Palette documentation in the Eidos manual for further details. If palette is NULL (the default), the matrix will be displayed with a default color scheme that clamps the values of the matrix to the interval [0, 1] and then maps 0.0 to black, 1.0 to white, and intermediate values to intermediate shades of gray. Note that the previous way of specifying the colors introduced in SLiM 5.1, with valueRange and colors parameters, has been replaced and is no longer available. The plotted image will use opacity alpha; alpha values must be in [0.0, 1.0], where 0.0 is fully transparent and 1.0 is fully opaque. The new image data will be plotted on top of any previously added data. See the image() method of Plot for an alternative way of plotting raster data from SpatialMap and Image objects that may be more suitable in some situations.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -57,7 +54,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 

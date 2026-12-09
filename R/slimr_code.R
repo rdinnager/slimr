@@ -8,6 +8,7 @@ SLiMify <- function(code, for_script = FALSE) {
 
   if(for_script) {
     code <- slimr_code_replace_ternary(code) %>%
+      slimr_code_replace_multi_for() %>%
       slimr_code_replace_modulus() %>%
       slimr_code_replace_returns() %>%
       slimr_code_remove_slimr_special()
@@ -201,6 +202,85 @@ slimr_code_from_text_primes <- function(code) {
                            "_prime")
 }
 
+## Position of the parenthesis closing the one at `open` in string s
+match_paren <- function(s, open) {
+  chars <- strsplit(s, "")[[1]]
+  depth <- 0L; quote <- ""
+  for (i in open:length(chars)) {
+    ch <- chars[i]
+    if (nzchar(quote)) {
+      if (ch == quote && chars[i - 1L] != "\\") quote <- ""
+    } else if (ch %in% c("\"", "'")) {
+      quote <- ch
+    } else if (ch == "(") {
+      depth <- depth + 1L
+    } else if (ch == ")") {
+      depth <- depth - 1L
+      if (depth == 0L) return(i)
+    }
+  }
+  NA_integer_
+}
+
+## Split s at its top-level commas
+split_top_commas <- function(s) {
+  chars <- strsplit(s, "")[[1]]
+  if (!length(chars)) return(character())
+  commas <- which(chars == "," & top_level(chars))
+  stringr::str_trim(substring(s, c(1, commas + 1), c(commas - 1, nchar(s))))
+}
+
+## Rewrite every `for (` header in s with fn(var, iterators, header text)
+rewrite_for_headers <- function(s, fn) {
+  pos <- 1L
+  repeat {
+    m <- regexpr("\\bfor[[:blank:]]*\\(", substring(s, pos))
+    if (m < 0) break
+    start <- pos + m - 1L
+    open <- start + attr(m, "match.length") - 1L
+    close <- match_paren(s, open)
+    if (is.na(close)) break
+    inner <- substr(s, open + 1L, close - 1L)
+    new_inner <- fn(inner)
+    s <- paste0(substr(s, 1L, open), new_inner, substring(s, close))
+    pos <- open + nchar(new_inner) + 1L
+  }
+  s
+}
+
+slimr_code_from_text_multi_for <- function(code) {
+  ## SLiM's `for (a in A, b in B)` -> `for (a in slimr_zip(A, b = B))`
+  purrr::map_chr(code, function(s) {
+    rewrite_for_headers(s, function(inner) {
+      parts <- split_top_commas(inner)
+      if (length(parts) < 2) return(inner)
+      vars <- stringr::str_trim(sub("^([^[:blank:]]+)[[:blank:]]+in[[:blank:]]+.*$", "\\1", parts))
+      seqs <- stringr::str_trim(sub("^[^[:blank:]]+[[:blank:]]+in[[:blank:]]+", "", parts))
+      paste0(vars[1], " in slimr_zip(", seqs[1], ", ",
+             paste0(vars[-1], " = ", seqs[-1], collapse = ", "), ")")
+    })
+  })
+}
+
+slimr_code_replace_multi_for <- function(code_one) {
+  ## `for (a in slimr_zip(A, b = B))` -> SLiM's `for (a in A, b in B)`
+  purrr::map_chr(code_one, function(s) {
+    if (!grepl("slimr_zip(", s, fixed = TRUE)) return(s)
+    rewrite_for_headers(s, function(inner) {
+      m <- regexpr("^[[:blank:]]*([^[:blank:]]+)[[:blank:]]+in[[:blank:]]+slimr_zip[[:blank:]]*\\(", inner)
+      if (m < 0) return(inner)
+      var <- sub("^[[:blank:]]*([^[:blank:]]+)[[:blank:]]+in.*$", "\\1", inner)
+      open <- m + attr(m, "match.length") - 1L
+      close <- match_paren(inner, open)
+      parts <- split_top_commas(substr(inner, open + 1L, close - 1L))
+      named <- grepl("^[A-Za-z_.][A-Za-z0-9_.]*[[:blank:]]*=[^=]", parts)
+      its <- c(paste0(var, " in ", parts[!named][1]),
+               sub("^([A-Za-z_.][A-Za-z0-9_.]*)[[:blank:]]*=[[:blank:]]*", "\\1 in ", parts[named]))
+      paste(its, collapse = ", ")
+    })
+  })
+}
+
 slimr_code_from_text_style <- function(code) {
   rlang::parse_exprs(code) %>%
     purrr::map_chr(~expr_deparse_fast(.x) %>%
@@ -228,6 +308,7 @@ slimr_code_Rify <- function(code) {
 
   code <- code %>%
     slimr_code_from_text_modulus() %>%
+    slimr_code_from_text_multi_for() %>%
     slimr_code_from_text_ternary() %>%
     slimr_code_from_text_else_overhang() %>%
     slimr_code_from_text_dos() %>%

@@ -8,12 +8,14 @@
 \alias{In$sumOfMutationsOfType}
 \title{SLiM method sumOfMutationsOfType}
 \usage{
-sumOfMutationsOfType(mutType)
+sumOfMutationsOfType(mutType, trait = NULL)
 
-sumOfMutationsOfType(mutType)
+sumOfMutationsOfType(mutType, trait = NULL)
 }
 \arguments{
 \item{mutType}{An object of type integer or MutationType object (singleton).}
+
+\item{trait}{An object of type null or integer or string or Trait object (singleton).}
 }
 \value{
 \strong{Haplosome method:} An object of type float. Return will be of length 1 (a singleton)
@@ -34,13 +36,13 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Haplosome method:} Returns the sum of the selection coefficients of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosome. This is often useful in models that use a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() will provide the sum of the additive effects of the QTLs for the given mutation type. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Individual, for cases in which the sum across both haplosomes of an individual is desired.
+\strong{Haplosome method:} This method has been deprecated, and may be removed in a future release of SLiM. Its functionality was replaced by the trait-based architecture of SLiM 6.0. Returns the sum of the effect sizes of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosome, for the trait specified by trait. The trait can be specified as the integer index or string name of a trait in the species, or directly as a Trait object; NULL can be used to represent the one defined trait in a single-trait species. Historically, this method was often useful in models that used a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() provides the sum of the additive effects of the QTLs for the given mutation type. With the support for quantitative traits that is now built into SLiM this method has been deprecated, and is now provided mostly for backward compatibility. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Individual, for cases in which the sum across both haplosomes of an individual is desired.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Individual method:} Returns the sum of the selection coefficients of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosomes of the individual. This is often useful in models that use a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() will provide the sum of the additive effects of the QTLs for the given mutation type. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Haplosome, for cases in which the sum for just one haplosome is desired.
+\strong{Individual method:} This method has been deprecated, and may be removed in a future release of SLiM. Its functionality was replaced by the trait-based architecture of SLiM 6.0. Returns the sum of the effect sizes of all mutations that are of the type specified by mutType, out of all of the mutations in the haplosomes of the individual, for the trait specified by trait. The trait can be specified as the integer index or string name of a trait in the species, or directly as a Trait object; NULL can be used to represent the one defined trait in a single-trait species. Historically, this method was often useful in models that used a particular mutation type to represent QTLs with additive effects; in that context, sumOfMutationsOfType() provides the sum of the additive effects of the QTLs for the given mutation type. With the support for quantitative traits that is now built into SLiM this method has been deprecated, and is now provided mostly for backward compatibility. This method is provided for speed; it is much faster than the corresponding Eidos code. Note that this method also exists on Haplosome, for cases in which the sum for just one haplosome is desired.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -48,13 +50,13 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -81,17 +83,25 @@ Other Haplosome:
 
 Other Individual: 
 \code{\link{In}},
+\code{\link{calculateFitness}()},
+\code{\link{calculatePhenotype}()},
 \code{\link{containsMutations}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotypeForIndividuals}()},
 \code{\link{haplosomesForChromosomes}()},
 \code{\link{mutationsFromHaplosomes}()},
+\code{\link{offsetForTrait}()},
 \code{\link{outputIndividuals}()},
 \code{\link{outputIndividualsToVCF}()},
+\code{\link{phenotypeForTrait}()},
 \code{\link{readIndividualsFromVCF}()},
 \code{\link{relatedness}()},
+\code{\link{setOffsetForTrait}()},
+\code{\link{setPhenotypeForTrait}()},
 \code{\link{setSpatialPosition}()},
 \code{\link{sharedParentCount}()},
-\code{\link{uniqueMutationsOfType}()}
+\code{\link{uniqueMutationsOfType}()},
+\code{\link{zygosityOfMutations}()}
 }
 \author{
 Benjamin C Haller (\email{bhaller@benhaller.com}) and Philipp W Messer (\email{messer@cornell.edu})

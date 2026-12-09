@@ -6,12 +6,10 @@
 \alias{SM$changeColors}
 \title{SLiM method changeColors}
 \usage{
-changeColors(valueRange = NULL, colors = NULL)
+changeColors(...)
 }
 \arguments{
-\item{valueRange}{An object of type null or integer or float.}
-
-\item{colors}{An object of type null or string.}
+\item{...}{An object of type object.}
 }
 \value{
 \strong{SpatialMap method:} An object of type void.
@@ -25,7 +23,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{SpatialMap method:} Changes the color scheme for the target spatial map. The meaning of valueRange and colors are identical to their meaning in defineSpatialMap(), but are also described here. The valueRange and colors parameters travel together; either both are NULL, or both are specified. They control how map values will be transformed into colors, by SLiMgui and by the mapColor() method. The valueRange parameter establishes the color-mapped range of spatial map values, as a vector of length two specifying a minimum and maximum; this does not need to match the actual range of values in the map. The colors parameter then establishes the corresponding colors for values within the interval defined by valueRange: values less than or equal to valueRange[0] will map to colors[0], values greater than or equal to valueRange[1] will map to the last colors value, and intermediate values will shade continuously through the specified vector of colors, with interpolation between adjacent colors to produce a continuous spectrum. This is much simpler than it sounds in this description; see the recipes for an illustration of its use. If valueRange and colors are both NULL, a default grayscale color scheme will be used in SLiMgui, but an error will result if mapColor() is called.
+\strong{SpatialMap method:} variant 1 (a range and colors): [Nif valueRange = NULL], [Ns colors = NULL] variant 2 (Palette object): [No<Palette>$ palette = NULL] Changes the palette used to color the target spatial map. This method supports two call variants, described below. First of all, for either variant one can pass NULL for the ellipsis parameters, or simply omit them (since their default values are NULL). Doing this removes any palette currently configured for the spatial map, reverting to the default grayscale ramp as described further in the documentation for defineSpatialMap(). Assuming that non-NULL values are passed for the ellipsis parameters, then: The first variant takes valueRange and colors parameters that are used to specify the palette. The valueRange parameter must be of length 2, providing the start and end values spanned by the palette; as such, valueRange[0] must be less than valueRange[1]. The colors parameter must be of length 1 or greater, and must be composed of color strings. The palette will be constructed with the first color of colors used for a palette node at valueRange[0], the last color of colors used for a palette node at valueRange[1], and the remaining colors, if any, used for nodes equally spaced between those two endpoints, in the order in which the colors were specified. A transition of "linear" and a blend of "rgb" will be used. This variant is provided for backward compatibility with versions of SLiM prior to the introduction of the Palette class. The second variant simply takes a palette parameter that provides the Palette object for the spatial map to use. The Eidos manual's documentation for the Palette class provides background information on how palettes work, how to create a new Palette object, and so forth. Similarly, the Eidos manual's section on "Colors in Eidos" discusses color strings and related topics.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -33,7 +31,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 

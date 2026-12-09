@@ -149,6 +149,10 @@ replace_double_dots <- function(slimr_script, envir = parent.frame(), slimr_temp
     envir[names(unquote)[!unquote]] <- paste0("\"", envir[names(unquote)[!unquote]], "\"")
   }
 
+  ## keep integers integer (and out of scientific notation) when the code is reparsed
+  int_vars <- purrr::map_lgl(envir, ~is.integer(.x) && length(.x) == 1L && !is.na(.x))
+  envir[int_vars] <- purrr::map(envir[int_vars], ~paste0(format(.x, scientific = FALSE), "L"))
+
 
   code_text <- as.character.slimr_code(code(slimr_script))
   new_code <- purrr::map(code_text,

@@ -12,7 +12,8 @@ registerMutationEffectCallback(
   mutType,
   subpop = NULL,
   start = NULL,
-  end = NULL
+  end = NULL,
+  trait = NULL
 )
 }
 \arguments{
@@ -27,6 +28,8 @@ registerMutationEffectCallback(
 \item{start}{An object of type null or integer (singleton).}
 
 \item{end}{An object of type null or integer (singleton).}
+
+\item{trait}{An object of type null or integer or string or Trait object (singleton).}
 }
 \value{
 \strong{Species method:} An object of type SLiMEidosBlock object. Return will be of length 1 (a singleton)
@@ -40,7 +43,7 @@ function call, where it will be translated into valid SLiM code as part of a ful
 \details{
 See \strong{Details} below for complete documentation of this SLiM method.
 
-\strong{Species method:} Register a block of Eidos source code, represented as the string singleton source, as an Eidos mutationEffect() callback in the current simulation (specific to the target species), with a required mutation type mutType (which may be an integer mutation type identifier), optional subpopulation subpop (which may also be an integer identifier, or NULL, the default, to indicate all subpopulations), and optional start and end ticks all limiting its applicability. The script block will be given identifier id (specified as an integer, or as a string symbolic name such as "s5"); this may be NULL if there is no need to be able to refer to the block later. The registered callback is added to the end of the list of registered SLiMEidosBlock objects, and is active immediately; it may be eligible to execute in the current tick. The new SLiMEidosBlock will be defined as a global variable immediately by this method, and will also be returned by this method.
+\strong{Species method:} Register a block of Eidos source code, represented as the string singleton source, as an Eidos mutationEffect() callback in the current simulation (specific to the target species), with a required mutation type mutType (which may be an integer mutation type identifier), optional subpopulation subpop (which may also be an integer identifier, or NULL, the default, to indicate all subpopulations), optional start and end ticks, and optional trait identifier trait (which may be an integer trait index, a string trait name, a Trait object, or NULL if the species has only one defined trait anyway), all limiting its applicability. The script block will be given identifier id (specified as an integer, or as a string symbolic name such as "s5"); this may be NULL if there is no need to be able to refer to the block later. The registered callback is added to the end of the list of registered SLiMEidosBlock objects, and is active immediately; it may be eligible to execute in the current tick. The new SLiMEidosBlock will be defined as a global variable immediately by this method, and will also be returned by this method.
 
 Full documentation for this function can be found in the official SLiM manual: \url{https://messerlab.org/slim/}.
 }
@@ -48,7 +51,7 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
@@ -65,6 +68,7 @@ Other Species:
 \code{\link{chromosomesWithIDs}()},
 \code{\link{chromosomesWithSymbols}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotype}()},
 \code{\link{individualsWithPedigreeIDs}()},
 \code{\link{killIndividuals}()},
 \code{\link{mutationCounts}()},
@@ -86,6 +90,8 @@ Other Species:
 \code{\link{skipTick}()},
 \code{\link{subsetMutations}()},
 \code{\link{substitutionsOfType}()},
+\code{\link{traitsWithIndices}()},
+\code{\link{traitsWithNames}()},
 \code{\link{treeSeqCoalesced}()},
 \code{\link{treeSeqOutput}()},
 \code{\link{treeSeqRememberIndividuals}()},

@@ -12,70 +12,106 @@ slim_make_pop_input(
   ind_sex = NULL,
   mut_pos = NULL,
   mut_type = NULL,
-  mut_sel = NULL,
+  mut_effect = NULL,
   mut_dom = NULL,
+  mut_hemi_dom = NULL,
   mut_pop = NULL,
   mut_gen = NULL,
   mut_nuc = NULL,
-  version = 8,
-  chromosome_end = NULL
+  traits = "simT",
+  trait_type = "multiplicative",
+  trait_baseline = NULL,
+  ind_offset = NULL,
+  chromosome_end = NULL,
+  mut_sel = NULL,
+  version = 9
 )
 }
 \arguments{
 \item{snps}{R object containing SNPs. Can be a matrix with 0, 1, or 2 as its elements,
-or a \code{genlight} object. Rows correspond to individuals, columns to loci.}
+or a \code{genlight} object. Rows correspond to individuals, columns to loci. Loci with a
+missing value in any individual are dropped with a warning, as are loci no individual carries.}
 
 \item{file_name}{Path to file where the population input file should be saved.}
 
-\item{sim_gen}{What generation to write in the file. This doesn't really do anything, but is just a requirement
-for the format.}
+\item{sim_gen}{What tick to write in the file. This doesn't really do anything, but is just a
+requirement for the format.}
 
-\item{ind_pops}{An optional character vector with length equal to \code{nrow(snps)} with Subpopulation indicators for
-each individual. Should be "p1", "p2", etc. as this is how subpopulations are named in SLiM.}
+\item{ind_pops}{An optional vector with length equal to \code{nrow(snps)} with subpopulation
+indicators for each individual. Its distinct values become subpopulations "p1", "p2", etc.,
+in sorted order.}
 
-\item{ind_sex}{An optional character vector with length equal to \code{nrow(snps)} with the sex for each individual (can be
-"H" for hermaphrodite, "F" for female, or "M" for male.)}
+\item{ind_sex}{An optional character vector with length equal to \code{nrow(snps)} with the sex
+of each individual: either all "H" (hermaphrodite, the default) or all "F" or "M" (for a model
+that calls \code{initializeSex()}).}
 
-\item{mut_pos}{An optional integer vector with length equal to \code{ncol(snps)} specifying the positions in the genome
-of each loci.}
+\item{mut_pos}{An optional integer vector with length equal to \code{ncol(snps)} giving the
+position of each locus on the chromosome. Positions are SLiM's, so they start at 0. Defaults to
+\code{0:(ncol(snps) - 1)}.}
 
-\item{mut_type}{An optional character vector with length equal to \code{nrow(snps)} with the mutation type of each loci.
-Should be "m1", "m2", etc. as this is how mutation types are named in SLiM.}
+\item{mut_type}{An optional character vector with length equal to \code{ncol(snps)} with the
+mutation type of each locus. Should be "m1", "m2", etc. as this is how mutation types are named
+in SLiM.}
 
-\item{mut_sel}{An optional numeric vector with length equal to \code{nrow(snps)} with the selection coefficient for the
-mutation type of each loci.}
+\item{mut_effect}{An optional numeric vector with length equal to \code{ncol(snps)}, or a matrix
+with one row per locus and one column per trait, giving each mutation's effect size on each
+trait. Defaults to 0.}
 
-\item{mut_dom}{An optional numeric vector with length equal to \code{nrow(snps)} with the dominance coefficient for the
-mutation type of each loci.}
+\item{mut_dom}{An optional numeric vector or matrix (as for \code{mut_effect}) giving each
+mutation's dominance coefficient for each trait. \code{NaN} means independent dominance.
+Defaults to 0.5.}
 
-\item{mut_pop}{An optional character vector with length equal to \code{nrow(snps)} with the subpopulation of origin
-for the mutation at each loci. Should be "p1", "p2", etc. as this is how subpopulations are named in SLiM.}
+\item{mut_hemi_dom}{An optional numeric vector or matrix (as for \code{mut_effect}) giving each
+mutation's hemizygous dominance coefficient for each trait. Defaults to 1.}
 
-\item{mut_gen}{An optional integer vector with length equal to \code{ncol(snps)} specifying the generation of origin
-for the mutation at each loci.}
+\item{mut_pop}{An optional character vector with length equal to \code{ncol(snps)} with the
+subpopulation of origin for the mutation at each locus ("p1", "p2", etc.).}
 
-\item{mut_nuc}{An optional character vector with length equal to \code{nrow(snps)} with the nucleotide of the
-mutation. Should be "A", "C", "G", or "T".}
+\item{mut_gen}{An optional integer vector with length equal to \code{ncol(snps)} specifying the
+tick of origin for the mutation at each locus.}
 
-\item{version}{SLiM population file format version. SLiM 5 reads only version 8 or later,
-so only 8 is supported.}
+\item{mut_nuc}{An optional character vector with length equal to \code{ncol(snps)} with the
+nucleotide of the mutation ("A", "C", "G", or "T"), for nucleotide-based models.}
+
+\item{traits}{Trait names, which must match the traits the model that reads the file defines,
+in order. A model that defines no trait has one implicit multiplicative trait named
+\code{"simT"}, the default.}
+
+\item{trait_type}{The type of each trait, \code{"multiplicative"} or \code{"additive"}, recycled
+to the length of \code{traits}. It sets the defaults of \code{trait_baseline} and \code{ind_offset}:
+1 for multiplicative traits and 0 for additive ones.}
+
+\item{trait_baseline}{An optional numeric vector with one baseline offset per trait.}
+
+\item{ind_offset}{An optional numeric vector (one trait) or matrix (one row per individual, one
+column per trait) of individual trait offsets.}
 
 \item{chromosome_end}{The last base position of the chromosome in the simulation that will
 read the file. It must match the model's chromosome (for an implicitly defined chromosome,
 the end of its last genomic element). Defaults to the largest mutation position.}
+
+\item{mut_sel}{Deprecated: use \code{mut_effect}. SLiM 6 calls selection coefficients effect
+sizes.}
+
+\item{version}{SLiM population file format version. SLiM 6 reads only version 9.}
 }
 \value{
 Returns the file name where the population data was saved
 }
 \description{
-Make a SLiM file in the style of \code{outputFull()} which can be read by SLiM. This is useful to
-start a simulation with a particular population state that you define in R
+Make a SLiM file in the style of \code{outputFull()} which can be read by SLiM with
+\code{readFromPopulationFile()}. This is useful to start a simulation with a particular
+population state that you define in R.
 }
 \details{
-The file is written in SLiM 5's text population format (version 8), for a model
-with a single autosome (the implicitly defined chromosome, with id 1 and symbol "A").
+The file is written in SLiM 6's text population format (version 9), for a model
+with a single autosome (the implicitly defined chromosome, with id 1 and symbol "A"). A
+heterozygous site is assigned to one of an individual's two haplosomes at random. Within each
+subpopulation SLiM numbers females before males, so individuals are written in that order. The
+trait names, their number and whether the model has sexes must match the model that reads
+the file, or SLiM stops with an error.
 }
 \examples{
-pop_file <- slim_make_pop_input(matrix(rbinom(1000, 2, 0.25), nrow = 100, ncol = 100))
-cat(readLines(pop_file))
+pop_file <- slim_make_pop_input(matrix(rbinom(1000, 2, 0.25), nrow = 100, ncol = 10))
+cat(head(readLines(pop_file), 20), sep = "\n")
 }

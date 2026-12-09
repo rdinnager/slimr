@@ -6,30 +6,47 @@
 \usage{
 slim_extract_full(
   output_full,
-  type = c("mutations", "individuals", "genomes", "coordinates", "sexes", "ages",
-    "full_individual"),
+  type = c("mutations", "individuals", "genomes", "haplosomes", "populations", "traits",
+    "chromosomes", "coordinates", "sexes", "ages", "full_individual"),
   join = TRUE,
   expand_mutations = FALSE
 )
 }
 \arguments{
-\item{output_full}{A character vector where each element is the result of a
-call to \code{outputFull()} in SLiM}
+\item{output_full}{A tibble of output data, as in the \code{output_data} element of a
+\code{slimr_results} object, whose \code{data} column holds the results of calls to
+\code{outputFull()} in SLiM.}
 
-\item{type}{Which type of data to return: "mutations", "individuals", "genomes", "coordinates",
-"sexes", or "ages"}
+\item{type}{Which type of data to return: "mutations", "individuals", "genomes"
+(or its synonym "haplosomes"), "populations", "traits", "chromosomes", "coordinates",
+"sexes" or "ages", or "full_individual" for individuals, haplosomes and mutations
+together.}
 
-\item{join}{If asking for multiple output type, should they be joined into one tibble (\code{join = TRUE})
-or left as separate tibbles returned in a list (\code{join = FALSE})?}
+\item{join}{If asking for multiple output types, should they be joined into one tibble
+(\code{join = TRUE}) or left as separate tibbles returned in a list (\code{join = FALSE})?
+Individuals and haplosomes are joined by \code{unique_ind_id}, haplosomes and mutations by
+\code{chromosome} and \code{mut_id} (which needs \code{expand_mutations = TRUE}, and is
+switched on automatically when both are requested).}
 
-\item{expand_mutations}{If asking for "genomes" output, should mutations be expanded into their own column (\code{expand_mutations = TRUE})
-or left as a vector of mutation ids in a list column (\code{expand_mutations = FALSE})?}
+\item{expand_mutations}{If asking for "genomes" output, should each mutation get its own row
+(\code{expand_mutations = TRUE}) or be left as a vector of mutation ids in a list column
+(\code{expand_mutations = FALSE})? Haplosomes carrying no mutations keep one row, with
+\code{mut_id} \code{NA}.}
 }
 \value{
-A tibble
+A tibble, or a list of tibbles.
 }
 \description{
-Extract Elements from SLiM's outputFull()
+Reads the text written by \code{outputFull()} (or \code{outputIndividuals()}) in
+SLiM 6 into tables.
+}
+\details{
+Mutation tables hold one row per mutation per chromosome, with the per-trait values
+\code{effect_size}, \code{dominance} and \code{hemizygous_dominance}. In models with more than one
+trait these columns are suffixed with the trait name (for example \code{effect_size_height}); in
+output from \code{outputHaplosomes()}, which does not name traits, with the trait's position.
+Individual tables hold each individual's trait \code{offset} (likewise suffixed in multi-trait
+models), and spatial positions, ages and pedigree ids when the output includes them.
 }
 \examples{
 if(slim_is_avail()) {

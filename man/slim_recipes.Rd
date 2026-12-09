@@ -5,10 +5,14 @@
 \alias{slim_recipes}
 \title{Dataset of all recipes available in SLiM}
 \format{
-A List with 190 elements, each containing a character vector
+A named list with 212 elements, one per recipe, each a single string
+  of SLiM code. Names are recipe numbers, with a roman numeral for recipes in
+  several parts (e.g. "4.1", "5.4_I").
 }
 \source{
-\url{https://github.com/MesserLab/SLiM/releases/download/v4.1/SLiM_Manual.pdf}
+The SLiM 6.0 recipes,
+  \url{https://github.com/MesserLab/SLiM/releases/download/v6.0/SLiM_Recipes.zip},
+  built by \code{data-raw/slim_recipes.R}
 }
 \usage{
 slim_recipes

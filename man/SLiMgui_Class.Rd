@@ -21,6 +21,7 @@ This class has the following properties:
 \seealso{
 Other SLiMgui: 
 \code{\link{createPlot}()},
+\code{\link{defaultPalette}()},
 \code{\link{logFileData}()},
 \code{\link{openDocument}()},
 \code{\link{pauseExecution}()},

@@ -323,7 +323,33 @@ slim_unload_globals <- function() {
 }
 
 slim_resolve_floats <- function(code_blocks) {
-  stringr::str_replace_all(code_blocks,
-                           "([:digit:]+\\.0+(?![:digit:]))",
-                           "asFloat(\\1)")
+  ## Eidos reads a numeric literal as float if it has a decimal point or a
+  ## negative exponent. R deparses a whole-valued one (1.0, 4.04e6) as an
+  ## integer-looking number, which Eidos would then read as integer, so mark
+  ## it with asFloat(); never inside a string literal
+  purrr::map_chr(code_blocks, function(code) {
+    replace_outside_strings(code,
+                            "(?<![[:alnum:]_.])([[:digit:]]+\\.[[:digit:]]*|\\.[[:digit:]]+|[[:digit:]]+)([eE][-+]?[[:digit:]]+)?(?![[:alnum:]_.])",
+                            function(x) {
+                              is_float <- grepl(".", x, fixed = TRUE) | grepl("[eE]-", x)
+                              value <- suppressWarnings(as.numeric(x))
+                              whole <- !is.na(value) & is.finite(value) & value == round(value)
+                              ifelse(is_float & whole, paste0("asFloat(", x, ")"), x)
+                            })
+  })
+}
+
+## str_replace_all() applied only to the parts of code outside "..." and '...'
+## (and outside // comments); replacement may be a function, as in
+## stringr::str_replace_all()
+replace_outside_strings <- function(code, pattern, replacement) {
+  strings <- stringr::str_locate_all(code, "\"(?:[^\"\\\\]|\\\\.)*\"|'(?:[^'\\\\]|\\\\.)*'|//[^\n]*")[[1]]
+  if(nrow(strings) == 0) {
+    return(stringr::str_replace_all(code, pattern, replacement))
+  }
+  starts <- c(1L, strings[, "end"] + 1L)
+  ends <- c(strings[, "start"] - 1L, nchar(code))
+  outside <- stringr::str_replace_all(substring(code, starts, ends), pattern, replacement)
+  inside <- c(substring(code, strings[, "start"], strings[, "end"]), "")
+  paste0(outside, inside, collapse = "")
 }

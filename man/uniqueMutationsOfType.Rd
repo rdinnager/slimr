@@ -31,24 +31,32 @@ Full documentation for this function can be found in the official SLiM manual: \
 
 This is documentation for a function in the SLiM software, and has been reproduced from the official manual,
 which can be found here: \url{https://messerlab.org/slim/}. This documentation is
-Copyright (c) 2016-2025 Philipp Messer. All rights reserved. More information about SLiM can be found
+Copyright (c) 2016-2026 Philipp Messer. All rights reserved. More information about SLiM can be found
 on the official website: \url{https://messerlab.org/slim/}
 }
 
 \seealso{
 Other Individual: 
 \code{\link{In}},
+\code{\link{calculateFitness}()},
+\code{\link{calculatePhenotype}()},
 \code{\link{containsMutations}()},
 \code{\link{countOfMutationsOfType}()},
+\code{\link{demandPhenotypeForIndividuals}()},
 \code{\link{haplosomesForChromosomes}()},
 \code{\link{mutationsFromHaplosomes}()},
+\code{\link{offsetForTrait}()},
 \code{\link{outputIndividuals}()},
 \code{\link{outputIndividualsToVCF}()},
+\code{\link{phenotypeForTrait}()},
 \code{\link{readIndividualsFromVCF}()},
 \code{\link{relatedness}()},
+\code{\link{setOffsetForTrait}()},
+\code{\link{setPhenotypeForTrait}()},
 \code{\link{setSpatialPosition}()},
 \code{\link{sharedParentCount}()},
-\code{\link{sumOfMutationsOfType}()}
+\code{\link{sumOfMutationsOfType}()},
+\code{\link{zygosityOfMutations}()}
 }
 \author{
 Benjamin C Haller (\email{bhaller@benhaller.com}) and Philipp W Messer (\email{messer@cornell.edu})

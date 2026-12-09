@@ -5,6 +5,9 @@ slimr 0.4.x with SLiM 4.x. There is no compatibility layer between them.
 
 ## Breaking changes
 
+* slimr is now licensed under the GPL (version 3 or later) instead of MIT,
+  the same licence as SLiM. The package ships the SLiM recipes and text from
+  the SLiM manual, both used with Ben Haller's permission.
 * Updated to the SLiM 6 API. The class, method and property tables (used for
   autocomplete, `slim_load_globals()` and the help pages) were regenerated
   from the SLiM 6.0 manual. They add the `Trait` class (abbreviation `Tr`),

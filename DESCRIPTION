@@ -18,16 +18,18 @@ Authors@R:
              role = "aut"),
       person(given = "Benjamin",
              family = "Haller",
-             role = "ctb"),
+             role = c("ctb", "cph"),
+             comment = "SLiM recipes and manual text"),
       person(given = "Philip",
              family = "Messer",
-             role = "ctb"))
+             role = c("ctb", "cph"),
+             comment = "SLiM recipes and manual text"))
 Description: Lets you write 'SLiM' scripts (population genomics simulation) using your 
     favourite R IDE, using a syntax as close as possible to the original 
     'SLiM' language. It offer many tools to manipulate those scripts, as well 
     as run them in the 'SLiM' software from R, as well as capture and post-process
     their output, after or even during a simulation.
-License: MIT + file LICENSE
+License: GPL (>= 3)
 Encoding: UTF-8
 LazyData: true
 URL: https://rdinnager.github.io/slimr, https://rdinnager.github.io/slimr/index.html, https://github.com/rdinnager/slimr
